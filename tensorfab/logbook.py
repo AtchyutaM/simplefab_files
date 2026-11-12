@@ -67,6 +67,23 @@ def _git_info() -> Dict[str, Any]:
     }
 
 
+def _source_manifest() -> Dict[str, Any]:
+    """sha256 of every .py file under minifab/ and tensorfab/, taken when the run starts.
+
+    With uncommitted changes the commit id alone does not say what code ran; this does. To check a
+    run against a later commit: `git show <commit>:<path> | shasum -a 256` for each listed file."""
+    import hashlib
+    root = Path(__file__).resolve().parent.parent
+    files: Dict[str, str] = {}
+    for pkg in ("minifab", "tensorfab"):
+        for p in sorted((root / pkg).rglob("*.py")):
+            if "runs" in p.relative_to(root).parts:
+                continue
+            files[str(p.relative_to(root))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+    return {"sha256": digest, "files": files}
+
+
 def _env_info() -> Dict[str, Any]:
     info: Dict[str, Any] = {
         "python": platform.python_version(),
@@ -86,6 +103,45 @@ def _env_info() -> Dict[str, Any]:
     return info
 
 
+class LoadMonitor:
+    """Samples the 1-minute load average in a background thread while a timed
+    section runs, so a run can show it had the machine to itself (CP-SAT's
+    incumbent degrades silently under contention: memory
+    project_cpsat_load_sensitivity).
+
+        with LoadMonitor() as lm:
+            solve()
+        lm.summary()   # {"load_mean": .., "load_max": .., "samples": .., "cpus": ..}
+    """
+
+    def __init__(self, every: float = 5.0):
+        import os
+        import threading
+        self.every, self.samples = float(every), []
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._os = os
+
+    def _loop(self) -> None:
+        while not self._stop.wait(self.every):
+            self.samples.append(self._os.getloadavg()[0])
+
+    def __enter__(self) -> "LoadMonitor":
+        self.samples.append(self._os.getloadavg()[0])
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc) -> bool:
+        self._stop.set()
+        self._thread.join(timeout=self.every + 1)
+        return False
+
+    def summary(self) -> Dict[str, Any]:
+        x = self.samples or [float("nan")]
+        return {"load_mean": round(float(np.mean(x)), 2), "load_max": round(float(np.max(x)), 2),
+                "samples": len(self.samples), "cpus": self._os.cpu_count()}
+
+
 class Run:
     """Context manager for one logged experiment."""
 
@@ -94,9 +150,21 @@ class Run:
         self.name = name
         self.params = dict(params or {})
         self.note = note
-        self.run_id = f"{datetime.now():%Y%m%d-%H%M%S}_{name}"
-        self.dir = RUNS_DIR / self.run_id
-        self.dir.mkdir(parents=True, exist_ok=True)
+        # Unique even when several processes start in the same second: mkdir is
+        # atomic, so a taken id gets a suffix (2026-11-11: four parallel runs once
+        # shared one directory and three were overwritten).
+        base = f"{datetime.now():%Y%m%d-%H%M%S}_{name}"
+        RUNS_DIR.mkdir(parents=True, exist_ok=True)
+        for k in range(1, 1000):
+            self.run_id = base if k == 1 else f"{base}-{k}"
+            self.dir = RUNS_DIR / self.run_id
+            try:
+                self.dir.mkdir()
+                break
+            except FileExistsError:
+                continue
+        else:
+            raise RuntimeError(f"no free run directory for {base}")
 
         self._lines: List[str] = []
         self._series: Dict[str, List[Any]] = {}
@@ -107,6 +175,7 @@ class Run:
     # -- lifecycle -----------------------------------------------------
     def __enter__(self) -> "Run":
         self.log(f"=== run {self.run_id} ===")
+        self._source = _source_manifest()      # at start: edits made while the run is going cannot leak in
         env = _env_info()
         self.log(f"backend={env.get('backend')} devices={env.get('devices')} "
                  f"jax={env.get('jax')}")
@@ -128,7 +197,9 @@ class Run:
             "timestamp": datetime.now().isoformat(timespec="seconds"),
             "wall_seconds": round(wall, 3),
             "failed": exc is not None,
+            "headline": self._headline,
             "git": _git_info(),
+            "source": getattr(self, "_source", None) or _source_manifest(),
             "env": _env_info(),
         }
         (self.dir / "meta.json").write_text(json.dumps(meta, indent=2, default=str))

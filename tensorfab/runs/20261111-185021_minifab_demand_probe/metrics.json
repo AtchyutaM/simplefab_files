@@ -1,0 +1,694 @@
+{
+  "part2": {
+    "UNIFORM": {
+      "ranked": [
+        "lbfs-mb1-L0-N15",
+        "lbfs-mb1-L0-N18",
+        "lbfs-mb1-L0",
+        "lbfs-mb1-L0-N24",
+        "lbfs-mb1-L0-N36",
+        "lbfs-mb2-L3-N12",
+        "lbfs-mb2-camp6-L3-N12",
+        "lbfs-mb2-L0-N18",
+        "lbfs-mb2-camp6-L3-N15",
+        "lbfs-mb2-camp6-L0-N18",
+        "fbfs-mb1-L7-N15",
+        "fbfs-mb1-L14-N15",
+        "fbfs-mb1-L21-N15",
+        "fbfs-mb1-L28-N15",
+        "fbfs-mb1-L42-N15",
+        "fbfs-mb1-camp6-L7-N15",
+        "fbfs-mb1-camp6-L14-N15",
+        "fbfs-mb1-camp6-L21-N15",
+        "fbfs-mb1-camp6-L28-N15",
+        "fbfs-mb1-camp6-L42-N15"
+      ],
+      "best": "lbfs-mb1-L0-N15",
+      "best_push": "lbfs-mb2",
+      "commander": {
+        "profit": 17636.060166666666,
+        "revenue": 26880.0,
+        "production": 8793.0,
+        "wip": 181.84650000000002,
+        "fg": 269.0933333333333,
+        "backorder": 0.0,
+        "shipped": 336.0,
+        "fg_end": 31.0,
+        "backlog_end": 0.0
+      },
+      "ceiling": {
+        "ceiling": 19065.0,
+        "demand": 336,
+        "inherited_lots": 12,
+        "production_floor": 7815.0
+      }
+    },
+    "ALTERNATING_92": {
+      "ranked": [
+        "fbfs-mb2-camp6-L14",
+        "fbfs-mb1-camp6-L14",
+        "fbfs-mb2-L14",
+        "fbfs-mb1-L14",
+        "fbfs-mb3-camp6-L14",
+        "fbfs-mb3-L14",
+        "fbfs-mb1-L14-N15",
+        "fbfs-mb1-camp6-L14-N15",
+        "fbfs-mb1-camp6-L21",
+        "fbfs-mb1-camp6-L28",
+        "fbfs-mb1-camp6-L42",
+        "fbfs-mb1-L21",
+        "fbfs-mb1-L28",
+        "fbfs-mb1-L42",
+        "fbfs-mb3-L14-N12",
+        "fbfs-mb1-L14-N36",
+        "lbfs-mb2-L14-N12",
+        "fbfs-mb1-camp6-L14-N36",
+        "fbfs-mb2-camp6-L21",
+        "fbfs-mb2-camp6-L28"
+      ],
+      "best": "fbfs-mb2-camp6-L14",
+      "best_push": "lbfs-mb2",
+      "commander": {
+        "profit": 16400.927333333333,
+        "revenue": 27360.0,
+        "production": 8769.0,
+        "wip": 169.36599999999999,
+        "fg": 2020.7066666666665,
+        "backorder": 0.0,
+        "shipped": 342.0,
+        "fg_end": 22.0,
+        "backlog_end": 0.0
+      },
+      "ceiling": {
+        "ceiling": 19365.0,
+        "demand": 342,
+        "inherited_lots": 9,
+        "production_floor": 7995.0
+      }
+    }
+  },
+  "part3": {
+    "UNIFORM": {
+      "random scores": {
+        "base": {
+          "revenue": 20320.0,
+          "production": 6558.0,
+          "wip": 212.52050000000003,
+          "fg": 0.0,
+          "backorder": 3602.85,
+          "profit": 9946.6295
+        },
+        "fwd_err": 9.765625009094947e-05,
+        "norms": {
+          "revenue": 19861.744456304365,
+          "production": 1019.3943734934547,
+          "wip": 1372.2593009253064,
+          "fg": 0.0,
+          "backorder": 20146.439489986762
+        },
+        "on_release": 0.36435580477696633,
+        "weeks": [
+          0.6880523346778683,
+          0.18574238896441442,
+          0.11258734823935897,
+          0.013617928118358252
+        ],
+        "revenue_last_tenth": 0.004355883682210181,
+        "terms": {
+          "revenue": {
+            "moved": 18,
+            "agree": 0.7222222222222222,
+            "bar": 0.6666666666666667,
+            "rho": 0.2857156635370571
+          },
+          "production": {
+            "moved": 21,
+            "agree": 0.8095238095238095,
+            "bar": 0.6666666666666666,
+            "rho": 0.413524406855188
+          },
+          "wip": {
+            "moved": 239,
+            "agree": 0.606694560669456,
+            "bar": 0.5271966527196652,
+            "rho": 0.15815931924321427
+          },
+          "fg": {
+            "moved": 0,
+            "agree": NaN,
+            "bar": NaN,
+            "rho": NaN
+          },
+          "backorder": {
+            "moved": 61,
+            "agree": 0.6229508196721312,
+            "bar": 0.5901639344262295,
+            "rho": 0.25356850111684337
+          }
+        },
+        "profit_all": {
+          "moved": 239,
+          "agree": 0.5606694560669456,
+          "bar": 0.5313807531380753,
+          "rho": 0.06348590417990754
+        },
+        "profit_release": {
+          "moved": 17,
+          "agree": 0.7058823529411765,
+          "bar": 0.7058823529411764,
+          "rho": 0.27696078431372556
+        },
+        "profit_dispatch": {
+          "moved": 222,
+          "agree": 0.5495495495495496,
+          "bar": 0.5495495495495496,
+          "rho": -0.012905763621548954
+        },
+        "release_flips": 1155,
+        "release_add_mean": {
+          "revenue": 1.5031315240083507,
+          "production": 0.006263048016701462,
+          "wip": 0.004127348643005974,
+          "fg": 0.0,
+          "backorder": -2.0535490605428004,
+          "profit": 3.5462901878914495
+        },
+        "release_add_n": 479
+      },
+      "Commander": {
+        "base": {
+          "revenue": 26880.0,
+          "production": 8793.0,
+          "wip": 181.84650000000002,
+          "fg": 269.0933333333333,
+          "backorder": 0.0,
+          "profit": 17636.060166666666
+        },
+        "fwd_err": 1.993815106970942e-05,
+        "norms": {
+          "revenue": 0.0,
+          "production": 64.16553335317695,
+          "wip": 22.918265880015475,
+          "fg": 67.30032281931713,
+          "backorder": 0.0
+        },
+        "on_release": 0.0858328300829942,
+        "weeks": [
+          0.2713808594700643,
+          0.25804150109545054,
+          0.2457030569819155,
+          0.2248745824525698
+        ],
+        "revenue_last_tenth": 0.0,
+        "terms": {
+          "revenue": {
+            "moved": 0,
+            "agree": NaN,
+            "bar": NaN,
+            "rho": NaN
+          },
+          "production": {
+            "moved": 214,
+            "agree": 0.7383177570093458,
+            "bar": 0.9953271028037384,
+            "rho": 0.39393630524588097
+          },
+          "wip": {
+            "moved": 214,
+            "agree": 0.8411214953271028,
+            "bar": 0.7710280373831776,
+            "rho": 0.5700936295995166
+          },
+          "fg": {
+            "moved": 163,
+            "agree": 0.7975460122699386,
+            "bar": 1.0,
+            "rho": 0.2337960432642206
+          },
+          "backorder": {
+            "moved": 0,
+            "agree": NaN,
+            "bar": NaN,
+            "rho": NaN
+          }
+        },
+        "profit_all": {
+          "moved": 214,
+          "agree": 0.6448598130841121,
+          "bar": 0.9953271028037384,
+          "rho": 0.41685038916926
+        },
+        "profit_release": {
+          "moved": 18,
+          "agree": 0.6666666666666666,
+          "bar": 1.0,
+          "rho": -0.6986584107327141
+        },
+        "profit_dispatch": {
+          "moved": 196,
+          "agree": 0.6428571428571429,
+          "bar": 0.9948979591836735,
+          "rho": 0.4718691578358512
+        },
+        "release_flips": 866,
+        "release_add_mean": {
+          "revenue": 0.0,
+          "production": -0.28421052631578947,
+          "wip": 0.1299508771929543,
+          "fg": -0.27591423001949295,
+          "backorder": 0.0,
+          "profit": 0.4301738791423118
+        },
+        "release_add_n": 855
+      },
+      "best rule lbfs-mb1-L0-N15": {
+        "base": {
+          "revenue": 26880.0,
+          "production": 7815.0,
+          "wip": 47.715999999999994,
+          "fg": 0.0,
+          "backorder": 0.0,
+          "profit": 19017.284
+        },
+        "fwd_err": 1.6689300537109375e-06,
+        "norms": {
+          "revenue": 166.0849595190605,
+          "production": 203.14417340246865,
+          "wip": 8.98720571527524,
+          "fg": 1.7341170101621564,
+          "backorder": 68.74181727775908
+        },
+        "on_release": 0.426519606138278,
+        "weeks": [
+          0.3171027868499378,
+          0.12088842221655917,
+          0.17099965581377136,
+          0.39100913511973173
+        ],
+        "revenue_last_tenth": 0.047736086526967085,
+        "terms": {
+          "revenue": {
+            "moved": 174,
+            "agree": 0.8103448275862069,
+            "bar": 1.0,
+            "rho": 0.0691442789029775
+          },
+          "production": {
+            "moved": 175,
+            "agree": 0.8228571428571428,
+            "bar": 0.9657142857142857,
+            "rho": 0.40104598179646844
+          },
+          "wip": {
+            "moved": 176,
+            "agree": 0.9261363636363636,
+            "bar": 0.9488636363636364,
+            "rho": 0.30372478645460155
+          },
+          "fg": {
+            "moved": 0,
+            "agree": NaN,
+            "bar": NaN,
+            "rho": NaN
+          },
+          "backorder": {
+            "moved": 129,
+            "agree": 0.813953488372093,
+            "bar": 1.0,
+            "rho": 0.007713286142279742
+          }
+        },
+        "profit_all": {
+          "moved": 178,
+          "agree": 0.8314606741573034,
+          "bar": 1.0,
+          "rho": -0.04544013413936109
+        },
+        "profit_release": {
+          "moved": 29,
+          "agree": 0.41379310344827586,
+          "bar": 1.0,
+          "rho": 0.09113300492610836
+        },
+        "profit_dispatch": {
+          "moved": 149,
+          "agree": 0.912751677852349,
+          "bar": 1.0,
+          "rho": -0.11497599262818595
+        },
+        "release_flips": 827,
+        "release_add_mean": {
+          "revenue": -3.12958435207824,
+          "production": -0.1466992665036675,
+          "wip": 0.35711430317848414,
+          "fg": 0.0,
+          "backorder": 0.6388753056234717,
+          "profit": -3.9788746943765005
+        },
+        "release_add_n": 818
+      }
+    },
+    "ALTERNATING_92": {
+      "random scores": {
+        "base": {
+          "revenue": 21280.0,
+          "production": 6357.0,
+          "wip": 207.80899999999997,
+          "fg": 260.06666666666666,
+          "backorder": 415.49999999999994,
+          "profit": 14039.624333333333
+        },
+        "fwd_err": 1.4241536462122895e-05,
+        "norms": {
+          "revenue": 17297.661791900966,
+          "production": 1817.8662893334397,
+          "wip": 954.5521131564461,
+          "fg": 518.1523369746867,
+          "backorder": 500.19640604267795
+        },
+        "on_release": 0.39394801533330515,
+        "weeks": [
+          0.5638700669069678,
+          0.2429358016107407,
+          0.16778808373427861,
+          0.025406047748012944
+        ],
+        "revenue_last_tenth": 0.0068866899172090575,
+        "terms": {
+          "revenue": {
+            "moved": 20,
+            "agree": 0.35,
+            "bar": 0.75,
+            "rho": 0.19228303951223524
+          },
+          "production": {
+            "moved": 29,
+            "agree": 0.4827586206896552,
+            "bar": 0.6551724137931034,
+            "rho": -0.08661335005824958
+          },
+          "wip": {
+            "moved": 224,
+            "agree": 0.6473214285714286,
+            "bar": 0.5758928571428572,
+            "rho": 0.21632461106777318
+          },
+          "fg": {
+            "moved": 24,
+            "agree": 0.6666666666666666,
+            "bar": 0.5833333333333334,
+            "rho": 0.13701610691564495
+          },
+          "backorder": {
+            "moved": 38,
+            "agree": 0.6842105263157895,
+            "bar": 0.631578947368421,
+            "rho": 0.2549696933784829
+          }
+        },
+        "profit_all": {
+          "moved": 224,
+          "agree": 0.6339285714285714,
+          "bar": 0.5892857142857143,
+          "rho": 0.12126967345707985
+        },
+        "profit_release": {
+          "moved": 18,
+          "agree": 0.3888888888888889,
+          "bar": 0.7777777777777778,
+          "rho": 0.13519091847265222
+        },
+        "profit_dispatch": {
+          "moved": 206,
+          "agree": 0.6553398058252428,
+          "bar": 0.5728155339805825,
+          "rho": 0.21388560114764135
+        },
+        "release_flips": 1169,
+        "release_add_mean": {
+          "revenue": -3.705263157894737,
+          "production": -0.18947368421052632,
+          "wip": 0.14228526315789522,
+          "fg": -0.010498245614035112,
+          "backorder": -0.1037894736842103,
+          "profit": -3.543787017543846
+        },
+        "release_add_n": 475
+      },
+      "Commander": {
+        "base": {
+          "revenue": 27360.0,
+          "production": 8769.0,
+          "wip": 169.36599999999999,
+          "fg": 2020.7066666666665,
+          "backorder": 0.0,
+          "profit": 16400.927333333333
+        },
+        "fwd_err": 1.2573242202051915e-05,
+        "norms": {
+          "revenue": 0.0,
+          "production": 71.15594209443773,
+          "wip": 29.878613089324993,
+          "fg": 133.84936478753642,
+          "backorder": 0.0
+        },
+        "on_release": 0.17300762832168778,
+        "weeks": [
+          0.3523961374108608,
+          0.2625459552303629,
+          0.21654317189359273,
+          0.16851473546518372
+        ],
+        "revenue_last_tenth": 0.0,
+        "terms": {
+          "revenue": {
+            "moved": 0,
+            "agree": NaN,
+            "bar": NaN,
+            "rho": NaN
+          },
+          "production": {
+            "moved": 220,
+            "agree": 0.75,
+            "bar": 0.9045454545454545,
+            "rho": 0.5384683969361075
+          },
+          "wip": {
+            "moved": 219,
+            "agree": 0.91324200913242,
+            "bar": 0.771689497716895,
+            "rho": 0.5805263589341898
+          },
+          "fg": {
+            "moved": 152,
+            "agree": 0.8486842105263158,
+            "bar": 1.0,
+            "rho": 0.28242116708794296
+          },
+          "backorder": {
+            "moved": 0,
+            "agree": NaN,
+            "bar": NaN,
+            "rho": NaN
+          }
+        },
+        "profit_all": {
+          "moved": 220,
+          "agree": 0.7818181818181819,
+          "bar": 0.9045454545454545,
+          "rho": 0.4846774713876444
+        },
+        "profit_release": {
+          "moved": 44,
+          "agree": 0.7727272727272727,
+          "bar": 0.5909090909090908,
+          "rho": 0.22621564482029594
+        },
+        "profit_dispatch": {
+          "moved": 176,
+          "agree": 0.7840909090909091,
+          "bar": 0.9829545454545454,
+          "rho": 0.5076087213727888
+        },
+        "release_flips": 869,
+        "release_add_mean": {
+          "revenue": 0.0,
+          "production": -0.28004667444574094,
+          "wip": 0.3923506417736288,
+          "fg": -1.2883236094904706,
+          "backorder": 0.0,
+          "profit": 1.176019642162621
+        },
+        "release_add_n": 857
+      },
+      "best rule fbfs-mb2-camp6-L14": {
+        "base": {
+          "revenue": 27360.0,
+          "production": 7995.0,
+          "wip": 881.6524999999999,
+          "fg": 408.36,
+          "backorder": 0.0,
+          "profit": 18074.9875
+        },
+        "fwd_err": 3.417968741814548e-05,
+        "norms": {
+          "revenue": 61.90885497665836,
+          "production": 151.3540823099486,
+          "wip": 77.10195626134639,
+          "fg": 57.1007479504517,
+          "backorder": 0.0
+        },
+        "on_release": 0.45876616831741807,
+        "weeks": [
+          0.3088320611702323,
+          0.06003266227039968,
+          0.10341226337123391,
+          0.5277230131881342
+        ],
+        "revenue_last_tenth": 0.009516298720582569,
+        "terms": {
+          "revenue": {
+            "moved": 190,
+            "agree": 0.8736842105263158,
+            "bar": 1.0,
+            "rho": -0.31283875237341285
+          },
+          "production": {
+            "moved": 298,
+            "agree": 0.9630872483221476,
+            "bar": 0.6375838926174496,
+            "rho": 0.6944726353631487
+          },
+          "wip": {
+            "moved": 299,
+            "agree": 0.7190635451505016,
+            "bar": 0.7759197324414716,
+            "rho": 0.4279053689682115
+          },
+          "fg": {
+            "moved": 65,
+            "agree": 0.9076923076923077,
+            "bar": 0.9076923076923077,
+            "rho": 0.07491049313466341
+          },
+          "backorder": {
+            "moved": 0,
+            "agree": NaN,
+            "bar": NaN,
+            "rho": NaN
+          }
+        },
+        "profit_all": {
+          "moved": 308,
+          "agree": 0.5422077922077922,
+          "bar": 1.0,
+          "rho": -0.6479213406426189
+        },
+        "profit_release": {
+          "moved": 154,
+          "agree": 0.8246753246753247,
+          "bar": 1.0,
+          "rho": -0.21555019953635932
+        },
+        "profit_dispatch": {
+          "moved": 154,
+          "agree": 0.2597402597402597,
+          "bar": 1.0,
+          "rho": -0.26148836582709173
+        },
+        "release_flips": 838,
+        "release_add_mean": {
+          "revenue": -4.406364749082007,
+          "production": 0.8482252141982864,
+          "wip": 0.06565055079570421,
+          "fg": 0.0,
+          "backorder": 0.0,
+          "profit": -5.320240514075661
+        },
+        "release_add_n": 817
+      }
+    }
+  },
+  "part4": {
+    "UNIFORM": {
+      "best_rule": "lbfs-mb1-L0-N15",
+      "best_profit": 19017.284,
+      "grad-cold": {
+        "revenue": 26560.0,
+        "production": 7764.0,
+        "wip": 301.346,
+        "fg": 0.5733333333333235,
+        "backorder": 140.54999999999998,
+        "profit": 18353.530666666666,
+        "wall_s": 88.4
+      },
+      "hc-cold": {
+        "revenue": 23680.0,
+        "production": 6879.0,
+        "wip": 116.174,
+        "fg": 0.0,
+        "backorder": 1131.85,
+        "profit": 15552.975999999999,
+        "wall_s": 44.8
+      },
+      "grad-warm": {
+        "revenue": 26880.0,
+        "production": 7815.0,
+        "wip": 47.715999999999994,
+        "fg": 0.0,
+        "backorder": 0.0,
+        "profit": 19017.284,
+        "wall_s": 88.0
+      },
+      "hc-warm": {
+        "revenue": 26880.0,
+        "production": 7815.0,
+        "wip": 45.791999999999994,
+        "fg": 0.0,
+        "backorder": 0.0,
+        "profit": 19019.208,
+        "wall_s": 46.5
+      }
+    },
+    "ALTERNATING_92": {
+      "best_rule": "fbfs-mb2-camp6-L14",
+      "best_profit": 18074.9875,
+      "grad-cold": {
+        "revenue": 27360.0,
+        "production": 8055.0,
+        "wip": 622.4365,
+        "fg": 84.90666666666665,
+        "backorder": 0.0,
+        "profit": 18597.656833333334,
+        "wall_s": 87.8
+      },
+      "hc-cold": {
+        "revenue": 22960.0,
+        "production": 6708.0,
+        "wip": 281.87600000000003,
+        "fg": 225.90666666666664,
+        "backorder": 21.2,
+        "profit": 15723.017333333333,
+        "wall_s": 44.7
+      },
+      "grad-warm": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 916.784,
+        "fg": 302.05333333333334,
+        "backorder": 0.0,
+        "profit": 18146.162666666667,
+        "wall_s": 89.4
+      },
+      "hc-warm": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 878.784,
+        "fg": 357.47999999999996,
+        "backorder": 0.0,
+        "profit": 18128.736,
+        "wall_s": 46.7
+      }
+    }
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "cells": [
+    {
+      "pattern": "ALTERNATING_50",
+      "W": 7,
+      "open": {
+        "raw_b1": 2,
+        "waiting_b2_b6": [
+          0,
+          1,
+          0,
+          0,
+          3
+        ],
+        "inside": 2,
+        "started": 6,
+        "e_last_step": 1
+      },
+      "open_hash": "cff372a60c77",
+      "ceiling": 10611.0,
+      "commander": -2940.005499999999,
+      "best_rule": "lbfs-mb1-L0-N12",
+      "best_rule_profit": 10592.3715,
+      "best_rule_terms": {
+        "revenue": 14880.0,
+        "production": 4269.0,
+        "wip": 18.6285,
+        "fg": 0.0,
+        "backorder": 0.0
+      },
+      "grid_s": 6.6,
+      "seeds": [
+        {
+          "revenue": 14880.0,
+          "production": 4269.0,
+          "wip": 114.85249999999999,
+          "fg": 3.8133333333333326,
+          "backorder": 0.0,
+          "profit": 10492.334166666666,
+          "seed": 0,
+          "reference_profit": 10492.33416666667,
+          "refused": 14632,
+          "shipped": 186,
+          "wall_s": 86.9,
+          "best_step": 170,
+          "vs_best_rule": -100.03733333333366,
+          "vs_commander": 13432.339666666665,
+          "of_ceiling": 0.9888167153582759
+        },
+        {
+          "revenue": 14880.0,
+          "production": 4287.0,
+          "wip": 74.4235,
+          "fg": 15.42666666666667,
+          "backorder": 0.0,
+          "profit": 10503.149833333333,
+          "seed": 1,
+          "reference_profit": 10503.149833333335,
+          "refused": 16039,
+          "shipped": 186,
+          "wall_s": 97.0,
+          "best_step": 240,
+          "vs_best_rule": -89.22166666666635,
+          "vs_commander": 13443.155333333332,
+          "of_ceiling": 0.9898360035183614
+        }
+      ]
+    },
+    {
+      "pattern": "ALTERNATING_50",
+      "W": 10,
+      "open": {
+        "raw_b1": 0,
+        "waiting_b2_b6": [
+          0,
+          0,
+          0,
+          2,
+          0
+        ],
+        "inside": 4,
+        "started": 6,
+        "e_last_step": 1
+      },
+      "open_hash": "e56a888acb6a",
+      "ceiling": 10575.0,
+      "commander": -2647.8060000000014,
+      "best_rule": "lbfs-mb1-L0-N12",
+      "best_rule_profit": 10556.771999999999,
+      "best_rule_terms": {
+        "revenue": 14880.0,
+        "production": 4305.0,
+        "wip": 18.228,
+        "fg": 0.0,
+        "backorder": 0.0
+      },
+      "grid_s": 6.5,
+      "seeds": [
+        {
+          "revenue": 14880.0,
+          "production": 4323.0,
+          "wip": 87.267,
+          "fg": 14.47999999999999,
+          "backorder": 0.0,
+          "profit": 10455.252999999999,
+          "seed": 0,
+          "reference_profit": 10455.253000000002,
+          "refused": 16199,
+          "shipped": 186,
+          "wall_s": 90.6,
+          "best_step": 240,
+          "vs_best_rule": -101.51900000000023,
+          "vs_commander": 13103.059000000001,
+          "of_ceiling": 0.9886764066193853
+        },
+        {
+          "revenue": 14880.0,
+          "production": 4323.0,
+          "wip": 104.5065,
+          "fg": 28.36,
+          "backorder": 0.39999999999999997,
+          "profit": 10423.7335,
+          "seed": 1,
+          "reference_profit": 10423.733500000002,
+          "refused": 16110,
+          "shipped": 186,
+          "wall_s": 90.5,
+          "best_step": 190,
+          "vs_best_rule": -133.03849999999875,
+          "vs_commander": 13071.539500000003,
+          "of_ceiling": 0.9856958392434988
+        }
+      ]
+    },
+    {
+      "pattern": "ALTERNATING_50",
+      "W": 14,
+      "open": {
+        "raw_b1": 1,
+        "waiting_b2_b6": [
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "inside": 5,
+        "started": 6,
+        "e_last_step": 1
+      },
+      "open_hash": "e044dec20569",
+      "ceiling": 10599.0,
+      "commander": -2930.3545000000013,
+      "best_rule": "lbfs-mb1-L0-N12",
+      "best_rule_profit": 10580.59,
+      "best_rule_terms": {
+        "revenue": 14880.0,
+        "production": 4281.0,
+        "wip": 18.409999999999997,
+        "fg": 0.0,
+        "backorder": 0.0
+      },
+      "grid_s": 6.5,
+      "seeds": [
+        {
+          "revenue": 14880.0,
+          "production": 4308.0,
+          "wip": 136.511,
+          "fg": 5.959999999999994,
+          "backorder": 0.0,
+          "profit": 10429.529,
+          "seed": 0,
+          "reference_profit": 10429.528999999999,
+          "refused": 16248,
+          "shipped": 186,
+          "wall_s": 90.7,
+          "best_step": 280,
+          "vs_best_rule": -151.0609999999997,
+          "vs_commander": 13359.883500000002,
+          "of_ceiling": 0.9840106613831494
+        },
+        {
+          "revenue": 14880.0,
+          "production": 4311.0,
+          "wip": 87.89549999999998,
+          "fg": 33.93333333333332,
+          "backorder": 0.0,
+          "profit": 10447.171166666667,
+          "seed": 1,
+          "reference_profit": 10447.171166666669,
+          "refused": 17003,
+          "shipped": 186,
+          "wall_s": 90.5,
+          "best_step": 280,
+          "vs_best_rule": -133.41883333333317,
+          "vs_commander": 13377.525666666668,
+          "of_ceiling": 0.9856751737585308
+        }
+      ]
+    }
+  ],
+  "reference_agrees": true,
+  "all_under_ceiling": true
+}

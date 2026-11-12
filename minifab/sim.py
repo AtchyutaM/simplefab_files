@@ -24,6 +24,16 @@ Tick contract, in order (see the vault note for the reasoning behind each):
                   machines share a buffer without double-claiming lots
   6. Accrue       work in process, revenue on outs, holding cost
 
+Demand mode (config["demand"] set; SimpleFab's problem). Step 1 also injects that
+tick's demand into a FIFO queue of arrival ticks and matches finished goods
+against it at once (SimpleFab's `while queue_fin and demand` loop). In step 2 a
+lot finishing step 6 ships against outstanding demand if there is any, else goes
+to finished goods (SimpleFab's `_ship_or_store`); before `demand_start` it just
+leaves. Revenue is earned on shipment. Starts are charged production cost by
+step. Step 6 also accrues WIP on lots waiting in each buffer, finished-goods
+holding, and backorder on every demand lot still unshipped `interval` ticks
+after it arrived, counted from the timestamps exactly as SimpleFab does.
+
 A run started at tick t and lasting d ticks occupies the machine on ticks
 t .. t+d-1 and completes at the start of tick t+d. Because completions come
 before starts, the machine can begin its next run at tick t+d.
@@ -56,6 +66,7 @@ class Lot:
     # step -> (machine, start tick, setup ticks, finish tick)
     runs: Dict[int, Tuple[str, int, int, int]] = field(default_factory=dict)
     out_tick: Optional[int] = None
+    ship_tick: Optional[int] = None     # demand mode: when it shipped (None = never)
 
 
 @dataclass(frozen=True)
@@ -199,7 +210,23 @@ class MiniFab:
         self._next_lot = 0
         self._seq = 0
 
-        self.costs = {"revenue": 0.0, "wip": 0.0}
+        # demand mode (SimpleFab's ledger): finished goods, FIFO demand queue
+        dem = cfg.get("demand")
+        self.demand_on = dem is not None
+        self.demand_schedule = dem["schedule"] if dem else [0] * self.H
+        self.demand_interval = int(dem["interval"]) if dem else 0
+        self.demand_start = int(dem["start"]) if dem else 0
+        self.fg: List[int] = [-1] * (int(dem["initial_fg"]) if dem else 0)   # -1 = on hand at start
+        self.demand_q: List[int] = []                 # arrival tick of each unshipped demand lot
+        self.fills: List[Tuple[int, int]] = []        # (demand arrival, ship tick), in ship order
+        self.shipped = 0
+        self.left_before_start = 0                    # lots out before demand_start
+        self.fg_log: List[int] = []
+        self.backlog_log: List[int] = []
+        self.late_log: List[int] = []
+
+        self.costs = {"revenue": 0.0, "production": 0.0, "wip": 0.0, "wip_step": 0.0,
+                      "inventory": 0.0, "backorder": 0.0}
         self.cost_log: List[Dict[str, Any]] = []
         # per tick, end of tick: lots waiting in b1..b6, and lots inside machines
         self.buffer_log: List[Tuple[int, ...]] = []
@@ -237,9 +264,39 @@ class MiniFab:
             if job.step == last:
                 self.lots[lid].out_tick = int(t)
                 self.outs.append(lid)
-                self.costs["revenue"] += self.econ["revenue_per_lot"]
+                if not self.demand_on:
+                    self.costs["revenue"] += self.econ["revenue_per_lot"]
+                elif t < self.demand_start:
+                    self.left_before_start += 1
+                else:
+                    self._ship_or_store(lid, t)
             else:
                 self._enter(lid, job.step + 1, t)
+
+    # ------------------------------------------------------------------
+    # demand mode: SimpleFab's ledger
+    # ------------------------------------------------------------------
+    def _ship(self, lid: int, t: int) -> None:
+        arrival = self.demand_q.pop(0)             # oldest demand first
+        self.fills.append((arrival, int(t)))
+        self.shipped += 1
+        if lid >= 0:
+            self.lots[lid].ship_tick = int(t)
+        self.costs["revenue"] += self.econ["revenue_per_lot"]
+
+    def _ship_or_store(self, lid: int, t: int) -> None:
+        """SimpleFab `_ship_or_store`: ship now if demand is outstanding, else stock."""
+        if self.demand_q:
+            self._ship(lid, t)
+        else:
+            self.fg.append(lid)
+
+    def _inject_demand(self, t: int) -> None:
+        """SimpleFab step 1: demand arrives, then finished goods meet it at once."""
+        for _ in range(int(self.demand_schedule[t])):
+            self.demand_q.append(int(t))
+        while self.fg and self.demand_q:
+            self._ship(self.fg.pop(0), t)
 
     # ------------------------------------------------------------------
     # preventive maintenance
@@ -296,6 +353,7 @@ class MiniFab:
         if len(buf) < k:
             return False
         lots = [buf.pop(0) for _ in range(k)]
+        self.costs["production"] += self.econ["production_cost_per_step"][step] * k
         job = tool.process(step, prod, lots, t)
         for lid in lots:
             self.lots[lid].runs[step] = (m, job.start, job.setup, job.finish)
@@ -317,8 +375,13 @@ class MiniFab:
                      "remaining": max(tool.finish_tick - t, 0) if tool.busy else 0,
                      "in_pm": bool(tool.busy and tool.job.kind == "PM")}
                  for m, tool in self.tools.items()}
+        inside = sum(len(tool.job.lots) for tool in self.tools.values()
+                     if tool.busy and tool.job.kind == "RUN")
+        started = inside + sum(len(q) for s in self.steps[1:] for q in self.buffers[s])
         return {"Time": t, "shift_ticks": self.shift_ticks, "order": self.order,
-                "buffers": buffers, "head_entry": head_entry, "tools": tools}
+                "buffers": buffers, "head_entry": head_entry, "tools": tools,
+                # demand mode: started lots not yet out, finished goods, unmet demand
+                "wip_started": started, "fg": len(self.fg), "backlog": len(self.demand_q)}
 
     def compute_action_mask(self, t: int) -> Dict[str, np.ndarray]:
         """Per machine, which options are feasible on the current state, judged
@@ -342,17 +405,21 @@ class MiniFab:
     # one tick
     # ------------------------------------------------------------------
     def profit_total(self) -> float:
-        return self.costs["revenue"] - self.costs["wip"]
+        c = self.costs
+        return c["revenue"] - (c["production"] + c["wip"] + c["wip_step"]
+                               + c["inventory"] + c["backorder"])
 
     def run_step(self, current_time: int,
                  actions_override: Optional[Dict[str, Any]] = None,
                  invalid_penalty: float = 0.0) -> float:
         t = int(current_time)
 
-        # 1. release
+        # 1. release (raw material, in demand mode), then demand and the FG match
         if t < self.H:
             for _ in range(int(self.release_schedule[t])):
                 self._release(t, product=0)
+            if self.demand_on:
+                self._inject_demand(t)
 
         # 2. completions, in machine order
         for m in self.order:
@@ -388,6 +455,15 @@ class MiniFab:
         self.buffer_log.append(waiting)
         self.inproc_log.append(inside)
         self.costs["wip"] += self.econ["wip_holding_per_lot_tick"] * (sum(waiting) + inside)
+        wc = self.econ["wip_cost_per_step"]
+        self.costs["wip_step"] += sum(wc[s] * n for s, n in zip(self.steps, waiting))
+        # SimpleFab: late = outstanding demand lots that arrived >= interval ticks ago
+        late = sum(1 for a in self.demand_q if t >= a + self.demand_interval) if self.demand_on else 0
+        self.costs["inventory"] += self.econ["fg_holding_per_lot_tick"] * len(self.fg)
+        self.costs["backorder"] += self.econ["backorder_per_lot_tick"] * late
+        self.fg_log.append(len(self.fg))
+        self.backlog_log.append(len(self.demand_q))
+        self.late_log.append(late)
 
         self._check_pm_deadline(t)
 
@@ -399,9 +475,12 @@ class MiniFab:
             snap["actions"] = dict(actions) if actions else {}
             self.event_log.append(snap)
         self.cost_log.append({"Time": t, "revenue": self.costs["revenue"],
-                              "wip": self.costs["wip"], "profit": profit_now,
+                              "production": self.costs["production"],
+                              "wip": self.costs["wip"], "wip_step": self.costs["wip_step"],
+                              "inventory": self.costs["inventory"],
+                              "backorder": self.costs["backorder"], "profit": profit_now,
                               "step_reward": step_reward, "invalid_actions": invalids,
-                              "outs": len(self.outs)})
+                              "outs": len(self.outs), "shipped": self.shipped})
         self._t = t + 1
         return float(step_reward)
 
@@ -464,4 +543,9 @@ class MiniFab:
             "invalid_total": self.invalid_total,
             "pm_violations": len(self.pm_violations),
             "profit": self.profit_total(),
+            "costs": dict(self.costs),
+            "shipped": self.shipped,
+            "fg_end": len(self.fg),
+            "backlog_end": len(self.demand_q),
+            "left_before_start": self.left_before_start,
         }

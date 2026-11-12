@@ -1,0 +1,22 @@
+=== run 20261111-210427_minifab_demand_robust ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["UNIFORM_50"], "warmups": [7], "seeds": [0], "batch": 8, "steps": 2, "lr": 0.1, "clip": 1000.0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+  UNIFORM_50 W=7 (open state 730bfa780e9b, 5 started lots inherited): ceiling $10,708; Commander $-1,059 (-9.9%); best rule lbfs-mb1-L0-N6 $10,699 (99.9%)
+    seed 0: $9,036 (84.4% of ceiling; -1,663 vs best rule, +10,095 vs Commander); reference sim $9,036; revenue 15,040, production 5,472, wip 372, fg 160, backorder 0; 2s, best at step 2
+>>> UNIFORM_50: beats best rule 0/1, median -1,663; reference sim agrees: True; all under ceiling: True
+=== done in 7.9s ===

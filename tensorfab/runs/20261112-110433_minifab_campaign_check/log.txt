@@ -1,0 +1,54 @@
+=== run 20261112-110433_minifab_campaign_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"steps": 43}
+random family, re-drawn:
+  seed 0: drawn [63, 134, 89, 56], config [63, 134, 89, 56]: match
+  seed 1: drawn [87, 86, 126, 43], config [87, 86, 126, 43]: match
+  seed 2: drawn [79, 125, 49, 89], config [79, 125, 49, 89]: match
+
+patterns (E's nominal capacity 93.33 lots/week):
+  pattern         weekly                 total   mean   peak  build-ahead  front-load
+  ALTERNATING_92  [47, 47, 124, 124]       342  91.6% 132.9%        107.0         0.0
+  PEAK_100        [78, 78, 93, 93]         342  91.6%  99.6%          0.0         0.0
+  PEAK_110        [68, 68, 103, 103]       342  91.6% 110.4%         29.0         0.0
+  PEAK_120        [59, 59, 112, 112]       342  91.6% 120.0%         59.0         0.0
+  PEAK_145        [36, 36, 135, 135]       342  91.6% 144.6%        151.0         0.0
+  SHAPE_LPLP      [47, 124, 47, 124]       342  91.6% 132.9%         61.3         0.0
+  SHAPE_LPPL      [47, 124, 124, 47]       342  91.6% 132.9%         92.0        15.0
+  SHAPE_PPLL      [124, 124, 47, 47]       342  91.6% 132.9%         30.7        61.3
+  RANDOM_0        [63, 134, 89, 56]        342  91.6% 143.6%         40.7        10.3
+  RANDOM_1        [87, 86, 126, 43]        342  91.6% 135.0%         58.0        19.0
+  RANDOM_2        [79, 125, 49, 89]        342  91.6% 133.9%         31.7        17.3
+
+earlier runs:
+  rule_s0 W=7: 20261112-001037_minifab_demand_cpsat ok
+  rule_s0 W=10: 20261112-005710_minifab_demand_cpsat ok
+  rule_s0 W=14: 20261111-223341_minifab_demand_cpsat ok
+  rule_s0_600 W=14: 20261111-212501_minifab_demand_cpsat ok
+  grad_s0 W=7: 20261112-004651_minifab_demand_cpsat ok
+  grad_s0 W=10: 20261112-013325_minifab_demand_cpsat ok
+  grad_s0 W=14: 20261111-222322_minifab_demand_cpsat ok
+  grad3 W=7: 20261112-000131_minifab_demand_check ok
+  grad3 W=10: 20261112-000604_minifab_demand_check ok
+  grad3 W=14: 20261111-190128_minifab_demand_check ok
+  lp W=7: 20261112-001037_minifab_demand_cpsat ok
+  lp W=10: 20261112-005710_minifab_demand_cpsat ok
+  lp W=14: 20261111-221809_minifab_demand_cpsat ok
+
+opening states at W = 14 (tensor sim; one warm-up per pattern):
+  ALTERNATING_92   hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  PEAK_100         hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  PEAK_110         hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  PEAK_120         hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  PEAK_145         hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  SHAPE_LPLP       hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  SHAPE_LPPL       hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  SHAPE_PPLL       hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  RANDOM_0         hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  RANDOM_1         hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  RANDOM_2         hash db0834febb33  warm-up rate 6.1071/shift; started lots 9 (raw in b1 1); ceiling $19,365.00
+  one opening state for all 11: yes
+
+43 steps: phase F 13 (~8.3 h), phase S 30 (~10.2 h)
+>>> campaign check PASSED: random draws reproduce True; one opening state for 11 patterns True; earlier runs as expected True
+=== done in 2.7s ===

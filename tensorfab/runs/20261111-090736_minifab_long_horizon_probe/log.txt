@@ -1,0 +1,34 @@
+=== run 20261111-090736_minifab_long_horizon_probe ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"rate": 6.36, "holding": 0.1, "batches": [8, 64], "max_gb": 36.0, "flips": 2048, "seed": 0}
+--- cost of one value-and-gradient, release 6.36, fresh process per config ---
+     shifts   ticks  batch  remat  compile+1st  per grad  ns/row-tick  peak GB  finite
+         10    1440      8      0         0.3s     0.05s         4320      0.3    True
+         30    4320      8      0         0.4s     0.15s         4287      0.4    True
+        100   14400      8      0         0.8s     0.50s         4366      0.8    True
+        300   43200      8      0         1.8s     1.50s         4331      1.7    True
+         10    1440      8      1         0.4s     0.05s         4478      0.4    True
+         30    4320      8      1         0.5s     0.15s         4385      0.5    True
+        100   14400      8      1         0.8s     0.51s         4424      0.8    True
+        300   43200      8      1         1.9s     1.53s         4438      1.7    True
+         10    1440     64      0         0.6s     0.25s         2763      0.7    True
+         30    4320     64      0         1.1s     0.77s         2784      1.4    True
+        100   14400     64      0         3.2s     2.67s         2899      4.0    True
+        300   43200     64      0         8.7s     8.09s         2925     11.4    True
+         10    1440     64      1         0.6s     0.27s         2923      0.7    True
+         30    4320     64      1         1.1s     0.97s         3503      1.5    True
+        100   14400     64      1         3.1s     3.14s         3410      4.1    True
+        300   43200     64      1         8.6s     8.41s         3042     11.8    True
+
+--- does the gradient still point the right way? D5 flips, release 6.36 ---
+    sign agreement = share of profit-changing flips whose sign the gradient predicted (50% = coin)
+     10 shifts, random scores   profit       1,000;   40/2048 flips move it; agreement 65% (by third of horizon: 75% of 16 / 45% of 11 / 69% of 13); 2s
+        gradient mass by tenth of the horizon: 31% 18% 8% 13% 8% 3% 6% 6% 5% 2%
+     10 shifts, Commander tape  profit       3,650;  125/2048 flips move it; agreement 90% (by third of horizon: 90% of 49 / 98% of 43 / 82% of 33); 1s
+        gradient mass by tenth of the horizon: 7% 12% 11% 10% 11% 12% 12% 9% 9% 7%
+    300 shifts, random scores   profit  -1,192,708;   43/2048 flips move it; agreement 67% (by third of horizon: 65% of 17 / 69% of 13 / 69% of 13); 40s
+        gradient mass by tenth of the horizon: 40% 9% 11% 12% 11% 5% 5% 3% 4% 1%
+    300 shifts, Commander tape  profit     140,843;  121/2048 flips move it; agreement 100% (by third of horizon: 100% of 36 / 100% of 43 / 100% of 42); 54s
+        gradient mass by tenth of the horizon: 10% 10% 10% 10% 10% 10% 10% 10% 10% 11%
+>>> 300-shift gradient: 1.5s, 1.7 GB at batch 8 remat=0; D5 agreement 10/random scores 65%, 10/Commander tape 90%, 300/random scores 67%, 300/Commander tape 100%
+=== done in 202.8s ===

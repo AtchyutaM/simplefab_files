@@ -1,0 +1,45 @@
+=== run 20261108-095317_minifab_gradst ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"rates": [5.0, 6.36], "shifts": 10, "revenue": 100.0, "holding": 0.1, "batch": 64, "steps": 300, "lr": 0.1, "warm_lr": 0.003, "methods": ["grad-warm", "hc-warm"], "clip": 1000.0, "eval_every": 10, "init_scale": 1.0, "idle_init": "util", "tau_a": 1.0, "tau_q": 1.0, "seed": 0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+--- release 5.0 lots/shift, 10 shifts (1,440 ticks), 50 lots released ---
+    42 rules in 7s; best lbfs-mb3 $3,090; lbfs-mb3 $3,090; lbfs-mb3-camp6 $3,090
+    idle score at init: A +0.97, B +0.97, C +0.75, D +0.75, E -0.30  (utilisation 0.69, 0.69, 0.49, 0.49, 0.73)
+    grad-warm  $     3,090  (87s, |g| 1.74e+03 -> 2.13e+03, non-finite 0; best at step 0)
+    hc-warm    $     3,091  (31s)
+    method               profit  vs best rule   outs  avg WIP  E setups/shift  refused
+    rule lbfs-mb3         3,090            +0     42      7.7            2.80        0
+    grad-warm             3,090            +0     42      7.7            2.80        0
+    hc-warm               3,091            +1     42      7.7            2.60       21
+
+--- release 6.36 lots/shift, 10 shifts (1,440 ticks), 63 lots released ---
+    42 rules in 7s; best fbfs-mb3 $3,826; lbfs-mb3 $3,650; lbfs-mb3-camp6 $3,620
+    idle score at init: A -0.23, B -0.23, C +0.21, D +0.21, E -1.86  (utilisation 0.88, 0.88, 0.62, 0.62, 0.93)
+    grad-warm  $     3,927  (90s, |g| 1.35e+03 -> 1.74e+03, non-finite 0; best at step 130)
+    hc-warm    $     3,935  (33s)
+    method               profit  vs best rule   outs  avg WIP  E setups/shift  refused
+    rule fbfs-mb3         3,826            +0     53     10.2            3.70        0
+    grad-warm             3,927          +100     54     10.2            3.60        0
+    hc-warm               3,935          +109     54     10.2            3.40      146
+
+============================================================================================
+SUMMARY: exact-sim profit
+   rate               best rule   grad-warm     hc-warm
+    5.0          lbfs-mb3 3,090       3,090       3,091
+   6.36          fbfs-mb3 3,826       3,927       3,935
+>>> post-hoc diagnostic, not pre-registered (warm lr 0.003, grad-warm, hc-warm): 5.0: grad-warm +0, hc-warm +1; 6.36: grad-warm +100, hc-warm +109 vs best rule
+=== done in 255.5s ===

@@ -1,0 +1,47 @@
+=== run 20261111-184853_minifab_demand_probe ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"parts": [1], "patterns": ["UNIFORM", "ALTERNATING_92"], "warmup": 14, "flips": 4096, "batch": 8, "steps": 300, "lr": 0.1, "warm_lr": 0.01, "clip": 1000.0, "seed": 0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+=== part 1: warm-up length (Commander at the mean demand rate, then the 4 scored weeks) ===
+
+  UNIFORM (256 rules per warm-up, 22s)
+      W  started          waiting b2-b6  E last   ceiling                    best rule   best $  median |dP|  max |dP|  rank corr
+      0        0        [0, 0, 0, 0, 0]      S-    18,912              lbfs-mb1-L0-N15   18,860        0.85%   169.54%     +0.691
+      1        6        [0, 1, 0, 0, 0]      S-    18,960              fbfs-mb3-L3-N12   18,802        0.64%   203.80%     +0.877
+      2        9        [0, 1, 0, 0, 0]      S6    19,023              lbfs-mb1-L0-N15   18,972        0.25%   261.45%     +0.655
+      3       10        [0, 2, 0, 0, 0]      S6    19,044              lbfs-mb1-L0-N15   18,996        0.33%   283.64%     +0.913
+      5       10        [0, 1, 0, 0, 0]      S6    19,044              lbfs-mb1-L0-N15   18,994        0.38%   281.78%     +0.701
+      7       11        [0, 1, 0, 0, 1]      S6    19,065               lbfs-mb3-L3-N9   19,041        0.70%   311.02%     +0.734
+     10       12        [1, 1, 0, 2, 2]      S3    19,065              lbfs-mb1-L0-N15   19,017        0.00%    16.98%     +0.913
+     14       12        [1, 0, 0, 2, 3]      S3    19,065              lbfs-mb1-L0-N15   19,017        0.00%     0.00%     +1.000
+     21       12        [1, 0, 0, 2, 3]      S3    19,065              lbfs-mb1-L0-N15   19,017        0.00%     0.00%     +1.000
+     28       12        [1, 0, 0, 2, 3]      S3    19,065              lbfs-mb1-L0-N15   19,017        0.00%     0.00%     +1.000
+
+  ALTERNATING_92 (256 rules per warm-up, 21s)
+      W  started          waiting b2-b6  E last   ceiling                    best rule   best $  median |dP|  max |dP|  rank corr
+      0        0        [0, 0, 0, 0, 0]      S-    19,248                 fbfs-mb3-L14   17,906        1.46%    51.04%     +0.847
+      1        6        [0, 1, 0, 0, 0]      S-    19,296             lbfs-mb1-L14-N18   17,957        0.92%    33.44%     +0.942
+      2        9        [0, 1, 0, 0, 0]      S6    19,359                 fbfs-mb3-L14   17,975        0.42%    40.11%     +0.950
+      3        9        [0, 1, 0, 0, 0]      S6    19,359                 fbfs-mb3-L14   17,976        0.47%    40.13%     +0.924
+      5       10        [0, 2, 0, 0, 0]      S6    19,380                 fbfs-mb3-L14   18,021        0.80%   672.44%     +0.943
+      7       12        [0, 1, 0, 0, 2]      S3    19,428                 fbfs-mb3-L14   17,996        0.33%    47.90%     +0.929
+     10       11        [0, 2, 0, 0, 1]      S6    19,407                 fbfs-mb3-L14   18,084        0.73%   384.53%     +0.935
+     14        9        [0, 1, 0, 1, 0]      S6    19,365                 fbfs-mb3-L14   17,966        0.27%    41.23%     +0.932
+     21        9        [0, 0, 0, 1, 0]      S3    19,371                 fbfs-mb3-L14   17,961        0.11%    41.87%     +0.940
+     28        9        [1, 0, 0, 2, 0]      S3    19,383                 fbfs-mb3-L14   17,970        0.00%     0.00%     +1.000
+>>> UNIFORM warm-up W>=3: median |dP| <= 0.70%, rank corr >= 0.701; ALTERNATING_92 warm-up W>=3: median |dP| <= 0.80%, rank corr >= 0.924
+=== done in 42.8s ===

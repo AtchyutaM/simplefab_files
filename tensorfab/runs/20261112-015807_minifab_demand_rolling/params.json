@@ -1,0 +1,13 @@
+{
+  "pattern": "ALTERNATING_92",
+  "warmup": 14,
+  "commit_shifts": 14,
+  "lookahead_shifts": 14,
+  "budget": 1800.0,
+  "workers": 8,
+  "cp_params": "",
+  "seed": 0,
+  "hint_rule": "",
+  "grad_run": "20261111-190128_minifab_demand_check",
+  "lp_run": "20261111-221809_minifab_demand_cpsat"
+}

@@ -1,0 +1,143 @@
+=== run 20261111-150124_minifab_cost_probe ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"rates": [5.0, 6.0, 6.36, 6.5], "rate": 6.36, "flips": 8192, "seed": 0, "skip_part1": false, "skip_part2": false, "shifts": 300, "window": [20, 295], "pm": false}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+--- release 5.0 lots/shift: 1375 lots released in shifts 20-295; 33/42 rules keep up (outs >= 99% of releases) ---
+    across the 33 rules that keep up:       min       max    spread  of mean
+    lots out                               1,375     1,378         3    0.22%  lots
+    lot-ticks in the fab (holding)       332,557   471,427   138,870   38.89%  lot-ticks
+    lot-steps processed (production)       8,248     8,253         5    0.06%  lot-steps
+      of which step 1                      1,374     1,378         4    0.29%  lots
+      of which step 2                      1,374     1,377         3    0.22%  lots
+      of which step 3                      1,374     1,375         1    0.07%  lots
+      of which step 4                      1,373     1,375         2    0.15%  lots
+      of which step 5                      1,373     1,377         4    0.29%  lots
+      of which step 6                      1,375     1,377         2    0.15%  lots
+    A/B loads (batch runs)                   917     1,321       404   35.21%  runs
+    E setups                                 292     1,375     1,083  106.93%  setups
+    mean A/B batch fill 2.08-3.00 lots per load; TPT 242-342 ticks (41.7% apart)
+    lot-steps minus 6 x lots out (work on lots still inside at the window edges): -16..+0
+    winner on revenue $100/lot - holding $0.10/lot-tick: fbfs-mb2-camp2 (TPT 241.5); lowest TPT: fbfs-mb2-camp2 (241.5)
+    price on production : $0 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $1 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $5 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $10 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $24 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $50 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $100 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift)
+    price on ab_runs    : $0 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $1 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $2 -> lbfs-mb3 (TPT 245, fill 3.00, E setups 3.33/shift); $5 -> lbfs-mb3 (TPT 245, fill 3.00, E setups 3.33/shift); $10 -> lbfs-mb3 (TPT 245, fill 3.00, E setups 3.33/shift); $20 -> lbfs-mb3 (TPT 245, fill 3.00, E setups 3.33/shift); $50 -> lbfs-mb3 (TPT 245, fill 3.00, E setups 3.33/shift)
+    price on e_setups   : $0 -> fbfs-mb2-camp2 (TPT 242, fill 2.08, E setups 4.60/shift); $5 -> lbfs-mb3 (TPT 245, fill 3.00, E setups 3.33/shift); $10 -> lbfs-mb3 (TPT 245, fill 3.00, E setups 3.33/shift); $20 -> lbfs-mb1-camp12 (TPT 310, fill 2.10, E setups 1.06/shift); $50 -> lbfs-mb1-camp12 (TPT 310, fill 2.10, E setups 1.06/shift); $100 -> lbfs-mb1-camp12 (TPT 310, fill 2.10, E setups 1.06/shift); $200 -> lbfs-mb1-camp12 (TPT 310, fill 2.10, E setups 1.06/shift)
+
+--- release 6.0 lots/shift: 1650 lots released in shifts 20-295; 29/42 rules keep up (outs >= 99% of releases) ---
+    across the 29 rules that keep up:       min       max    spread  of mean
+    lots out                               1,648     1,665        17    1.03%  lots
+    lot-ticks in the fab (holding)       394,100   852,305   458,205  101.31%  lot-ticks
+    lot-steps processed (production)       9,898     9,985        87    0.88%  lot-steps
+      of which step 1                      1,649     1,663        14    0.85%  lots
+      of which step 2                      1,650     1,666        16    0.97%  lots
+      of which step 3                      1,649     1,663        14    0.85%  lots
+      of which step 4                      1,650     1,663        13    0.79%  lots
+      of which step 5                      1,650     1,665        15    0.91%  lots
+      of which step 6                      1,649     1,665        16    0.97%  lots
+    A/B loads (batch runs)                 1,100     1,331       231   19.00%  runs
+    E setups                                 880     1,320       440   39.59%  setups
+    mean A/B batch fill 2.48-3.00 lots per load; TPT 239-512 ticks (114.3% apart)
+    lot-steps minus 6 x lots out (work on lots still inside at the window edges): -5..+10
+    winner on revenue $100/lot - holding $0.10/lot-tick: fbfs-mb3 (TPT 238.8); lowest TPT: fbfs-mb3 (238.8)
+    price on production : $0 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $1 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $5 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $10 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $24 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $50 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $100 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift)
+    price on ab_runs    : $0 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $1 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $2 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $5 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $10 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $20 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $50 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift)
+    price on e_setups   : $0 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $5 -> fbfs-mb3 (TPT 239, fill 3.00, E setups 4.00/shift); $10 -> fbfs-mb3-camp6 (TPT 252, fill 3.00, E setups 3.20/shift); $20 -> fbfs-mb3-camp6 (TPT 252, fill 3.00, E setups 3.20/shift); $50 -> fbfs-mb3-camp6 (TPT 252, fill 3.00, E setups 3.20/shift); $100 -> fbfs-mb3-camp6 (TPT 252, fill 3.00, E setups 3.20/shift); $200 -> fbfs-mb3-camp6 (TPT 252, fill 3.00, E setups 3.20/shift)
+
+--- release 6.36 lots/shift: 1749 lots released in shifts 20-295; 22/42 rules keep up (outs >= 99% of releases) ---
+    across the 22 rules that keep up:       min       max    spread  of mean
+    lots out                               1,733     1,752        19    1.09%  lots
+    lot-ticks in the fab (holding)       448,602 1,772,940 1,324,338  252.40%  lot-ticks
+    lot-steps processed (production)      10,388    10,495       107    1.02%  lot-steps
+      of which step 1                      1,731     1,749        18    1.03%  lots
+      of which step 2                      1,731     1,749        18    1.03%  lots
+      of which step 3                      1,731     1,750        19    1.09%  lots
+      of which step 4                      1,731     1,749        18    1.03%  lots
+      of which step 5                      1,731     1,749        18    1.03%  lots
+      of which step 6                      1,733     1,752        19    1.09%  lots
+    A/B loads (batch runs)                 1,166     1,320       154   12.61%  runs
+    E setups                                 874     1,320       446   42.40%  setups
+    mean A/B batch fill 2.64-3.00 lots per load; TPT 256-1023 ticks (298.9% apart)
+    lot-steps minus 6 x lots out (work on lots still inside at the window edges): -17..+5
+    winner on revenue $100/lot - holding $0.10/lot-tick: lbfs-mb3 (TPT 256.5); lowest TPT: lbfs-mb3 (256.5)
+    price on production : $0 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $1 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $5 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $10 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $24 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $50 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $100 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift)
+    price on ab_runs    : $0 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $1 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $2 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $5 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $10 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $20 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $50 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift)
+    price on e_setups   : $0 -> lbfs-mb3 (TPT 256, fill 3.00, E setups 4.24/shift); $5 -> lbfs-mb3-camp6 (TPT 263, fill 3.00, E setups 3.18/shift); $10 -> lbfs-mb3-camp6 (TPT 263, fill 3.00, E setups 3.18/shift); $20 -> lbfs-mb3-camp6 (TPT 263, fill 3.00, E setups 3.18/shift); $50 -> lbfs-mb3-camp6 (TPT 263, fill 3.00, E setups 3.18/shift); $100 -> lbfs-mb3-camp6 (TPT 263, fill 3.00, E setups 3.18/shift); $200 -> lbfs-mb3-camp6 (TPT 263, fill 3.00, E setups 3.18/shift)
+
+--- release 6.5 lots/shift: 1787 lots released in shifts 20-295; 16/42 rules keep up (outs >= 99% of releases) ---
+    across the 16 rules that keep up:       min       max    spread  of mean
+    lots out                               1,773     1,790        17    0.95%  lots
+    lot-ticks in the fab (holding)       465,608   827,941   362,333   61.36%  lot-ticks
+    lot-steps processed (production)      10,664    10,737        73    0.68%  lot-steps
+      of which step 1                      1,785     1,792         7    0.39%  lots
+      of which step 2                      1,786     1,790         4    0.22%  lots
+      of which step 3                      1,773     1,790        17    0.95%  lots
+      of which step 4                      1,773     1,789        16    0.90%  lots
+      of which step 5                      1,771     1,791        20    1.12%  lots
+      of which step 6                      1,773     1,790        17    0.95%  lots
+    A/B loads (batch runs)                 1,187     1,320       133   10.81%  runs
+    E setups                                 575     1,182       607   62.89%  setups
+    mean A/B batch fill 2.71-3.00 lots per load; TPT 260-466 ticks (79.1% apart)
+    lot-steps minus 6 x lots out (work on lots still inside at the window edges): -13..+32
+    winner on revenue $100/lot - holding $0.10/lot-tick: lbfs-mb3-camp6 (TPT 260.4); lowest TPT: lbfs-mb3-camp6 (260.4)
+    price on production : $0 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $1 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $5 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $10 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $24 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $50 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $100 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift)
+    price on ab_runs    : $0 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $1 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $2 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $5 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $10 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $20 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $50 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift)
+    price on e_setups   : $0 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $5 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $10 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $20 -> lbfs-mb3-camp6 (TPT 260, fill 3.00, E setups 3.25/shift); $50 -> lbfs-mb2-camp12 (TPT 335, fill 2.71, E setups 2.09/shift); $100 -> lbfs-mb2-camp12 (TPT 335, fill 2.71, E setups 2.09/shift); $200 -> lbfs-mb2-camp12 (TPT 335, fill 2.71, E setups 2.09/shift)
+
+=== part 2: gradient of each term, 300 shifts, release 6.36, 8192 single-decision flips ===
+
+  around the random scores (210s; surrogate forward == exact counts: True); base counts: outs 1,331, wip 13,258,082, production 8,714, ab_runs 1,440, e_setups 979
+    term         flips that   sign  majority   rank  pred. change on  grad mass in  gradient
+                  change it agrees       bar   corr  no-change flips    last tenth      norm
+    outs               0.6%    87%       62%  +0.84              19%            5%       158
+    wip                2.4%    77%       50%  +0.67              11%            1%  3.56e+06
+    production         0.7%    75%       53%  +0.58               9%            4%       462
+    ab_runs            0.2%   100%       73%  +0.77              53%            2%      7.02
+    e_setups           1.0%    61%       55%  +0.12              25%            2%  1.11e+03
+    whole objectives: does objective i's gradient predict the exact change of the judged score?
+      judged: stage A profit: 195 flips change it, majority bar 51%
+        stage A: $100/lot out, $0.10/lot-tick    agrees 76%, rank corr +0.66
+        holding only                             agrees 76%, rank corr +0.66
+        stage A + $24/lot production             agrees 76%, rank corr +0.67
+        stage A + $5/A-B load + $20/E setup      agrees 65%, rank corr +0.51
+      judged: lot-ticks (T97 TPT at fixed releases): 195 flips change it, majority bar 50%
+        stage A: $100/lot out, $0.10/lot-tick    agrees 77%, rank corr +0.67
+        holding only                             agrees 77%, rank corr +0.67
+        stage A + $24/lot production             agrees 77%, rank corr +0.67
+        stage A + $5/A-B load + $20/E setup      agrees 65%, rank corr +0.51
+    stage A's gradient: revenue term 1.58e+04, holding term 3.56e+05 (revenue 4% of the two norms); cosine between them -0.71
+
+  around the Commander tape (218s; surrogate forward == exact counts: True); base counts: outs 1,896, wip 487,569, production 11,409, ab_runs 1,269, e_setups 1,265
+    term         flips that   sign  majority   rank  pred. change on  grad mass in  gradient
+                  change it agrees       bar   corr  no-change flips    last tenth      norm
+    outs               6.3%    52%      100%  -0.19              32%          100%      1.14
+    wip                6.3%   100%      100%  +0.08              20%            9%  5.15e+03
+    production         6.4%    49%      100%  -0.20              15%          100%      4.25
+    ab_runs            5.0%    50%      100%  -0.48              44%           10%      8.96
+    e_setups           3.8%    37%      100%   +nan              28%           11%      6.62
+    whole objectives: does objective i's gradient predict the exact change of the judged score?
+      judged: stage A profit: 519 flips change it, majority bar 100%
+        stage A: $100/lot out, $0.10/lot-tick    agrees 100%, rank corr +0.06
+        holding only                             agrees 100%, rank corr +0.08
+        stage A + $24/lot production             agrees 100%, rank corr +0.06
+        stage A + $5/A-B load + $20/E setup      agrees 97%, rank corr +0.08
+      judged: lot-ticks (T97 TPT at fixed releases): 519 flips change it, majority bar 100%
+        stage A: $100/lot out, $0.10/lot-tick    agrees 100%, rank corr +0.05
+        holding only                             agrees 100%, rank corr +0.08
+        stage A + $24/lot production             agrees 100%, rank corr +0.05
+        stage A + $5/A-B load + $20/E setup      agrees 97%, rank corr +0.08
+    stage A's gradient: revenue term 114, holding term 515 (revenue 18% of the two norms); cosine between them -0.05
+>>> 5.0: production spread 0.06%, A/B runs 35%, E setups 107%; 6.0: production spread 0.88%, A/B runs 19%, E setups 40%; 6.36: production spread 1.02%, A/B runs 13%, E setups 42%; 6.5: production spread 0.68%, A/B runs 11%, E setups 63%; random scores: phantom share production 9%, outs grad in last tenth 5%; Commander tape: phantom share production 15%, outs grad in last tenth 100%
+=== done in 480.2s ===

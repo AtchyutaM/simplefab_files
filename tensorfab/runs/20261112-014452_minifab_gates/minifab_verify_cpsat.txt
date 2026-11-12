@@ -1,0 +1,142 @@
+Mini-Fab CP-SAT window model — verification against the reference simulator
+
+Q1/Q2  pinned schedules reproduce the reference sim; round trip through to_tape
+  ALTERNATING_92 W=14: buffers {1: 1, 2: 0, 3: 1, 4: 0, 5: 1, 6: 0}, in flight [('A', 1, 3, 0, 2037), ('B', 5, 3, 0, 2055), ('E', 3, 1, 2, 2030)], E config S3, FG 4
+  [PASS] ALTERNATING_92 W=14 lbfs-mb3: model $16,400.9273 vs reference $16,400.9273   max term diff 5.7e-12; backorder $0.00, FG $2,020.71
+  [PASS] ALTERNATING_92 W=14 lbfs-mb3: round trip $16,400.9273, refused 0
+  [PASS] ALTERNATING_92 W=14 lbfs-full: model $16,400.9273 vs reference $16,400.9273   max term diff 5.7e-12; backorder $0.00, FG $2,020.71
+  [PASS] ALTERNATING_92 W=14 lbfs-full: round trip $16,400.9273, refused 0
+  [PASS] ALTERNATING_92 W=14 fbfs-mb2-camp6-L14: model $18,074.9875 vs reference $18,074.9875   max term diff 3.8e-12; backorder $0.00, FG $408.36
+  [PASS] ALTERNATING_92 W=14 fbfs-mb2-camp6-L14: round trip $18,074.9875, refused 0
+  [PASS] ALTERNATING_92 W=14 lbfs-mb1-L0-N15: model $13,912.3425 vs reference $13,912.3425   max term diff 3.9e-12; backorder $976.75, FG $0.00
+  [PASS] ALTERNATING_92 W=14 lbfs-mb1-L0-N15: round trip $13,912.3425, refused 0
+  [PASS] ALTERNATING_92 W=14 lbfs-mb3-L0-N18: model $14,021.9955 vs reference $14,021.9955   max term diff 1.5e-12; backorder $931.35, FG $0.00
+  [PASS] ALTERNATING_92 W=14 lbfs-mb3-L0-N18: round trip $14,021.9955, refused 0
+  [PASS] ALTERNATING_92 W=14 fbfs-mb3-L14: model $17,966.1710 vs reference $17,966.1710   max term diff 1.9e-12; backorder $0.00, FG $408.36
+  [PASS] ALTERNATING_92 W=14 fbfs-mb3-L14: round trip $17,966.1710, refused 0
+  [PASS] ALTERNATING_92 W=14 random-0: model $11,583.4778 vs reference $11,583.4778   max term diff 8.2e-12; backorder $1,033.55, FG $256.59
+  [PASS] ALTERNATING_92 W=14 random-0: round trip $11,583.4778, refused 0
+  [PASS] ALTERNATING_92 W=14 random-1: model $10,570.3722 vs reference $10,570.3722   max term diff 5.5e-12; backorder $1,305.75, FG $144.57
+  [PASS] ALTERNATING_92 W=14 random-1: round trip $10,570.3722, refused 0
+  ALTERNATING_92 W=7: buffers {1: 0, 2: 0, 3: 1, 4: 0, 5: 0, 6: 2}, in flight [('A', 1, 3, 0, 1047), ('B', 5, 3, 0, 1064), ('C', 4, 1, 0, 1019), ('D', 2, 1, 0, 1012), ('E', 6, 1, 2, 1011)], E config S6, FG 4
+  [PASS] ALTERNATING_92 W=7 lbfs-mb3: model $16,274.3762 vs reference $16,274.3762   max term diff 8.6e-12; backorder $0.00, FG $2,137.17
+  [PASS] ALTERNATING_92 W=7 lbfs-mb3: round trip $16,274.3762, refused 0
+  [PASS] ALTERNATING_92 W=7 lbfs-full: model $16,274.3762 vs reference $16,274.3762   max term diff 8.6e-12; backorder $0.00, FG $2,137.17
+  [PASS] ALTERNATING_92 W=7 lbfs-full: round trip $16,274.3762, refused 0
+  [PASS] ALTERNATING_92 W=7 fbfs-mb2-camp6-L14: model $18,104.3068 vs reference $18,104.3068   max term diff 1.4e-12; backorder $0.00, FG $379.51
+  [PASS] ALTERNATING_92 W=7 fbfs-mb2-camp6-L14: round trip $18,104.3068, refused 0
+  [PASS] ALTERNATING_92 W=7 lbfs-mb1-L0-N15: model $13,975.4655 vs reference $13,975.4655   max term diff 3.9e-12; backorder $976.75, FG $0.00
+  [PASS] ALTERNATING_92 W=7 lbfs-mb1-L0-N15: round trip $13,975.4655, refused 0
+  [PASS] ALTERNATING_92 W=7 lbfs-mb3-L0-N18: model $14,085.6120 vs reference $14,085.6120   max term diff 2.0e-12; backorder $931.35, FG $0.00
+  [PASS] ALTERNATING_92 W=7 lbfs-mb3-L0-N18: round trip $14,085.6120, refused 0
+  [PASS] ALTERNATING_92 W=7 fbfs-mb3-L14: model $17,996.3273 vs reference $17,996.3273   max term diff 2.4e-12; backorder $0.00, FG $379.51
+  [PASS] ALTERNATING_92 W=7 fbfs-mb3-L14: round trip $17,996.3273, refused 0
+  [PASS] ALTERNATING_92 W=7 random-0: model $11,610.9283 vs reference $11,610.9283   max term diff 6.3e-12; backorder $1,140.05, FG $135.67
+  [PASS] ALTERNATING_92 W=7 random-0: round trip $11,610.9283, refused 0
+  [PASS] ALTERNATING_92 W=7 random-1: model $13,561.3577 vs reference $13,561.3577   max term diff 3.0e-12; backorder $220.10, FG $534.69
+  [PASS] ALTERNATING_92 W=7 random-1: round trip $13,561.3577, refused 0
+  UNIFORM W=10: buffers {1: 0, 2: 1, 3: 1, 4: 0, 5: 2, 6: 2}, in flight [('A', 1, 3, 0, 1496), ('C', 2, 1, 0, 1448), ('D', 4, 1, 0, 1442), ('E', 6, 1, 2, 1444)], E config S6, FG 4
+  [PASS] UNIFORM W=10 lbfs-mb3: model $17,636.1737 vs reference $17,636.1737   max term diff 5.4e-12; backorder $0.00, FG $269.09
+  [PASS] UNIFORM W=10 lbfs-mb3: round trip $17,636.1737, refused 0
+  [PASS] UNIFORM W=10 lbfs-full: model $17,636.1737 vs reference $17,636.1737   max term diff 5.4e-12; backorder $0.00, FG $269.09
+  [PASS] UNIFORM W=10 lbfs-full: round trip $17,636.1737, refused 0
+  [PASS] UNIFORM W=10 fbfs-mb2-camp6-L14: model $18,263.0500 vs reference $18,263.0500   max term diff 3.5e-12; backorder $0.00, FG $94.04
+  [PASS] UNIFORM W=10 fbfs-mb2-camp6-L14: round trip $18,263.0500, refused 0
+  [PASS] UNIFORM W=10 lbfs-mb1-L0-N15: model $19,017.3975 vs reference $19,017.3975   max term diff 1.5e-12; backorder $0.00, FG $0.00
+  [PASS] UNIFORM W=10 lbfs-mb1-L0-N15: round trip $19,017.3975, refused 0
+  [PASS] UNIFORM W=10 lbfs-mb3-L0-N18: model $18,802.2920 vs reference $18,802.2920   max term diff 6.0e-13; backorder $74.10, FG $0.00
+  [PASS] UNIFORM W=10 lbfs-mb3-L0-N18: round trip $18,802.2920, refused 0
+  [PASS] UNIFORM W=10 fbfs-mb3-L14: model $18,154.5200 vs reference $18,154.5200   max term diff 4.2e-12; backorder $0.00, FG $94.04
+  [PASS] UNIFORM W=10 fbfs-mb3-L14: round trip $18,154.5200, refused 0
+  [PASS] UNIFORM W=10 random-0: model $4,869.4100 vs reference $4,869.4100   max term diff 6.3e-12; backorder $7,756.50, FG $0.00
+  [PASS] UNIFORM W=10 random-0: round trip $4,869.4100, refused 0
+  [PASS] UNIFORM W=10 random-1: model $11,814.3035 vs reference $11,814.3035   max term diff 6.1e-11; backorder $2,986.20, FG $0.00
+  [PASS] UNIFORM W=10 random-1: round trip $11,814.3035, refused 0
+  UNIFORM_50 W=7: buffers {1: 2, 2: 0, 3: 1, 4: 0, 5: 1, 6: 1}, in flight [('D', 4, 1, 0, 1015), ('E', 6, 1, 0, 1013)], E config S6, FG 4
+  [PASS] UNIFORM_50 W=7 lbfs-mb3: model $-1,058.7362 vs reference $-1,058.7362   max term diff 1.3e-10; backorder $0.00, FG $7,194.75
+  [PASS] UNIFORM_50 W=7 lbfs-mb3: round trip $-1,058.7362, refused 0
+  [PASS] UNIFORM_50 W=7 lbfs-full: model $-1,058.7362 vs reference $-1,058.7362   max term diff 1.3e-10; backorder $0.00, FG $7,194.75
+  [PASS] UNIFORM_50 W=7 lbfs-full: round trip $-1,058.7362, refused 0
+  [PASS] UNIFORM_50 W=7 fbfs-mb2-camp6-L14: model $8,896.0192 vs reference $8,896.0192   max term diff 1.0e-10; backorder $0.00, FG $1,539.53
+  [PASS] UNIFORM_50 W=7 fbfs-mb2-camp6-L14: round trip $8,896.0192, refused 0
+  [PASS] UNIFORM_50 W=7 lbfs-mb1-L0-N15: model $10,683.6485 vs reference $10,683.6485   max term diff 4.3e-13; backorder $0.00, FG $0.00
+  [PASS] UNIFORM_50 W=7 lbfs-mb1-L0-N15: round trip $10,683.6485, refused 0
+  [PASS] UNIFORM_50 W=7 lbfs-mb3-L0-N18: model $10,520.1890 vs reference $10,520.1890   max term diff 8.0e-13; backorder $36.90, FG $0.00
+  [PASS] UNIFORM_50 W=7 lbfs-mb3-L0-N18: round trip $10,520.1890, refused 0
+  [PASS] UNIFORM_50 W=7 fbfs-mb3-L14: model $8,795.6290 vs reference $8,795.6290   max term diff 8.4e-11; backorder $0.00, FG $1,531.96
+  [PASS] UNIFORM_50 W=7 fbfs-mb3-L14: round trip $8,795.6290, refused 0
+  [PASS] UNIFORM_50 W=7 random-0: model $7,128.5698 vs reference $7,128.5698   max term diff 4.0e-12; backorder $0.00, FG $879.95
+  [PASS] UNIFORM_50 W=7 random-0: round trip $7,128.5698, refused 0
+  [PASS] UNIFORM_50 W=7 random-1: model $6,711.0935 vs reference $6,711.0935   max term diff 2.0e-11; backorder $0.00, FG $1,722.44
+  [PASS] UNIFORM_50 W=7 random-1: round trip $6,711.0935, refused 0
+  ALTERNATING_50 W=14: buffers {1: 1, 2: 1, 3: 0, 4: 0, 5: 0, 6: 0}, in flight [('B', 5, 3, 0, 2035), ('C', 2, 1, 0, 2019), ('D', 2, 1, 0, 2019)], E config S3, FG 4
+  [PASS] ALTERNATING_50 W=14 lbfs-mb3: model $-2,930.3545 vs reference $-2,930.3545   max term diff 2.2e-10; backorder $0.00, FG $8,889.44
+  [PASS] ALTERNATING_50 W=14 lbfs-mb3: round trip $-2,930.3545, refused 0
+  [PASS] ALTERNATING_50 W=14 lbfs-full: model $-2,930.3545 vs reference $-2,930.3545   max term diff 2.2e-10; backorder $0.00, FG $8,889.44
+  [PASS] ALTERNATING_50 W=14 lbfs-full: round trip $-2,930.3545, refused 0
+  [PASS] ALTERNATING_50 W=14 fbfs-mb2-camp6-L14: model $8,638.0623 vs reference $8,638.0623   max term diff 4.8e-11; backorder $0.00, FG $1,721.39
+  [PASS] ALTERNATING_50 W=14 fbfs-mb2-camp6-L14: round trip $8,638.0623, refused 0
+  [PASS] ALTERNATING_50 W=14 lbfs-mb1-L0-N15: model $10,573.4185 vs reference $10,573.4185   max term diff 5.6e-13; backorder $0.00, FG $0.00
+  [PASS] ALTERNATING_50 W=14 lbfs-mb1-L0-N15: round trip $10,573.4185, refused 0
+  [PASS] ALTERNATING_50 W=14 lbfs-mb3-L0-N18: model $10,436.9095 vs reference $10,436.9095   max term diff 1.0e-12; backorder $12.20, FG $0.00
+  [PASS] ALTERNATING_50 W=14 lbfs-mb3-L0-N18: round trip $10,436.9095, refused 0
+  [PASS] ALTERNATING_50 W=14 fbfs-mb3-L14: model $8,524.6942 vs reference $8,524.6942   max term diff 3.3e-11; backorder $0.00, FG $1,728.21
+  [PASS] ALTERNATING_50 W=14 fbfs-mb3-L14: round trip $8,524.6942, refused 0
+  [PASS] ALTERNATING_50 W=14 random-0: model $6,235.2595 vs reference $6,235.2595   max term diff 2.3e-11; backorder $0.00, FG $1,577.16
+  [PASS] ALTERNATING_50 W=14 random-0: round trip $6,235.2595, refused 0
+  [PASS] ALTERNATING_50 W=14 random-1: model $5,058.1753 vs reference $5,058.1753   max term diff 7.4e-11; backorder $0.00, FG $2,896.19
+  [PASS] ALTERNATING_50 W=14 random-1: round trip $5,058.1753, refused 0
+
+Q3  every mutation of the model's inputs is caught by some pinned schedule
+  [PASS] mutation 'E setup 2 -> 0' caught   by lbfs-mb3 ($-2.1050)
+  [PASS] mutation 'S5 occupancy +1' caught   by lbfs-mb3 (infeasible)
+  [PASS] mutation 'S2 occupancy -1' caught   by lbfs-mb3 ($-0.3750)
+  [PASS] mutation 'FG price +1/SCALE' caught   by lbfs-mb3 ($-5.0518)
+  [PASS] mutation 'b4 WIP price +1/SCALE' caught   by lbfs-mb3 ($-0.0085)
+  [PASS] mutation 'late interval -1 tick' caught   by lbfs-mb1-L0-N15 ($-5.8500)
+  [PASS] mutation 'initial FG +1' caught   by lbfs-mb3 ($-63.3467)
+  [PASS] mutation 'b3 at open +1' caught   by lbfs-mb3 ($-8.0640)
+  [PASS] mutation 'E configuration flipped' caught   by lbfs-mb3 (infeasible)
+
+Q5  the LP relaxation (cpsat.lp_bound) of a pinned model equals the pinned profit (sign, scale, conversion)
+Running HiGHS 1.12.0 (git hash: 755a8e02): Copyright (c) 2025 HiGHS under MIT licence terms
+  [PASS] lbfs-mb3: LP $16,400.9273 vs reference $16,400.9273   OPTIMAL, 0.5s
+Running HiGHS 1.12.0 (git hash: 755a8e02): Copyright (c) 2025 HiGHS under MIT licence terms
+  [PASS] lbfs-full: LP $16,400.9273 vs reference $16,400.9273   OPTIMAL, 0.5s
+Running HiGHS 1.12.0 (git hash: 755a8e02): Copyright (c) 2025 HiGHS under MIT licence terms
+  [PASS] fbfs-mb2-camp6-L14: LP $18,074.9875 vs reference $18,074.9875   OPTIMAL, 0.5s
+
+Q6  windows opening mid-run (outstanding and late demand): pinned model = reference over [t0, H)
+  [PASS] ALTERNATING_92 W=14 lbfs-mb3-L0-N18 [6348, 7356): model $2,499.4620 vs reference $2,499.4620   backlog 118 (0 late) and FG 0 at t0; window backorder $0.00
+  [PASS] ALTERNATING_92 W=14 lbfs-mb3-L0-N18 [6348, 10080): model $8,442.5335 vs reference $8,442.5335   backlog 118 (0 late) and FG 0 at t0; window backorder $919.15
+  [PASS] ALTERNATING_92 W=14 lbfs-mb3-L0-N18 [8114, 9122): model $1,747.3970 vs reference $1,747.3970   backlog 162 (38 late) and FG 0 at t0; window backorder $819.85
+  [PASS] ALTERNATING_92 W=14 lbfs-mb3-L0-N18 [8114, 10080): model $4,079.2405 vs reference $4,079.2405   backlog 162 (38 late) and FG 0 at t0; window backorder $819.85
+  [PASS] ALTERNATING_92 W=7 random [3041, 4541): model $782.5805 vs reference $782.5805   backlog 26 (0 late) and FG 0 at t0; window backorder $0.00
+  [PASS] ALTERNATING_92 W=7 random [3041, 7073): model $3,624.2993 vs reference $3,624.2993   backlog 26 (0 late) and FG 0 at t0; window backorder $46.75
+  [PASS] ALTERNATING_92 W=7 random [8055, 9072): model $329.8640 vs reference $329.8640   backlog 147 (23 late) and FG 0 at t0; window backorder $605.45
+  [PASS] ALTERNATING_92 W=7 random [8055, 9072): model $329.8640 vs reference $329.8640   backlog 147 (23 late) and FG 0 at t0; window backorder $605.45
+  [PASS] UNIFORM W=10 lbfs-mb3-L0-N18 [1445, 3461): model $4,411.6705 vs reference $4,411.6705   backlog 79 (0 late) and FG 0 at t0; window backorder $0.50
+  [PASS] UNIFORM W=10 lbfs-mb3-L0-N18 [1445, 5477): model $9,071.0625 vs reference $9,071.0625   backlog 79 (0 late) and FG 0 at t0; window backorder $25.20
+  [PASS] UNIFORM W=10 lbfs-mb3-L0-N18 [3456, 5472): model $4,659.3920 vs reference $4,659.3920   backlog 2 (2 late) and FG 0 at t0; window backorder $24.70
+  [PASS] UNIFORM W=10 lbfs-mb3-L0-N18 [3456, 7488): model $9,318.7840 vs reference $9,318.7840   backlog 2 (2 late) and FG 0 at t0; window backorder $49.40
+  [PASS] UNIFORM W=10 lbfs-mb3-L0-N18 [5549, 7565): model $4,659.3920 vs reference $4,659.3920   backlog 86 (2 late) and FG 0 at t0; window backorder $24.70
+  [PASS] UNIFORM W=10 lbfs-mb3-L0-N18 [5549, 9504): model $9,413.5240 vs reference $9,413.5240   backlog 86 (2 late) and FG 0 at t0; window backorder $41.70
+  [PASS] ALTERNATING_50 W=14 fbfs-mb2-camp6-L14 [4031, 4731): model $1,487.3295 vs reference $1,487.3295   backlog 0 (0 late) and FG 30 at t0; window backorder $0.00
+  [PASS] ALTERNATING_50 W=14 fbfs-mb2-camp6-L14 [4031, 6047): model $214.9843 vs reference $214.9843   backlog 0 (0 late) and FG 30 at t0; window backorder $0.00
+  [PASS] ALTERNATING_50 W=14 fbfs-mb2-camp6-L14 [8064, 8764): model $4,960.0000 vs reference $4,960.0000   backlog 0 (0 late) and FG 62 at t0; window backorder $0.00
+  [PASS] ALTERNATING_50 W=14 fbfs-mb2-camp6-L14 [8064, 10080): model $4,960.0000 vs reference $4,960.0000   backlog 0 (0 late) and FG 62 at t0; window backorder $0.00
+
+Q4  short solve (60s) on ALTERNATING_92 W=14, hinted with fbfs-mb2-camp6-L14
+  [PASS] solved schedule replays: reference $18,077.4757 vs model $18,077.4757, refused 0   FEASIBLE, bound $22,897.93, wall 60s
+  [PASS] solve >= hint: $18,077.48 vs $18,074.99
+
+Q7  rolling horizon end to end (ALTERNATING_92 W=14, 1-week commit + 1-week look-ahead, 120s)
+      window 1: ticks 2016-6047 (commit to 4031), 92,736 vars; hints rule $2,358.02; CP-SAT FEASIBLE $2,516.58 (bound $6,243.57) in 30s
+      window 2: ticks 4032-8063 (commit to 6047), 92,736 vars; hints rule $8,228.35, plan+rule $8,315.64; CP-SAT FEASIBLE $8,770.11 (bound $11,447.92) in 30s
+      window 3: ticks 6048-10079 (commit to 8063), 92,736 vars; hints rule $15,529.11, plan+rule $15,374.76; CP-SAT FEASIBLE $15,530.05 (bound $17,356.36) in 30s
+      window 4: ticks 8064-10079 (commit to 10079), 46,368 vars; hints rule $8,368.84, plan+rule $8,369.44; CP-SAT FEASIBLE $8,371.91 (bound $8,772.45) in 30s
+  [PASS] rolling schedule replays: reference $18,130.4658, pinned full model $18,130.4658, refused 0   128s
+  [PASS] window 1 solve >= its hint: $2,516.58 vs $2,358.02   (whole run $18,130.47, rule $18,074.99)
+
+================================================================
+CP-SAT MODEL VERIFICATION PASSED  (114/114 gates)

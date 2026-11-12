@@ -1,0 +1,37 @@
+=== run 20261112-022829_minifab_demand_rolling ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "ALTERNATING_92", "warmup": 14, "commit_shifts": 14, "lookahead_shifts": 28, "budget": 1800.0, "workers": 8, "cp_params": "", "seed": 0, "hint_rule": "", "grad_run": "20261111-190128_minifab_demand_check", "lp_run": "20261111-221809_minifab_demand_cpsat"}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+pattern ALTERNATING_92 [47, 47, 124, 124] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+best rule fbfs-mb2-camp6-L14 $18,074.99; hint rule fbfs-mb2-camp6-L14; gradient seeds [18363.48, 18397.97, 18597.66]; ceiling $19,365.00; LP bound $19,245.32
+
+rolling: commit 14 shifts, look-ahead 28 shifts, 1800s total on 8 workers
+    window 1: ticks 2016-8063 (commit to 4031), 139,104 vars; hints rule $9,575.25; CP-SAT FEASIBLE $9,886.66 (bound $12,436.17) in 450s
+    window 2: ticks 4032-10079 (commit to 6047), 139,104 vars; hints rule $16,741.91, plan+rule $16,630.75; CP-SAT FEASIBLE $16,788.68 (bound $17,802.94) in 450s
+    window 3: ticks 6048-10079 (commit to 8063), 92,736 vars; hints rule $15,701.07, plan+rule $15,732.37; CP-SAT FEASIBLE $15,770.90 (bound $16,958.82) in 459s
+    window 4: ticks 8064-10079 (commit to 10079), 46,368 vars; hints rule $8,502.14, plan+rule $8,522.55; CP-SAT FEASIBLE $8,522.89 (bound $8,613.59) in 450s
+
+  rolling schedule: reference $18,226.26, tensor $18,226.26, pinned full model $18,226.26, refused 0: agree
+  total wall 1820s (450s CP-SAT per window); machine load mean 9.01, max 10.01 (18 CPUs); CPU 14282s
+
+                                         profit  of bound
+  best rule fbfs-mb2-camp6-L14        18,074.99    93.92%
+  gradient, median of 3 seeds         18,397.97    95.60%
+  gradient, best seed                 18,597.66    96.63%
+  rolling CP-SAT                      18,226.26    94.70%
+  terms: revenue 27,360.00, production 7,995.00, wip_step 798.05, inventory 340.69, backorder 0.00
+>>> ALTERNATING_92 W=14 rolling 14+28 shifts, 1800s, 8w: $18,226 (94.7% of bound); vs gradient best -371; vs best rule +151; agree True; load 9.01
+=== done in 1828.2s ===

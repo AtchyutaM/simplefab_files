@@ -1,0 +1,55 @@
+{
+  "cells": [
+    {
+      "pattern": "UNIFORM_50",
+      "W": 7,
+      "open": {
+        "raw_b1": 2,
+        "waiting_b2_b6": [
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "inside": 2,
+        "started": 5,
+        "e_last_step": 2
+      },
+      "open_hash": "730bfa780e9b",
+      "ceiling": 10708.0,
+      "commander": -1058.7361666666654,
+      "best_rule": "lbfs-mb1-L0-N6",
+      "best_rule_profit": 10699.4025,
+      "best_rule_terms": {
+        "revenue": 15040.0,
+        "production": 4332.0,
+        "wip": 8.5975,
+        "fg": 0.0,
+        "backorder": 0.0
+      },
+      "grid_s": 5.9,
+      "seeds": [
+        {
+          "revenue": 15040.0,
+          "production": 5472.0,
+          "wip": 372.07099999999997,
+          "fg": 159.81333333333333,
+          "backorder": 0.0,
+          "profit": 9036.115666666667,
+          "seed": 0,
+          "reference_profit": 9036.115666666665,
+          "refused": 11173,
+          "shipped": 188,
+          "wall_s": 1.7,
+          "best_step": 2,
+          "vs_best_rule": -1663.2868333333336,
+          "vs_commander": 10094.851833333332,
+          "of_ceiling": 0.8438658635288258
+        }
+      ]
+    }
+  ],
+  "reference_agrees": true,
+  "all_under_ceiling": true
+}

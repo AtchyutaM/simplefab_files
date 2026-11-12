@@ -1,0 +1,24 @@
+{
+  "run_id": "20261111-210427_minifab_demand_robust",
+  "name": "minifab_demand_robust",
+  "note": "Robustness of the cold gradient vs the best of 768 rules on the demand problem: opening states x seeds x loads (pre-registered R1-R6, plan 2.7.2)",
+  "timestamp": "2026-11-11T21:04:35",
+  "wall_seconds": 7.862,
+  "failed": false,
+  "git": {
+    "commit": "caff803",
+    "dirty": true
+  },
+  "env": {
+    "python": "3.12.13",
+    "system": "Darwin",
+    "machine": "arm64",
+    "processor": "arm",
+    "jax": "0.11.0",
+    "backend": "cpu",
+    "devices": [
+      "cpu:0"
+    ],
+    "x64": false
+  }
+}

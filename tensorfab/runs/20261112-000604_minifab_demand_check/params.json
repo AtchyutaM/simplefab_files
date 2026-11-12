@@ -1,0 +1,13 @@
+{
+  "pattern": "ALTERNATING_92",
+  "warmup": 10,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "batch": 8,
+  "steps": 300,
+  "lr": 0.1,
+  "clip": 1000.0
+}

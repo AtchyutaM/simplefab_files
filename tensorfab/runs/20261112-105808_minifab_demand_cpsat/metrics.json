@@ -1,0 +1,48 @@
+{
+  "pattern": "SHAPE_PPLL",
+  "warmup": 14,
+  "status": "FEASIBLE",
+  "wall": 60.14303816703614,
+  "lp": null,
+  "load": {
+    "load_mean": 8.46,
+    "load_max": 9.13,
+    "samples": 13,
+    "cpus": 18,
+    "cpu_s": 435.0
+  },
+  "disturbed": false,
+  "model": {
+    "variables": 185472,
+    "constraints": 179424
+  },
+  "incumbent": 16658.9665,
+  "bound": 23197.254666666668,
+  "parsed_final_bound": 23197.254666666668,
+  "ceiling": 19365.0,
+  "upper_bound": 19365.0,
+  "commander": 15160.657333333304,
+  "best_rule": "fbfs-mb3-camp6-L0-N18",
+  "best_rule_profit": 16656.856499999918,
+  "gradient": [
+    -1575.1875000000882,
+    -168.59249999992335
+  ],
+  "gradient_median": -871.8900000000058,
+  "incumbent_at": {
+    "30s": 16657.5925,
+    "60s": 16658.9665,
+    "88s": 16658.9665,
+    "300s": 16658.9665
+  },
+  "first_beats_gradient_best_s": 6.353142209001817,
+  "first_beats_gradient_median_s": 6.353142209001817,
+  "all_three_sims_agree": true,
+  "terms": {
+    "revenue": 27200.0,
+    "production": 7947.0,
+    "wip": 91.5335,
+    "fg": 0.0,
+    "backorder": 2502.5
+  }
+}

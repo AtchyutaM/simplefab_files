@@ -1,0 +1,18 @@
+{
+  "rates": [
+    6.36
+  ],
+  "shifts": 10,
+  "revenue": 100.0,
+  "holding": 0.1,
+  "batch": 64,
+  "steps": 20,
+  "lr": 0.1,
+  "clip": 1000.0,
+  "eval_every": 5,
+  "init_scale": 1.0,
+  "idle_init": "util",
+  "tau_a": 1.0,
+  "tau_q": 1.0,
+  "seed": 0
+}

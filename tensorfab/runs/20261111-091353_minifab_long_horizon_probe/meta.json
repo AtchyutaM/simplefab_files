@@ -1,0 +1,24 @@
+{
+  "run_id": "20261111-091353_minifab_long_horizon_probe",
+  "name": "minifab_long_horizon_probe",
+  "note": "Full-horizon gradient: cost to 300 shifts, and D5 sign agreement at 10 vs 300 shifts",
+  "timestamp": "2026-11-11T09:21:15",
+  "wall_seconds": 441.81,
+  "failed": false,
+  "git": {
+    "commit": "caff803",
+    "dirty": true
+  },
+  "env": {
+    "python": "3.12.13",
+    "system": "Darwin",
+    "machine": "arm64",
+    "processor": "arm",
+    "jax": "0.11.0",
+    "backend": "cpu",
+    "devices": [
+      "cpu:0"
+    ],
+    "x64": false
+  }
+}

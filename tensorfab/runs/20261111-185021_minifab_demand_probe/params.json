@@ -1,0 +1,19 @@
+{
+  "parts": [
+    2,
+    3,
+    4
+  ],
+  "patterns": [
+    "UNIFORM",
+    "ALTERNATING_92"
+  ],
+  "warmup": 14,
+  "flips": 4096,
+  "batch": 8,
+  "steps": 300,
+  "lr": 0.1,
+  "warm_lr": 0.01,
+  "clip": 1000.0,
+  "seed": 0
+}

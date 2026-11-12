@@ -1,0 +1,46 @@
+{
+  "campaign": "firm-up of ALTERNATING_92 (F) and pattern sweep (S)",
+  "created": "2026-11-12T11:01:06",
+  "steps": {
+    "F-g14": {
+      "run": "20261112-110121_minifab_demand_check",
+      "exit": 0,
+      "start": "2026-11-12T11:01:21",
+      "end": "2026-11-12T11:16:05",
+      "wall_s": 884,
+      "log": "tensorfab/runs/campaign_firmup_sweep_logs/F-g14.log",
+      "argv": [
+        "--pattern",
+        "ALTERNATING_92",
+        "--warmup",
+        "14",
+        "--seeds",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "--batch",
+        "8",
+        "--steps",
+        "300",
+        "--lr",
+        "0.1",
+        "--clip",
+        "1000.0"
+      ],
+      "load_at_start": 3.7,
+      "waited_s": 15,
+      "busy_start": false,
+      "disturbed": null,
+      "new_dirs": [
+        "20261112-110121_minifab_demand_check"
+      ]
+    }
+  }
+}

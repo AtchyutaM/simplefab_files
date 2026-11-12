@@ -1,0 +1,264 @@
+=== run 20261108-180035_minifab_horizon_probe ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"rates": [3.0, 4.0, 5.0, 5.5, 6.0, 6.36, 6.5, 6.64], "shifts": 600, "revenue": 100.0, "holding": 0.1, "pm": false, "rules": 42}
+one lot through an empty fab, setups off: 169 ticks = 845 min = 1.17 shifts
+one lot through an empty fab, setups on : 173 ticks = 865 min = 1.20 shifts
+PM off; 600 shifts from empty; 42 rules (stage A's set); steady state = one exact repeating cycle
+
+--- release 3.0 lots/shift (release pattern repeats every 48 ticks = 0.33 shifts) ---
+    42/42 rules settle into a cycle that keeps up with releases; 0 never repeat within 600 shifts
+    rule              warm-up   cycle    TPT    TPT  T97 T   min-max   WIP
+                       shifts  shifts  ticks shifts            ticks  lots
+    lbfs-mb1              3.2    1.67    219   1.52   0.30   200-242   4.6
+    lbfs-mb1-camp2        3.2    1.67    219   1.52   0.30   200-242   4.6
+    lbfs-mb1-camp3        3.2    1.67    219   1.52   0.30   200-242   4.6
+    lbfs-mb1-camp4        3.2    1.67    219   1.52   0.30   200-242   4.6
+    lbfs-mb1-camp6        3.2    1.67    219   1.52   0.30   200-242   4.6
+    lbfs-mb3             12.0    1.00    290   2.01   0.72   248-332   6.0  <- Commander
+    where lbfs-mb1's steady-state lot spends its 219 ticks: process 169, E setups 3.2, waiting 47.0 (S1 30.0, S2 0.0, S3 4.4, S4 0.0, S5 11.0, S6 1.6)
+    from empty, lbfs-mb1 over H shifts vs its steady state (throughput 3.000/shift, TPT 219 ticks):
+         H  outs/shift   error  mean TPT   error  unfinished    best rule over [0,H)  its steady loss
+         5       2.000  -33.3%       207   -5.4%       33.3%                lbfs-mb1       +0 $/shift
+        10       2.500  -16.7%       214   -2.2%       16.7%                lbfs-mb1       +0 $/shift
+        20       2.750   -8.3%       217   -1.0%        8.3%                lbfs-mb1       +0 $/shift
+        30       2.833   -5.6%       218   -0.6%        5.6%                lbfs-mb1       +0 $/shift
+        50       2.900   -3.3%       218   -0.4%        3.3%                lbfs-mb1       +0 $/shift
+       100       2.950   -1.7%       219   -0.2%        1.7%                lbfs-mb1       +0 $/shift
+       300       2.983   -0.6%       219   -0.1%        0.6%                lbfs-mb1       +0 $/shift
+    after warm-up, worst error of a window of M shifts over every start phase in the cycle:
+         M             lbfs-mb1 throughput     TPT     worst of 42 rules: throughput     TPT
+         1                           33.3%   57.4%                            100.0%  254.8%
+         2                           16.7%   22.1%                             50.0%  126.5%
+         5                            0.0%    0.0%                             20.0%   32.9%
+        10                            0.0%    0.0%                             10.0%   12.9%
+        20                            0.0%    0.0%                              5.0%    6.7%
+        50                            0.0%    0.0%                              2.0%    2.5%
+       100                            0.0%    0.0%                              1.0%    1.3%
+       250                            0.0%    0.0%                              0.4%    0.5%
+    warm-up across all 42 settling rules: 2.4-12.5 shifts
+
+--- release 4.0 lots/shift (release pattern repeats every 36 ticks = 0.25 shifts) ---
+    35/42 rules settle into a cycle that keeps up with releases; 7 never repeat within 600 shifts
+    rule              warm-up   cycle    TPT    TPT  T97 T   min-max   WIP
+                       shifts  shifts  ticks shifts            ticks  lots
+    lbfs-mb2              2.3    0.50    209   1.45   0.24   194-224   5.8
+    lbfs-mb2-camp2        2.3    0.50    209   1.45   0.24   194-224   5.8
+    lbfs-mb2-camp3        2.3    0.50    209   1.45   0.24   194-224   5.8
+    lbfs-mb2-camp4        2.3    0.50    209   1.45   0.24   194-224   5.8
+    lbfs-mb2-camp6        2.3    0.50    209   1.45   0.24   194-224   5.8
+    lbfs-mb3              3.0    1.50    258   1.79   0.53   214-302   7.2  <- Commander
+    where lbfs-mb2's steady-state lot spends its 209 ticks: process 169, E setups 2.0, waiting 38.0 (S1 18.0, S2 0.0, S3 8.5, S4 0.0, S5 7.5, S6 4.0)
+    from empty, lbfs-mb2 over H shifts vs its steady state (throughput 4.000/shift, TPT 209 ticks):
+         H  outs/shift   error  mean TPT   error  unfinished    best rule over [0,H)  its steady loss
+         5       2.800  -30.0%       209   -0.1%       30.0%                lbfs-mb2       +0 $/shift
+        10       3.400  -15.0%       209   -0.1%       15.0%                lbfs-mb2       +0 $/shift
+        20       3.700   -7.5%       209   -0.0%        7.5%                lbfs-mb2       +0 $/shift
+        30       3.800   -5.0%       209   -0.0%        5.0%                lbfs-mb2       +0 $/shift
+        50       3.880   -3.0%       209   -0.0%        3.0%                lbfs-mb2       +0 $/shift
+       100       3.940   -1.5%       209   -0.0%        1.5%                lbfs-mb2       +0 $/shift
+       300       3.980   -0.5%       209   -0.0%        0.5%                lbfs-mb2       +0 $/shift
+    after warm-up, worst error of a window of M shifts over every start phase in the cycle:
+         M             lbfs-mb2 throughput     TPT     worst of 35 rules: throughput     TPT
+         1                            0.0%    0.0%                            100.0%  346.8%
+         2                            0.0%    0.0%                             50.0%   36.7%
+         5                            0.0%    0.0%                             10.0%   12.2%
+        10                            0.0%    0.0%                              7.5%    7.4%
+        20                            0.0%    0.0%                              5.0%    4.9%
+        50                            0.0%    0.0%                              2.0%    2.2%
+       100                            0.0%    0.0%                              1.0%    1.0%
+       250                            0.0%    0.0%                              0.3%    0.3%
+    warm-up across all 35 settling rules: 2.3-9.0 shifts
+
+--- release 5.0 lots/shift (release pattern repeats every 144 ticks = 1.00 shifts) ---
+    33/42 rules settle into a cycle that keeps up with releases; 9 never repeat within 600 shifts
+    rule              warm-up   cycle    TPT    TPT  T97 T   min-max   WIP
+                       shifts  shifts  ticks shifts            ticks  lots
+    fbfs-mb2-camp2       22.1   20.00    242   1.68   0.43   216-284   8.4
+    fbfs-mb2-camp3       16.1   20.00    242   1.68   0.43   216-284   8.4
+    fbfs-mb2-camp4       16.1   20.00    242   1.68   0.43   216-284   8.4
+    fbfs-mb2-camp6       16.1   20.00    242   1.68   0.43   216-284   8.4
+    fbfs-mb2-camp8       16.1   20.00    242   1.68   0.43   216-284   8.4
+    lbfs-mb3              2.5    3.00    245   1.70   0.45   222-268   8.5  <- Commander
+    where fbfs-mb2-camp2's steady-state lot spends its 242 ticks: process 169, E setups 1.8, waiting 71.0 (S1 15.6, S2 2.1, S3 8.4, S4 0.0, S5 31.8, S6 13.2)
+    from empty, fbfs-mb2-camp2 over H shifts vs its steady state (throughput 5.000/shift, TPT 242 ticks):
+         H  outs/shift   error  mean TPT   error  unfinished    best rule over [0,H)  its steady loss
+         5       3.200  -36.0%       237   -2.0%       36.0%          lbfs-mb2-camp3       -5 $/shift
+        10       4.000  -20.0%       238   -1.7%       20.0%                lbfs-mb3       -2 $/shift
+        20       4.500  -10.0%       240   -0.9%       10.0%          fbfs-mb2-camp3       +0 $/shift
+        30       4.667   -6.7%       240   -0.6%        6.7%          fbfs-mb2-camp3       +0 $/shift
+        50       4.800   -4.0%       241   -0.3%        4.0%          fbfs-mb2-camp3       +0 $/shift
+       100       4.900   -2.0%       241   -0.2%        2.0%          fbfs-mb2-camp3       +0 $/shift
+       300       4.967   -0.7%       242   -0.1%        0.7%          fbfs-mb2-camp3       +0 $/shift
+    after warm-up, worst error of a window of M shifts over every start phase in the cycle:
+         M       fbfs-mb2-camp2 throughput     TPT     worst of 33 rules: throughput     TPT
+         1                           60.0%  156.5%                            100.0%  485.8%
+         2                           20.0%   26.7%                             40.0%   71.3%
+         5                            8.0%    9.2%                             28.0%   39.3%
+        10                            0.0%    0.0%                             14.0%   16.3%
+        20                            0.0%    0.0%                              6.0%    7.7%
+        50                            0.0%    0.0%                              2.4%    2.7%
+       100                            0.0%    0.0%                              1.0%    1.1%
+       250                            0.0%    0.0%                              0.5%    0.6%
+    warm-up across all 33 settling rules: 2.5-22.1 shifts
+
+--- release 5.5 lots/shift (release pattern repeats every 288 ticks = 2.00 shifts) ---
+    32/42 rules settle into a cycle that keeps up with releases; 10 never repeat within 600 shifts
+    rule              warm-up   cycle    TPT    TPT  T97 T   min-max   WIP
+                       shifts  shifts  ticks shifts            ticks  lots
+    lbfs-mb3              2.6    6.00    235   1.63   0.39   215-256   9.0  <- Commander
+    lbfs-mb3-camp2        2.6    6.00    235   1.63   0.39   215-256   9.0
+    lbfs-mb3-camp3        2.6    6.00    235   1.63   0.39   215-256   9.0
+    lbfs-mb3-camp4        2.6    6.00    235   1.63   0.39   215-256   9.0
+    lbfs-mb3-camp6        2.6    6.00    235   1.63   0.39   215-256   9.0
+    where lbfs-mb3's steady-state lot spends its 235 ticks: process 169, E setups 1.3, waiting 64.8 (S1 26.2, S2 4.0, S3 12.3, S4 0.0, S5 15.0, S6 7.3)
+    from empty, lbfs-mb3 over H shifts vs its steady state (throughput 5.500/shift, TPT 235 ticks):
+         H  outs/shift   error  mean TPT   error  unfinished    best rule over [0,H)  its steady loss
+         5       3.600  -34.5%       235   -0.0%       33.3%                lbfs-mb3       +0 $/shift
+        10       4.500  -18.2%       235   -0.0%       18.2%                lbfs-mb3       +0 $/shift
+        20       5.050   -8.2%       235   +0.1%        8.2%                lbfs-mb3       +0 $/shift
+        30       5.200   -5.5%       235   -0.0%        5.5%                lbfs-mb3       +0 $/shift
+        50       5.320   -3.3%       235   +0.0%        3.3%                lbfs-mb3       +0 $/shift
+       100       5.400   -1.8%       235   -0.0%        1.8%                lbfs-mb3       +0 $/shift
+       300       5.470   -0.5%       235   -0.0%        0.5%                lbfs-mb3       +0 $/shift
+    after warm-up, worst error of a window of M shifts over every start phase in the cycle:
+         M             lbfs-mb3 throughput     TPT     worst of 32 rules: throughput     TPT
+         1                           45.5%   83.7%                            118.2%  552.1%
+         2                           18.2%   23.0%                             45.5%   89.0%
+         5                            9.1%    8.4%                             27.3%   24.7%
+        10                            3.6%    3.6%                             14.5%   18.3%
+        20                            1.8%    1.9%                              5.5%    7.2%
+        50                            0.7%    0.8%                              2.9%    3.6%
+       100                            0.4%    0.4%                              1.3%    1.6%
+       250                            0.1%    0.2%                              0.6%    0.7%
+    warm-up across all 32 settling rules: 2.6-16.8 shifts
+
+--- release 6.0 lots/shift (release pattern repeats every 24 ticks = 0.17 shifts) ---
+    28/42 rules settle into a cycle that keeps up with releases; 14 never repeat within 600 shifts
+    rule              warm-up   cycle    TPT    TPT  T97 T   min-max   WIP
+                       shifts  shifts  ticks shifts            ticks  lots
+    fbfs-mb3              2.9    4.00    239   1.66   0.41   215-268  10.0
+    fbfs-mb3-camp2        2.9    4.00    239   1.66   0.41   215-268  10.0
+    fbfs-mb3-camp3       11.0    9.00    248   1.72   0.47   215-316  10.3
+    lbfs-mb3-camp6       10.9    3.50    251   1.75   0.49   221-315  10.5
+    lbfs-mb3-camp8       10.9    3.50    251   1.75   0.49   221-315  10.5
+    lbfs-mb3             12.2    0.50    266   1.85   0.57   248-284  11.1  <- Commander
+    where fbfs-mb3's steady-state lot spends its 239 ticks: process 169, E setups 1.3, waiting 68.5 (S1 24.0, S2 5.8, S3 12.8, S4 0.0, S5 15.0, S6 10.9)
+    from empty, fbfs-mb3 over H shifts vs its steady state (throughput 6.000/shift, TPT 239 ticks):
+         H  outs/shift   error  mean TPT   error  unfinished    best rule over [0,H)  its steady loss
+         5       4.200  -30.0%       236   -1.2%       30.0%                fbfs-mb3       +0 $/shift
+        10       5.000  -16.7%       238   -0.5%       16.7%                fbfs-mb3       +0 $/shift
+        20       5.500   -8.3%       238   -0.2%        8.3%                fbfs-mb3       +0 $/shift
+        30       5.667   -5.6%       238   -0.2%        5.6%                fbfs-mb3       +0 $/shift
+        50       5.800   -3.3%       239   -0.1%        3.3%                fbfs-mb3       +0 $/shift
+       100       5.900   -1.7%       239   -0.0%        1.7%                fbfs-mb3       +0 $/shift
+       300       5.967   -0.6%       239   -0.0%        0.6%                fbfs-mb3       +0 $/shift
+    after warm-up, worst error of a window of M shifts over every start phase in the cycle:
+         M             fbfs-mb3 throughput     TPT     worst of 28 rules: throughput     TPT
+         1                           16.7%   22.7%                             50.0%  136.7%
+         2                            8.3%   11.3%                             33.3%   53.0%
+         5                            3.3%    3.9%                             10.0%   13.8%
+        10                            1.7%    2.1%                              6.7%    7.2%
+        20                            0.0%    0.0%                              2.5%    3.4%
+        50                            0.3%    0.4%                              1.0%    1.3%
+       100                            0.0%    0.0%                              0.5%    0.7%
+       250                            0.1%    0.1%                              0.3%    0.3%
+    warm-up across all 28 settling rules: 2.9-12.2 shifts
+
+--- release 6.36 lots/shift (release pattern repeats every 1200 ticks = 8.33 shifts) ---
+    21/42 rules settle into a cycle that keeps up with releases; 21 never repeat within 600 shifts
+    rule              warm-up   cycle    TPT    TPT  T97 T   min-max   WIP
+                       shifts  shifts  ticks shifts            ticks  lots
+    lbfs-mb3              3.9   25.00    256   1.78   0.52   239-274  11.3  <- Commander
+    lbfs-mb3-camp2        3.9   25.00    256   1.78   0.52   239-274  11.3
+    lbfs-mb3-camp3        3.9   25.00    256   1.78   0.52   239-274  11.3
+    fbfs-mb3              3.3  100.00    258   1.79   0.53   231-284  11.4
+    fbfs-mb3-camp2        3.3  100.00    258   1.79   0.53   231-284  11.4
+    where lbfs-mb3's steady-state lot spends its 256 ticks: process 169, E setups 1.3, waiting 86.2 (S1 22.6, S2 12.1, S3 16.9, S4 0.6, S5 22.6, S6 11.3)
+    from empty, lbfs-mb3 over H shifts vs its steady state (throughput 6.360/shift, TPT 256 ticks):
+         H  outs/shift   error  mean TPT   error  unfinished    best rule over [0,H)  its steady loss
+         5       4.200  -34.0%       245   -4.5%       32.3%                lbfs-mb3       +0 $/shift
+        10       5.100  -19.8%       252   -1.8%       19.0%                fbfs-mb3       -1 $/shift
+        20       5.750   -9.6%       255   -0.7%        9.4%                fbfs-mb3       -1 $/shift
+        30       6.000   -5.7%       255   -0.5%        5.3%                lbfs-mb3       +0 $/shift
+        50       6.120   -3.8%       256   -0.3%        3.8%                lbfs-mb3       +0 $/shift
+       100       6.240   -1.9%       256   -0.1%        1.9%                lbfs-mb3       +0 $/shift
+       300       6.320   -0.6%       256   -0.0%        0.6%                lbfs-mb3       +0 $/shift
+    after warm-up, worst error of a window of M shifts over every start phase in the cycle:
+         M             lbfs-mb3 throughput     TPT     worst of 21 rules: throughput     TPT
+         1                           25.8%   20.9%                             68.6%  228.6%
+         2                           17.9%   15.4%                             33.6%   46.4%
+         5                            5.7%    6.2%                             13.2%   14.9%
+        10                            3.8%    3.7%                              5.7%    6.9%
+        20                            1.4%    1.4%                              3.3%    3.7%
+        50                            0.0%    0.0%                              0.9%    1.1%
+       100                            0.0%    0.0%                              0.5%    0.6%
+       250                            0.0%    0.0%                              0.2%    0.2%
+    warm-up across all 21 settling rules: 3.3-9.4 shifts
+
+--- release 6.5 lots/shift (release pattern repeats every 288 ticks = 2.00 shifts) ---
+    12/42 rules settle into a cycle that keeps up with releases; 30 never repeat within 600 shifts
+    rule              warm-up   cycle    TPT    TPT  T97 T   min-max   WIP
+                       shifts  shifts  ticks shifts            ticks  lots
+    lbfs-mb3-camp6        4.6   24.00    260   1.81   0.54   220-302  11.8
+    lbfs-mb3-camp8        4.6   24.00    260   1.81   0.54   220-302  11.8
+    lbfs-mb3-camp12       4.6   24.00    260   1.81   0.54   220-302  11.8
+    lbfs-mb3-camp4        3.3   36.00    261   1.81   0.54   220-302  11.8
+    fbfs-mb3-camp6       30.5   24.00    284   1.97   0.68   227-308  12.8
+    lbfs-mb3 does not settle at this rate
+    where lbfs-mb3-camp6's steady-state lot spends its 260 ticks: process 169, E setups 1.0, waiting 90.5 (S1 27.3, S2 8.5, S3 11.7, S4 0.2, S5 15.1, S6 27.6)
+    from empty, lbfs-mb3-camp6 over H shifts vs its steady state (throughput 6.500/shift, TPT 260 ticks):
+         H  outs/shift   error  mean TPT   error  unfinished    best rule over [0,H)  its steady loss
+         5       3.600  -44.6%       251   -3.7%       43.8%                lbfs-mb3    never settles
+        10       5.400  -16.9%       257   -1.2%       16.9%          lbfs-mb3-camp6       +0 $/shift
+        20       5.850  -10.0%       260   -0.4%       10.0%          lbfs-mb3-camp4       -0 $/shift
+        30       6.100   -6.2%       260   -0.2%        6.2%          lbfs-mb3-camp6       +0 $/shift
+        50       6.300   -3.1%       260   -0.1%        3.1%          lbfs-mb3-camp6       +0 $/shift
+       100       6.390   -1.7%       260   -0.1%        1.7%          lbfs-mb3-camp6       +0 $/shift
+       300       6.460   -0.6%       260   -0.0%        0.6%          lbfs-mb3-camp6       +0 $/shift
+    after warm-up, worst error of a window of M shifts over every start phase in the cycle:
+         M       lbfs-mb3-camp6 throughput     TPT     worst of 12 rules: throughput     TPT
+         1                           53.8%  131.6%                            130.8%  654.1%
+         2                           23.1%   19.4%                             53.8%  125.4%
+         5                           10.8%   10.2%                             26.2%   29.9%
+        10                            6.2%    6.4%                             12.3%   14.2%
+        20                            3.1%    3.3%                              6.2%    9.0%
+        50                            0.9%    0.9%                              2.5%    3.0%
+       100                            0.6%    0.6%                              1.2%    1.5%
+       250                            0.2%    0.3%                              0.5%    0.7%
+    warm-up across all 12 settling rules: 3.3-278.0 shifts
+
+--- release 6.64 lots/shift (release pattern repeats every 1800 ticks = 12.50 shifts) ---
+    6/42 rules settle into a cycle that keeps up with releases; 36 never repeat within 600 shifts
+    rule              warm-up   cycle    TPT    TPT  T97 T   min-max   WIP
+                       shifts  shifts  ticks shifts            ticks  lots
+    lbfs-mb3-camp12      13.7  150.00    305   2.12   0.80   236-362  14.0
+    lbfs-mb3-camp8       16.6  150.00    307   2.13   0.81   236-362  14.1
+    lbfs-mb3-camp6       17.0  300.00    311   2.16   0.84   236-363  14.4
+    fbfs-mb3-camp6        7.9  150.00    318   2.21   0.88   237-362  14.7
+    fbfs-mb3-camp8        7.9  150.00    318   2.21   0.88   237-362  14.7
+    lbfs-mb3 does not settle at this rate
+    where lbfs-mb3-camp12's steady-state lot spends its 305 ticks: process 169, E setups 0.7, waiting 135.0 (S1 26.8, S2 7.9, S3 19.4, S4 1.3, S5 23.8, S6 55.7)
+    from empty, lbfs-mb3-camp12 over H shifts vs its steady state (throughput 6.640/shift, TPT 305 ticks):
+         H  outs/shift   error  mean TPT   error  unfinished    best rule over [0,H)  its steady loss
+         5       4.000  -39.8%       261  -14.5%       39.4%                lbfs-mb3    never settles
+        10       5.100  -23.2%       273  -10.2%       22.7%                lbfs-mb3    never settles
+        20       5.900  -11.1%       293   -3.9%       10.6%                lbfs-mb3    never settles
+        30       6.200   -6.6%       297   -2.5%        6.5%         lbfs-mb3-camp12       +0 $/shift
+        50       6.420   -3.3%       300   -1.7%        3.3%         lbfs-mb3-camp12       +0 $/shift
+       100       6.500   -2.1%       302   -0.8%        2.1%         lbfs-mb3-camp12       +0 $/shift
+       300       6.587   -0.8%       304   -0.2%        0.8%         lbfs-mb3-camp12       +0 $/shift
+    after warm-up, worst error of a window of M shifts over every start phase in the cycle:
+         M      lbfs-mb3-camp12 throughput     TPT      worst of 6 rules: throughput     TPT
+         1                          100.0%  564.0%                            100.0%  564.0%
+         2                           35.5%   54.3%                             39.8%   55.7%
+         5                           18.7%   24.5%                             18.7%   26.0%
+        10                            8.4%    8.6%                              9.6%   10.4%
+        20                            4.4%    5.6%                              4.4%    5.6%
+        50                            1.5%    1.6%                              1.5%    2.1%
+       100                            0.8%    0.8%                              0.8%    1.1%
+       250                            0.3%    0.3%                              0.3%    0.4%
+    warm-up across all 6 settling rules: 7.9-17.0 shifts
+
+checks (fingerprint, outs and WIP repeat; Little == per-lot mean; per-step parts sum to TPT) on every rule that repeats: ALL PASS
+>>> raw flow 169 ticks; steady TPT (best rule) 3.0: 219, 4.0: 209, 5.0: 242, 5.5: 235, 6.0: 239, 6.36: 256, 6.5: 260, 6.64: 305 ticks; warm-up (best rule) 3.0: 3.2, 4.0: 2.3, 5.0: 22.1, 5.5: 2.6, 6.0: 2.9, 6.36: 3.9, 6.5: 4.6, 6.64: 13.7 shifts; checks pass
+=== done in 238.2s ===

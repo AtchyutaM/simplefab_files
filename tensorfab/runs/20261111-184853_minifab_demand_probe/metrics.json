@@ -1,0 +1,548 @@
+{
+  "part1": {
+    "UNIFORM": [
+      {
+        "W": 0,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "inside": 0,
+          "started": 0,
+          "e_last_step": 0
+        },
+        "ceiling": {
+          "ceiling": 18912.0,
+          "demand": 336,
+          "inherited_lots": 0,
+          "production_floor": 7968.0
+        },
+        "best": "lbfs-mb1-L0-N15",
+        "best_profit": 18859.9375,
+        "median_rel_diff": 0.0084969080147559,
+        "max_rel_diff": 1.6953766782734159,
+        "rank_corr": 0.6911403037674023
+      },
+      {
+        "W": 1,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "inside": 5,
+          "started": 6,
+          "e_last_step": 0
+        },
+        "ceiling": {
+          "ceiling": 18960.0,
+          "demand": 336,
+          "inherited_lots": 6,
+          "production_floor": 7920.0
+        },
+        "best": "fbfs-mb3-L3-N12",
+        "best_profit": 18801.661,
+        "median_rel_diff": 0.006355928860857937,
+        "max_rel_diff": 2.0379720734467868,
+        "rank_corr": 0.8770709185673162
+      },
+      {
+        "W": 2,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "inside": 8,
+          "started": 9,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19023.0,
+          "demand": 336,
+          "inherited_lots": 9,
+          "production_floor": 7857.0
+        },
+        "best": "lbfs-mb1-L0-N15",
+        "best_profit": 18971.8475,
+        "median_rel_diff": 0.0024582475496637947,
+        "max_rel_diff": 2.614469854209168,
+        "rank_corr": 0.6547774997860096
+      },
+      {
+        "W": 3,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "inside": 8,
+          "started": 10,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19044.0,
+          "demand": 336,
+          "inherited_lots": 10,
+          "production_floor": 7836.0
+        },
+        "best": "lbfs-mb1-L0-N15",
+        "best_profit": 18996.204999999998,
+        "median_rel_diff": 0.003305382678975924,
+        "max_rel_diff": 2.836441682447873,
+        "rank_corr": 0.9125547676226226
+      },
+      {
+        "W": 5,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "inside": 9,
+          "started": 10,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19044.0,
+          "demand": 336,
+          "inherited_lots": 10,
+          "production_floor": 7836.0
+        },
+        "best": "lbfs-mb1-L0-N15",
+        "best_profit": 18993.866500000004,
+        "median_rel_diff": 0.0038326093792069283,
+        "max_rel_diff": 2.817764768126851,
+        "rank_corr": 0.7011293738300607
+      },
+      {
+        "W": 7,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            0,
+            1
+          ],
+          "inside": 9,
+          "started": 11,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19065.0,
+          "demand": 336,
+          "inherited_lots": 11,
+          "production_floor": 7815.0
+        },
+        "best": "lbfs-mb3-L3-N9",
+        "best_profit": 19040.8885,
+        "median_rel_diff": 0.006967544352338064,
+        "max_rel_diff": 3.110242278819002,
+        "rank_corr": 0.7340659859561056
+      },
+      {
+        "W": 10,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            1,
+            1,
+            0,
+            2,
+            2
+          ],
+          "inside": 6,
+          "started": 12,
+          "e_last_step": 1
+        },
+        "ceiling": {
+          "ceiling": 19065.0,
+          "demand": 336,
+          "inherited_lots": 12,
+          "production_floor": 7815.0
+        },
+        "best": "lbfs-mb1-L0-N15",
+        "best_profit": 19017.3975,
+        "median_rel_diff": 6.861645659275188e-06,
+        "max_rel_diff": 0.16982530862220305,
+        "rank_corr": 0.9130738448249492
+      },
+      {
+        "W": 14,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            1,
+            0,
+            0,
+            2,
+            3
+          ],
+          "inside": 6,
+          "started": 12,
+          "e_last_step": 1
+        },
+        "ceiling": {
+          "ceiling": 19065.0,
+          "demand": 336,
+          "inherited_lots": 12,
+          "production_floor": 7815.0
+        },
+        "best": "lbfs-mb1-L0-N15",
+        "best_profit": 19017.284,
+        "median_rel_diff": 0.0,
+        "max_rel_diff": 9.503499284120525e-16,
+        "rank_corr": 1.0
+      },
+      {
+        "W": 21,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            1,
+            0,
+            0,
+            2,
+            3
+          ],
+          "inside": 6,
+          "started": 12,
+          "e_last_step": 1
+        },
+        "ceiling": {
+          "ceiling": 19065.0,
+          "demand": 336,
+          "inherited_lots": 12,
+          "production_floor": 7815.0
+        },
+        "best": "lbfs-mb1-L0-N15",
+        "best_profit": 19017.284,
+        "median_rel_diff": 0.0,
+        "max_rel_diff": 1.900699856824105e-15,
+        "rank_corr": 1.0
+      },
+      {
+        "W": 28,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            1,
+            0,
+            0,
+            2,
+            3
+          ],
+          "inside": 6,
+          "started": 12,
+          "e_last_step": 1
+        },
+        "ceiling": {
+          "ceiling": 19065.0,
+          "demand": 336,
+          "inherited_lots": 12,
+          "production_floor": 7815.0
+        },
+        "best": "lbfs-mb1-L0-N15",
+        "best_profit": 19017.284,
+        "median_rel_diff": 0.0,
+        "max_rel_diff": 0.0,
+        "rank_corr": 1.0
+      }
+    ],
+    "ALTERNATING_92": [
+      {
+        "W": 0,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "inside": 0,
+          "started": 0,
+          "e_last_step": 0
+        },
+        "ceiling": {
+          "ceiling": 19248.0,
+          "demand": 342,
+          "inherited_lots": 0,
+          "production_floor": 8112.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 17906.245166666668,
+        "median_rel_diff": 0.014614881395175153,
+        "max_rel_diff": 0.510387018208798,
+        "rank_corr": 0.8469830392784458
+      },
+      {
+        "W": 1,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "inside": 5,
+          "started": 6,
+          "e_last_step": 0
+        },
+        "ceiling": {
+          "ceiling": 19296.0,
+          "demand": 342,
+          "inherited_lots": 6,
+          "production_floor": 8064.0
+        },
+        "best": "lbfs-mb1-L14-N18",
+        "best_profit": 17957.055999999997,
+        "median_rel_diff": 0.009242694858343267,
+        "max_rel_diff": 0.3343872549957721,
+        "rank_corr": 0.9421088366749332
+      },
+      {
+        "W": 2,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "inside": 8,
+          "started": 9,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19359.0,
+          "demand": 342,
+          "inherited_lots": 9,
+          "production_floor": 8001.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 17974.655,
+        "median_rel_diff": 0.0041857906121230935,
+        "max_rel_diff": 0.40107687507446865,
+        "rank_corr": 0.9501061227702613
+      },
+      {
+        "W": 3,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "inside": 8,
+          "started": 9,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19359.0,
+          "demand": 342,
+          "inherited_lots": 9,
+          "production_floor": 8001.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 17976.308166666666,
+        "median_rel_diff": 0.0046780113613596975,
+        "max_rel_diff": 0.4012675045449097,
+        "rank_corr": 0.9235257835581866
+      },
+      {
+        "W": 5,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          "inside": 8,
+          "started": 10,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19380.0,
+          "demand": 342,
+          "inherited_lots": 10,
+          "production_floor": 7980.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 18021.484,
+        "median_rel_diff": 0.008003820160391468,
+        "max_rel_diff": 6.7243657181562035,
+        "rank_corr": 0.9428661886289691
+      },
+      {
+        "W": 7,
+        "open": {
+          "raw_b1": 0,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            0,
+            2
+          ],
+          "inside": 9,
+          "started": 12,
+          "e_last_step": 1
+        },
+        "ceiling": {
+          "ceiling": 19428.0,
+          "demand": 342,
+          "inherited_lots": 12,
+          "production_floor": 7932.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 17996.32733333333,
+        "median_rel_diff": 0.0033017312793069105,
+        "max_rel_diff": 0.47901035319341145,
+        "rank_corr": 0.9293444465328164
+      },
+      {
+        "W": 10,
+        "open": {
+          "raw_b1": 1,
+          "waiting_b2_b6": [
+            0,
+            2,
+            0,
+            0,
+            1
+          ],
+          "inside": 8,
+          "started": 11,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19407.0,
+          "demand": 342,
+          "inherited_lots": 11,
+          "production_floor": 7953.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 18084.4215,
+        "median_rel_diff": 0.007313314218869577,
+        "max_rel_diff": 3.845324220523269,
+        "rank_corr": 0.9349572022544832
+      },
+      {
+        "W": 14,
+        "open": {
+          "raw_b1": 1,
+          "waiting_b2_b6": [
+            0,
+            1,
+            0,
+            1,
+            0
+          ],
+          "inside": 7,
+          "started": 9,
+          "e_last_step": 2
+        },
+        "ceiling": {
+          "ceiling": 19365.0,
+          "demand": 342,
+          "inherited_lots": 9,
+          "production_floor": 7995.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 17966.171000000002,
+        "median_rel_diff": 0.002728837159911038,
+        "max_rel_diff": 0.4123344773255564,
+        "rank_corr": 0.9315354272728789
+      },
+      {
+        "W": 21,
+        "open": {
+          "raw_b1": 2,
+          "waiting_b2_b6": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "inside": 8,
+          "started": 9,
+          "e_last_step": 1
+        },
+        "ceiling": {
+          "ceiling": 19371.0,
+          "demand": 342,
+          "inherited_lots": 9,
+          "production_floor": 7989.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 17960.9455,
+        "median_rel_diff": 0.001057464607051886,
+        "max_rel_diff": 0.4186647675630259,
+        "rank_corr": 0.9397549245526693
+      },
+      {
+        "W": 28,
+        "open": {
+          "raw_b1": 2,
+          "waiting_b2_b6": [
+            1,
+            0,
+            0,
+            2,
+            0
+          ],
+          "inside": 6,
+          "started": 9,
+          "e_last_step": 1
+        },
+        "ceiling": {
+          "ceiling": 19383.0,
+          "demand": 342,
+          "inherited_lots": 9,
+          "production_floor": 7977.0
+        },
+        "best": "fbfs-mb3-L14",
+        "best_profit": 17969.850166666667,
+        "median_rel_diff": 0.0,
+        "max_rel_diff": 0.0,
+        "rank_corr": 1.0
+      }
+    ]
+  }
+}

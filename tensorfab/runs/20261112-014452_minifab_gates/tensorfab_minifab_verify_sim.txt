@@ -1,0 +1,81 @@
+Tensor Mini-Fab vs reference simulator — equivalence and validation
+
+T1  spec and option tables
+  [PASS] options = minifab.sim.action_space, occupancies, register length (PM off)   options per machine [7, 7, 3, 3, 3], reg_len 64, PM off
+  [PASS] options = minifab.sim.action_space, occupancies, register length (PM on)   options per machine [7, 7, 3, 3, 3], reg_len 64, PM on, 6 ticks
+
+T2  random open-loop tapes: 24 per configuration, 15 shifts, random releases
+  [PASS] PM off, setups, cold start (default)   24 tapes identical at every tick
+  [PASS] PM on, setups, cold start   24 tapes identical at every tick
+  [PASS] PM off, no setups   24 tapes identical at every tick
+  [PASS] PM on, no cold start, holding cost   24 tapes identical at every tick
+  [PASS] PM off, no cold start, holding cost   24 tapes identical at every tick
+
+T3  every reference policy recorded and replayed open-loop (300 shifts)
+  [PASS] PM off lbfs             rates [3.0, 6.18, 6.64, 8.0]
+  [PASS] PM off fifo             rates [3.0, 6.18, 6.64, 8.0]
+  [PASS] PM off fbfs             rates [3.0, 6.18, 6.64, 8.0]
+  [PASS] PM off lbfs-full        rates [3.0, 6.18, 6.64, 8.0]
+  [PASS] PM off fifo-full        rates [3.0, 6.18, 6.64, 8.0]
+  [PASS] PM off lbfs-full-camp6  rates [3.0, 6.18, 6.64, 8.0]
+  [PASS] PM on  lbfs             rates [3.0, 6.18, 6.36, 8.0]
+  [PASS] PM on  fifo             rates [3.0, 6.18, 6.36, 8.0]
+  [PASS] PM on  fbfs             rates [3.0, 6.18, 6.36, 8.0]
+  [PASS] PM on  lbfs-full        rates [3.0, 6.18, 6.36, 8.0]
+  [PASS] PM on  fifo-full        rates [3.0, 6.18, 6.36, 8.0]
+  [PASS] PM on  lbfs-full-camp6  rates [3.0, 6.18, 6.36, 8.0]
+
+T4  tensor dispatch rules closed-loop vs the reference rules (300 shifts)
+  [PASS] PM off lbfs             rates [3.0, 6.18, 6.64, 8.0]   decisions and trajectories identical
+  [PASS] PM off fbfs             rates [3.0, 6.18, 6.64, 8.0]   decisions and trajectories identical
+  [PASS] PM off lbfs-full        rates [3.0, 6.18, 6.64, 8.0]   decisions and trajectories identical
+  [PASS] PM off fbfs-full        rates [3.0, 6.18, 6.64, 8.0]   decisions and trajectories identical
+  [PASS] PM off lbfs-full-camp6  rates [3.0, 6.18, 6.64, 8.0]   decisions and trajectories identical
+  [PASS] PM off lbfs-camp3       rates [3.0, 6.18, 6.64, 8.0]   decisions and trajectories identical
+  [PASS] PM on  lbfs             rates [3.0, 6.18, 6.36, 8.0]   decisions and trajectories identical
+  [PASS] PM on  fbfs             rates [3.0, 6.18, 6.36, 8.0]   decisions and trajectories identical
+  [PASS] PM on  lbfs-full        rates [3.0, 6.18, 6.36, 8.0]   decisions and trajectories identical
+  [PASS] PM on  fbfs-full        rates [3.0, 6.18, 6.36, 8.0]   decisions and trajectories identical
+  [PASS] PM on  lbfs-full-camp6  rates [3.0, 6.18, 6.36, 8.0]   decisions and trajectories identical
+  [PASS] PM on  lbfs-camp3       rates [3.0, 6.18, 6.36, 8.0]   decisions and trajectories identical
+
+T5  validation anchors measured on the tensor simulator
+  [PASS] V1  one lot: 845 min (no setups, no cold start, PM off)   TPT 845
+  [PASS] V1  one lot: 865 min (setups, cold start, PM off)   TPT 865
+  [PASS] V1  one lot: 895 min (setups, cold start, PM on)   TPT 895
+  [PASS] V2  saturation output ~ 6.38 lots/shift (PM on, [T97])   measured 6.372
+  [PASS] V3  pull stable at 6.18, b3 unbounded at 6.36, campaigns stabilise (PM on)   WIP trend +0.001 / +0.181 (b3 +0.181) / campaigns -0.000 lots/shift
+  [PASS] V2  saturation output ~ 6.67 lots/shift (PM off, derived)   measured 6.648
+  [PASS] V3  pull stable at 6.36, b3 unbounded at 6.64, campaigns stabilise (PM off)   WIP trend -0.000 / +0.192 (b3 +0.192) / campaigns +0.000 lots/shift
+
+T6  planted spec errors must be detected
+        [CAUGHT] S3 on E one tick long            b first differs at tick 100: reference [2, 0, 0, 1, 0, 0], tensor [2, 0, 0, 0, 0, 0]
+        [CAUGHT] E's setups removed               b first differs at tick 162: reference [0, 0, 0, 1, 0, 0], tensor [0, 0, 0, 0, 0, 0]
+        [CAUGHT] E's cold start not a changeover  b first differs at tick 100: reference [2, 0, 1, 0, 0, 0], tensor [2, 0, 1, 1, 0, 0]
+        [CAUGHT] S5 on A one tick short           b first differs at tick 265: reference [6, 0, 0, 0, 4, 2], tensor [6, 0, 0, 0, 4, 3]
+        [CAUGHT] C serves S4 in place of S2       b first differs at tick 134: reference [0, 0, 0, 0, 0, 0], tensor [0, 1, 0, 0, 0, 0]
+        [CAUGHT] A batches at most 2              b first differs at tick 145: reference [2, 0, 0, 0, 1, 0], tensor [0, 0, 0, 0, 1, 0]
+        [CAUGHT] PM lasts 7 ticks                 b first differs at tick 744: reference [0, 0, 0, 0, 1, 1], tensor [1, 0, 0, 0, 1, 1]
+        [CAUGHT] PM switched off in a PM-on fab   b first differs at tick 151: reference [3, 2, 1, 0, 1, 0], tensor [3, 1, 1, 0, 1, 0]
+  [PASS] 8/8 planted errors caught; unmutated spec clean   0 discrepancies on unmutated tapes
+
+T7  demand mode: raw material, demand, FG, shipping, backorders, costs
+  [PASS] random tapes, random demand/window/FG/prices (PM off)   48 tapes identical at every tick (766 shipments, 64,434 FG lot-ticks, 124,805 late lot-ticks so far)
+  [PASS] random tapes, random demand/window/FG/prices (PM on)   48 tapes identical at every tick (1,675 shipments, 73,754 FG lot-ticks, 185,899 late lot-ticks so far)
+  [PASS] UNIFORM         warm-up 0 shifts: push, gated and CONWIP rules closed-loop   decisions and trajectories identical
+  [PASS] UNIFORM         warm-up 3 shifts: push, gated and CONWIP rules closed-loop   decisions and trajectories identical
+  [PASS] ALTERNATING_92  warm-up 0 shifts: push, gated and CONWIP rules closed-loop   decisions and trajectories identical
+  [PASS] ALTERNATING_92  warm-up 3 shifts: push, gated and CONWIP rules closed-loop   decisions and trajectories identical
+  [PASS] per-row gate settings in one compiled rollout (8 settings incl. ungated)   all rows identical to the reference
+        [CAUGHT] late one tick early            late first differs at tick 8495: reference 0, tensor 2
+        [CAUGHT] one more lot of initial FG     fg first differs at tick 0: reference 4, tensor 5
+        [CAUGHT] window opens a shift late      fg first differs at tick 1460: reference 1, tensor 0
+        [CAUGHT] demand arrives one tick late   fg first differs at tick 432: reference 0, tensor 4
+        [CAUGHT] S5 costs $1 more               profit: reference 16114.248667, tensor 15742.248667
+        [CAUGHT] b3 waiting cost doubled        profit: reference 16114.248667, tensor 15989.162667
+        [CAUGHT] FG holding 1% dearer           profit: reference 16114.248667, tensor 16094.508533
+        [CAUGHT] backorder 1% dearer            profit: reference 13880.634000, tensor 13871.320500
+  [PASS] 8/8 planted demand-side errors caught
+
+================================================================
+TENSOR MINIFAB VERIFICATION PASSED  (47/47 gates)

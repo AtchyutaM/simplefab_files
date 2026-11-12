@@ -69,6 +69,13 @@ class FabState(NamedTuple):
     pm_jobs: jnp.ndarray        # [B, M] PMs started
     pm_violations: jnp.ndarray  # [B] PM past end of shift, or a shift without PM
     n_invalid: jnp.ndarray      # [B] requests refused
+    # demand mode (zero and inert otherwise)
+    fg: jnp.ndarray             # [B]  finished-goods lots on hand
+    backlog: jnp.ndarray        # [B]  demand lots not yet shipped
+    cum_ship: jnp.ndarray       # [B]  lots shipped
+    sum_fg: jnp.ndarray         # [B]  sum over ticks of fg            -> FG holding
+    sum_late: jnp.ndarray       # [B]  sum over ticks of late lots     -> backorder
+    sum_b: jnp.ndarray          # [B, S] sum over ticks of lots waiting in b_s -> WIP by step
 
 
 class FabTrace(NamedTuple):
@@ -81,6 +88,10 @@ class FabTrace(NamedTuple):
     outs: jnp.ndarray           # [H, B] cumulative
     n_invalid: jnp.ndarray      # [H, B] cumulative
     action: jnp.ndarray         # [H, B, M] option requested this tick
+    fg: jnp.ndarray             # [H, B]
+    backlog: jnp.ndarray        # [H, B]
+    cum_ship: jnp.ndarray       # [H, B]
+    late: jnp.ndarray           # [H, B] late lots at the end of the tick
 
 
 class TensorMiniFab:
@@ -107,6 +118,10 @@ class TensorMiniFab:
         self._opt_slot_oh = jnp.asarray(opt_slot_oh, dtype=dt)      # [M, NOPT, K]
         self._opt_lots = jnp.asarray(spec.opt_lots, dtype=dt)       # [M, NOPT]
         self._releases = jnp.asarray(spec.releases, dtype=dt)       # [H]
+        H = int(spec.H)
+        zH = np.zeros(H, dtype=np.int32)
+        self._demand = jnp.asarray(spec.demand if spec.demand_on else zH, dtype=dt)        # [H]
+        self._dlag = jnp.asarray(spec.demand_lag_cum if spec.demand_on else zH, dtype=dt)  # [H]
         self._slots = jnp.arange(L, dtype=dt)
         self._pm_slots = jnp.arange(self.LP, dtype=dt)
         self._opts = jnp.arange(spec.n_opts, dtype=dt)
@@ -133,7 +148,14 @@ class TensorMiniFab:
             outs=zb, sum_wip=zb,
             runs=zbmk, lots_in=zbmk, setups=zbm, pm_jobs=zbm,
             pm_violations=zb, n_invalid=zb,
+            fg=jnp.full((batch,), sp.init_fg if sp.demand_on else 0, dtype=dt),
+            backlog=zb, cum_ship=zb, sum_fg=zb, sum_late=zb,
+            sum_b=jnp.zeros((batch, S), dtype=dt),
         )
+
+    def late(self, s: FabState, t: jnp.ndarray) -> jnp.ndarray:
+        """[B] demand lots unshipped `interval` or more ticks after arriving."""
+        return jnp.maximum(self._dlag[t] - s.cum_ship, 0)
 
     def busy(self, s: FabState) -> jnp.ndarray:
         """[B, M] — machine occupied by a run or by PM."""
@@ -144,20 +166,35 @@ class TensorMiniFab:
     # ------------------------------------------------------------------
     def prepare(self, s: FabState, t: jnp.ndarray, rel: jnp.ndarray) -> FabState:
         dt = self.dtype
-        # 1. release into b1, product 0
+        sp = self.spec
+        # 1. release into b1, product 0 (raw material, in demand mode)
         b = s.b.at[:, 0, 0].add(rel.astype(dt))
+        fg, backlog, cum_ship = s.fg, s.backlog, s.cum_ship
+        if sp.demand_on:
+            # demand arrives, then finished goods meet it at once (SimpleFab step 1)
+            backlog = backlog + self._demand[t]
+            matched = jnp.minimum(fg, backlog)
+            fg, backlog, cum_ship = fg - matched, backlog - matched, cum_ship + matched
 
         # 2. completions: register slot 0 empties into the next step's buffer
         done = s.reg[..., 0]                                        # [B, M, K, P]
         reg = s.reg.at[..., 0].set(0)
         per_step = jnp.einsum("bmkp,mks->bsp", done, self._step_oh)  # [B, S, P]
         b = b + jnp.concatenate([jnp.zeros_like(per_step[:, :1]), per_step[:, :-1]], axis=1)
-        outs = s.outs + per_step[:, -1].sum(axis=-1)
+        newout = per_step[:, -1].sum(axis=-1)                       # [B]
+        outs = s.outs + newout
+        if sp.demand_on:
+            # ship against unmet demand, else stock (SimpleFab _ship_or_store);
+            # before the window opens, finished lots leave the model
+            arrive = newout * (t >= sp.demand_start).astype(dt)
+            shipped = jnp.minimum(arrive, backlog)
+            fg, backlog, cum_ship = fg + arrive - shipped, backlog - shipped, cum_ship + shipped
         fin = done.sum(axis=-1)                                     # [B, M, K]
         newlast = ((fin > 0).astype(dt) * self._kidx).sum(axis=-1)  # [B, M]
         last = jnp.where(fin.sum(axis=-1) > 0, newlast, s.last)
         pmreg = s.pmreg.at[..., 0].set(0)
-        s = s._replace(b=b, reg=reg, pmreg=pmreg, last=last, outs=outs)
+        s = s._replace(b=b, reg=reg, pmreg=pmreg, last=last, outs=outs,
+                       fg=fg, backlog=backlog, cum_ship=cum_ship)
 
         # 3. preventive maintenance takes priority over new runs
         if self.spec.pm_on:
@@ -219,7 +256,9 @@ class TensorMiniFab:
     # ------------------------------------------------------------------
     def accrue(self, s: FabState, t: jnp.ndarray) -> FabState:
         wip = s.b.sum(axis=(1, 2)) + s.reg.sum(axis=(1, 2, 3, 4))
-        s = s._replace(sum_wip=s.sum_wip + wip)
+        s = s._replace(sum_wip=s.sum_wip + wip, sum_b=s.sum_b + s.b.sum(axis=-1))
+        if self.spec.demand_on:
+            s = s._replace(sum_fg=s.sum_fg + s.fg, sum_late=s.sum_late + self.late(s, t))
         if self.spec.pm_on:
             S_ = self.spec.shift_ticks
             end = ((t + 1) % S_) == 0
@@ -234,8 +273,9 @@ class TensorMiniFab:
         pmreg = jnp.concatenate([s.pmreg[..., 1:], jnp.zeros_like(s.pmreg[..., :1])], axis=-1)
         return s._replace(reg=reg, pmreg=pmreg)
 
-    def _snapshot(self, s: FabState, action: jnp.ndarray) -> FabTrace:
+    def _snapshot(self, s: FabState, action: jnp.ndarray, t: jnp.ndarray) -> FabTrace:
         per_slot = s.reg.sum(axis=(2, 3))                                    # [B, M, L]
+        late = self.late(s, t) if self.spec.demand_on else jnp.zeros_like(s.outs)
         return FabTrace(
             b=s.b.sum(axis=-1),
             inside=s.reg.sum(axis=(3, 4)),
@@ -244,13 +284,14 @@ class TensorMiniFab:
             outs=s.outs,
             n_invalid=s.n_invalid,
             action=action,
+            fg=s.fg, backlog=s.backlog, cum_ship=s.cum_ship, late=late,
         )
 
     def tick(self, s: FabState, t, rel, action) -> Tuple[FabState, FabTrace]:
         s = self.prepare(s, t, rel)
         s = self.start(s, action)
         s = self.accrue(s, t)
-        return s, self._snapshot(s, action)
+        return s, self._snapshot(s, action, t)
 
     # ------------------------------------------------------------------
     # rollouts
@@ -291,7 +332,7 @@ class TensorMiniFab:
                 act, pst = policy(self, s, pst)
                 s = self.start(s, act)
                 s = self.accrue(s, t)
-                out = self._snapshot(s, act) if trace else None
+                out = self._snapshot(s, act, t) if trace else None
                 return (self.shift(s), pst), out
             (final, pst), ys = lax.scan(body, (s0, p0), xs)
             return (final, ys) if trace else final
@@ -305,11 +346,43 @@ class TensorMiniFab:
             self.init_state(batch), policy.init(self, batch), xs)
 
 
+def production_by_slot(spec: MiniFabSpec) -> np.ndarray:
+    """[M, K] $ per lot started by machine m in slot k (its step's production cost)."""
+    pc = spec.prod_cost if spec.prod_cost is not None else np.zeros(spec.n_steps)
+    return np.asarray(pc, dtype=np.float64)[spec.step_of]
+
+
 def profit_breakdown(spec: MiniFabSpec, s: FabState) -> dict:
-    """Exact profit from the integer accumulators, in float64 on the host."""
+    """Exact cumulative profit from the integer accumulators, float64 on the host.
+
+    Release mode: revenue on outs - holding on every lot-tick (as before; the
+    demand terms are zero). Demand mode (SimpleFab): revenue on shipments -
+    production by step - WIP waiting by step - FG holding - backorder."""
     outs = np.asarray(s.outs, dtype=np.int64)
     sum_wip = np.asarray(s.sum_wip, dtype=np.int64)
-    revenue = outs * spec.revenue_per_lot
+    cum_ship = np.asarray(s.cum_ship, dtype=np.int64)
+    lots_in = np.asarray(s.lots_in, dtype=np.int64)                   # [B, M, K]
+    sum_b = np.asarray(s.sum_b, dtype=np.int64)                       # [B, S]
+    wc = spec.wip_cost if spec.wip_cost is not None else np.zeros(spec.n_steps)
+    revenue = (cum_ship if spec.demand_on else outs) * spec.revenue_per_lot
+    production = (lots_in * production_by_slot(spec)).sum(axis=(1, 2))
     wip = sum_wip * spec.wip_holding
-    return {"revenue": revenue, "wip": wip, "profit": revenue - wip,
-            "outs": outs, "sum_wip": sum_wip}
+    wip_step = sum_b.astype(np.float64) @ np.asarray(wc, dtype=np.float64)
+    inventory = np.asarray(s.sum_fg, dtype=np.int64) * spec.fg_holding
+    backorder = np.asarray(s.sum_late, dtype=np.int64) * spec.backorder
+    return {"revenue": revenue, "production": production, "wip": wip, "wip_step": wip_step,
+            "inventory": inventory, "backorder": backorder,
+            "profit": revenue - (production + wip + wip_step + inventory + backorder),
+            "outs": outs, "sum_wip": sum_wip, "shipped": cum_ship,
+            "fg": np.asarray(s.fg, dtype=np.int64), "backlog": np.asarray(s.backlog, dtype=np.int64)}
+
+
+def window_breakdown(spec: MiniFabSpec, s_open: FabState, s_end: FabState) -> dict:
+    """Profit and its terms earned between two states of the same run (e.g. the
+    window opening at `demand_start` and the end of the horizon). Stocks (fg,
+    backlog) are reported at the end; flows are differences."""
+    a, z = profit_breakdown(spec, s_open), profit_breakdown(spec, s_end)
+    out = {k: z[k] - a[k] for k in ("revenue", "production", "wip", "wip_step", "inventory",
+                                    "backorder", "profit", "outs", "sum_wip", "shipped")}
+    out["fg"], out["backlog"] = z["fg"], z["backlog"]
+    return out

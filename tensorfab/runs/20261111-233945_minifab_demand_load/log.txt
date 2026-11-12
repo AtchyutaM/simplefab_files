@@ -1,0 +1,73 @@
+=== run 20261111-233945_minifab_demand_load ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"warmup": 14, "grad_run": "20261111-190128_minifab_demand_check", "cpsat_run": "20261111-222322_minifab_demand_cpsat"}
+
+=== UNIFORM: weekly demand [84, 84, 84, 84], raw 93/week ===
+  Commander: window profit $17,636; A/B mean batch 3.00 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     84      88%    100%           5.6%     56      92%      65%     93   90      84     10       0    0
+       2     84      88%    100%           5.9%     59      91%      64%     93   90      84     16       0    0
+       3     84      88%    100%           5.8%     58      91%      64%     93   92      84     24       0    0
+       4     84      88%    100%           6.1%     61      91%      63%     93   91      84     31       0    0
+  best rule lbfs-mb1-L0-N15: window profit $19,017; A/B mean batch 2.48 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     84      88%     84%           5.3%     53      98%      51%     68   80      84      0       0    0
+       2     84      88%     93%           6.0%     60      99%      58%     84   84      84      0       0    0
+       3     84      88%     93%           6.0%     60      99%      58%     84   84      84      0       0    0
+       4     84      88%     93%           6.0%     60      99%      58%     84   84      84      0       0    0
+
+=== ALTERNATING_92: weekly demand [47, 47, 124, 124], raw 93/week ===
+  Commander: window profit $16,401; A/B mean batch 3.00 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     47      49%    100%           5.8%     58      91%      64%     93   90      47     47       0    0
+       2     47      49%    100%           5.4%     54      91%      64%     93   90      47     90       0    0
+       3    124     129%    100%           5.8%     58      91%      64%     93   90     124     56       0    0
+       4    124     129%    100%           6.0%     60      91%      64%     93   90     124     22       0    0
+  best rule fbfs-mb2-camp6-L14: window profit $18,075; A/B mean batch 2.99 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     47      49%     91%           0.3%      3      85%      59%     81   90      47     47       0    0
+       2     47      49%     97%           0.2%      2     100%      73%    105   61      47     61       0    0
+       3    124     129%    100%           0.2%      2      96%      65%     93  103     124     40       0    0
+       4    124     129%     62%           0.2%      2      51%      35%     50   84     124      0       0    0
+  gradient seed 0: window profit $18,598; A/B mean batch 2.50 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     47      49%     87%           4.7%     47     100%      63%     89   50      47      7       0    0
+       2     47      49%     94%           5.4%     54     100%      68%     97   53      47     13       0    0
+       3    124     129%     97%           8.1%     82     100%      51%     75  120     124      9       0    0
+       4    124     129%     96%           6.3%     64     100%      52%     75  115     124      0       0    0
+  CP-SAT (from gradient, 600 s): window profit $18,747; A/B mean batch 2.52 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     47      49%     86%           3.7%     37      98%      57%     87   49      47      6       0    0
+       2     47      49%     92%           3.6%     36      99%      69%     99   55      47     14       0    0
+       3    124     129%     94%           5.0%     50     100%      44%     75  119     124      9       0    0
+       4    124     129%     94%           5.0%     50      97%      61%     69  115     124      0       0    0
+
+=== UNIFORM_50: weekly demand [47, 47, 47, 47], raw 93/week ===
+  Commander: window profit $-1,172; A/B mean batch 3.00 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     47      49%     99%           5.5%     55      90%      64%     93   89      47     46       0    0
+       2     47      49%    100%           5.9%     59      91%      63%     93   91      47     90       0    0
+       3     47      49%    100%           5.4%     54      91%      64%     93   90      47    133       0    0
+       4     47      49%    100%           5.8%     58      91%      64%     93   90      47    176       0    0
+  best rule lbfs-mb1-L0-N6: window profit $10,714; A/B mean batch 1.64 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     47      49%     46%           4.1%     41      81%      27%     37   43      47      0       0    0
+       2     47      49%     51%           1.6%     16      83%      33%     47   47      47      0       0    0
+       3     47      49%     51%           1.6%     16      83%      33%     47   47      47      0       0    0
+       4     47      49%     51%           1.6%     16      83%      33%     47   47      47      0       0    0
+
+=== ALTERNATING_50: weekly demand [31, 31, 62, 62], raw 93/week ===
+  Commander: window profit $-2,930; A/B mean batch 3.00 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     31      32%    100%           5.7%     57      90%      64%     93   88      31     61       0    0
+       2     31      32%    100%           5.7%     57      91%      63%     93   92      31    122       0    0
+       3     62      65%    100%           5.8%     58      91%      63%     93   90      62    150       0    0
+       4     62      65%    100%           5.6%     56      91%      64%     93   90      62    178       0    0
+  best rule lbfs-mb1-L0-N12: window profit $10,581; A/B mean batch 2.26 lots
+    week demand E needed  E busy of which setup setups A/B busy C/D busy starts outs shipped FG end backlog late
+       1     31      32%     27%           1.3%     13      34%      16%     21   27      31      0       0    0
+       2     31      32%     34%           2.2%     22      40%      22%     31   31      31      0       0    0
+       3     62      65%     69%           4.2%     42      81%      43%     62   62      62      0       0    0
+       4     62      65%     69%           4.2%     42      81%      43%     62   62      62      0       0    0
+>>> UNIFORM best rule: E busy 84%/93%/93%/93%; ALTERNATING_92 best rule: E busy 91%/97%/100%/62%; UNIFORM_50 best rule: E busy 46%/51%/51%/51%; ALTERNATING_50 best rule: E busy 27%/34%/69%/69%
+=== done in 0.7s ===

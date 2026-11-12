@@ -1,0 +1,24 @@
+{
+  "rates": [
+    5.0,
+    6.36
+  ],
+  "shifts": 10,
+  "revenue": 100.0,
+  "holding": 0.1,
+  "batch": 64,
+  "steps": 300,
+  "lr": 0.1,
+  "warm_lr": 0.003,
+  "methods": [
+    "grad-warm",
+    "hc-warm"
+  ],
+  "clip": 1000.0,
+  "eval_every": 10,
+  "init_scale": 1.0,
+  "idle_init": "util",
+  "tau_a": 1.0,
+  "tau_q": 1.0,
+  "seed": 0
+}

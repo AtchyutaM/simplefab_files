@@ -58,9 +58,22 @@ class MiniFabSpec:
     pm_min_gap: int              # ticks between PM starts (window rule)
 
     # ---- releases and economics ----
-    releases: np.ndarray         # [H] lots into b1 per tick (the config's schedule)
-    revenue_per_lot: float
+    releases: np.ndarray         # [H] lots into b1 per tick (raw material in demand mode)
+    revenue_per_lot: float       # on outs (release mode) or on shipment (demand mode)
     wip_holding: float           # per lot per tick, on every lot in the system
+
+    # ---- demand mode (SimpleFab's ledger); inert when demand_on is False ----
+    demand_on: bool = False
+    demand: Optional[np.ndarray] = None          # [H] demand lots arriving per tick
+    demand_cum: Optional[np.ndarray] = None      # [H] D(t): demand arrived at ticks <= t
+    demand_lag_cum: Optional[np.ndarray] = None  # [H] D(t - interval): due lots, for lateness
+    demand_interval: int = 0
+    demand_start: int = 0        # outs before this tick leave the model
+    init_fg: int = 0
+    prod_cost: Optional[np.ndarray] = None       # [S] $ per lot started at step s
+    wip_cost: Optional[np.ndarray] = None        # [S] $ per lot per tick waiting in b_s
+    fg_holding: float = 0.0
+    backorder: float = 0.0
 
     @property
     def M(self) -> int:
@@ -111,6 +124,20 @@ def spec_from_config(cfg: Dict[str, Any]) -> MiniFabSpec:
 
     reg_len = int((setup.max(axis=1) + occ).max()) + 1
     pm = cfg["pm"]
+    H = int(cfg["horizon"])
+    econ = cfg["econ"]
+    dem = cfg.get("demand")
+    demand = np.zeros(H, dtype=np.int32) if dem is None else np.asarray(dem["schedule"], dtype=np.int32)
+    interval = 0 if dem is None else int(dem["interval"])
+    # Lateness without timestamps (as tensorfab/spec.py): the demand queue is FIFO,
+    # so the unshipped lots are the newest, and a lot that arrived at a is late
+    # at t iff a <= t - interval. Hence late(t) = max(0, D(t - interval) - shipped(t)).
+    dcum = np.cumsum(demand).astype(np.int32)
+    dlag = np.zeros(H, dtype=np.int32)
+    if dem is not None and H > interval:
+        dlag[interval:] = dcum[:H - interval]
+    pc = econ.get("production_cost_per_step", {})
+    wc = econ.get("wip_cost_per_step", {})
     return MiniFabSpec(
         H=int(cfg["horizon"]),
         shift_ticks=int(cfg["shift_ticks"]),
@@ -131,8 +158,19 @@ def spec_from_config(cfg: Dict[str, Any]) -> MiniFabSpec:
         pm_duration=int(pm["duration"]) if pm is not None else 0,
         pm_min_gap=int(pm["min_gap"]) if pm is not None else 0,
         releases=np.asarray(cfg["release_schedule"], dtype=np.int32),
-        revenue_per_lot=float(cfg["econ"]["revenue_per_lot"]),
-        wip_holding=float(cfg["econ"]["wip_holding_per_lot_tick"]),
+        revenue_per_lot=float(econ["revenue_per_lot"]),
+        wip_holding=float(econ["wip_holding_per_lot_tick"]),
+        demand_on=dem is not None,
+        demand=demand,
+        demand_cum=dcum,
+        demand_lag_cum=dlag,
+        demand_interval=interval,
+        demand_start=0 if dem is None else int(dem["start"]),
+        init_fg=0 if dem is None else int(dem["initial_fg"]),
+        prod_cost=np.array([float(pc.get(s, 0.0)) for s in steps_sorted]),
+        wip_cost=np.array([float(wc.get(s, 0.0)) for s in steps_sorted]),
+        fg_holding=float(econ.get("fg_holding_per_lot_tick", 0.0)),
+        backorder=float(econ.get("backorder_per_lot_tick", 0.0)),
     )
 
 

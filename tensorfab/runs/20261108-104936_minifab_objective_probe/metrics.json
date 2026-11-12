@@ -1,0 +1,150 @@
+{
+  "holding_sensitivity": {
+    "3.0": {
+      "0.0": {
+        "best_rule": "lbfs-mb1",
+        "best_rule_profit": 2500.0,
+        "grad-cold": 100.0,
+        "hc-cold": 100.0,
+        "grad-warm": 0.0,
+        "hc-warm": 0.0
+      },
+      "0.02": {
+        "best_rule": "lbfs-mb1",
+        "best_rule_profit": 2383.0800000000004,
+        "grad-cold": 90.33999999999969,
+        "hc-cold": 90.45999999999958,
+        "grad-warm": 0.0,
+        "hc-warm": 0.2199999999997999
+      },
+      "0.05": {
+        "best_rule": "lbfs-mb1",
+        "best_rule_profit": 2207.7,
+        "grad-cold": 75.85000000000036,
+        "hc-cold": 76.15000000000009,
+        "grad-warm": 0.0,
+        "hc-warm": 0.5500000000001819
+      },
+      "0.1": {
+        "best_rule": "lbfs-mb1",
+        "best_rule_profit": 1915.4,
+        "grad-cold": 51.70000000000027,
+        "hc-cold": 52.29999999999973,
+        "grad-warm": 0.0,
+        "hc-warm": 1.099999999999909
+      },
+      "0.2": {
+        "best_rule": "lbfs-mb1",
+        "best_rule_profit": 1330.8000000000002,
+        "grad-cold": 3.4000000000005457,
+        "hc-cold": 4.599999999999454,
+        "grad-warm": 0.0,
+        "hc-warm": 2.199999999999818
+      }
+    },
+    "5.0": {
+      "0.0": {
+        "best_rule": "lbfs-mb3",
+        "best_rule_profit": 4200.0,
+        "grad-cold": 0.0,
+        "hc-cold": 0.0,
+        "grad-warm": 0.0,
+        "hc-warm": 0.0
+      },
+      "0.02": {
+        "best_rule": "lbfs-mb3",
+        "best_rule_profit": 3977.9400000000005,
+        "grad-cold": -31.94000000000051,
+        "hc-cold": -27.860000000000582,
+        "grad-warm": 3.5599999999994907,
+        "hc-warm": 0.5199999999995271
+      },
+      "0.05": {
+        "best_rule": "lbfs-mb3",
+        "best_rule_profit": 3644.8500000000004,
+        "grad-cold": -79.85000000000036,
+        "hc-cold": -69.65000000000055,
+        "grad-warm": 8.899999999999636,
+        "hc-warm": 1.2999999999992724
+      },
+      "0.1": {
+        "best_rule": "lbfs-mb3",
+        "best_rule_profit": 3089.7000000000007,
+        "grad-cold": -159.70000000000073,
+        "hc-cold": -139.3000000000011,
+        "grad-warm": 17.799999999999272,
+        "hc-warm": 2.5999999999994543
+      },
+      "0.2": {
+        "best_rule": "lbfs-mb3",
+        "best_rule_profit": 1979.4000000000015,
+        "grad-cold": -319.40000000000146,
+        "hc-cold": -278.6000000000022,
+        "grad-warm": 35.599999999998545,
+        "hc-warm": 5.199999999998909
+      }
+    },
+    "6.36": {
+      "0.0": {
+        "best_rule": "fbfs-mb3",
+        "best_rule_profit": 5300.0,
+        "grad-cold": -100.0,
+        "hc-cold": -400.0,
+        "grad-warm": 0.0,
+        "hc-warm": 100.0
+      },
+      "0.02": {
+        "best_rule": "fbfs-mb3",
+        "best_rule_profit": 5005.28,
+        "grad-cold": -178.14000000000033,
+        "hc-cold": -468.53999999999996,
+        "grad-warm": 2.899999999999636,
+        "hc-warm": 101.5
+      },
+      "0.05": {
+        "best_rule": "fbfs-mb3",
+        "best_rule_profit": 4563.200000000001,
+        "grad-cold": -295.35000000000036,
+        "hc-cold": -571.3500000000008,
+        "grad-warm": 7.25,
+        "hc-warm": 103.75
+      },
+      "0.1": {
+        "best_rule": "fbfs-mb3",
+        "best_rule_profit": 3826.4000000000005,
+        "grad-cold": -490.7000000000007,
+        "hc-cold": -742.7000000000007,
+        "grad-warm": 14.5,
+        "hc-warm": 107.5
+      },
+      "0.2": {
+        "best_rule": "fbfs-mb3",
+        "best_rule_profit": 2352.800000000001,
+        "grad-cold": -881.4000000000015,
+        "hc-cold": -1085.4000000000015,
+        "grad-warm": 29.0,
+        "hc-warm": 115.0
+      }
+    }
+  },
+  "gradient_time_shares": {
+    "profit as used": {
+      "tail": 0.027373068034648895,
+      "quarters": [
+        0.49642306566238403,
+        0.2090447098016739,
+        0.19130337238311768,
+        0.1032288447022438
+      ]
+    },
+    "profit + terminal value": {
+      "tail": 0.017309976741671562,
+      "quarters": [
+        0.5115886330604553,
+        0.24661803245544434,
+        0.1662142425775528,
+        0.07557912915945053
+      ]
+    }
+  }
+}

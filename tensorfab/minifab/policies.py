@@ -12,7 +12,14 @@ which a count-only state does not carry. FIFO runs are still verified exactly, b
 recording the reference's decisions and replaying them open-loop.
 
 Campaign state (E's current step and run count) is policy state, carried through
-the scan next to the fab state.
+the scan next to the fab state, together with the current tick.
+
+Release gate (demand mode), identical to `minifab/policies.py`: step-1 starts
+(raw material -> line) are limited this tick to
+    allow = max(0, min(ahead - IP, wip_cap - started)),
+    IP = fg + started - backlog, ahead = D(min(t + lookahead, H - 1)) - D(t).
+`lookahead` and `wip_cap` may be per-row arrays [B], so one compiled rollout
+scores a whole grid of gate settings; -1 / BIG mean "no limit from this term".
 """
 
 from __future__ import annotations
@@ -24,10 +31,12 @@ import numpy as np
 
 from tensorfab.minifab.spec import MiniFabSpec
 
+BIG = 10 ** 6           # "no limit", as in minifab/policies.py
+
 
 class DispatchRule:
     def __init__(self, spec: MiniFabSpec, priority: str = "lbfs", min_batch: int = 1,
-                 e_campaign: Optional[int] = None):
+                 e_campaign: Optional[int] = None, lookahead=None, wip_cap=None):
         if priority == "fifo":
             raise NotImplementedError(
                 "fifo ranks buffers by head-lot age, which the count-only state does "
@@ -39,6 +48,14 @@ class DispatchRule:
         self.min_batch = int(min_batch)
         self.e_campaign = e_campaign
         self.e_idx = spec.machines.index("E")
+        # release gate: lookahead in ticks (-1 = none), WIP cap in lots (BIG = none)
+        self.gated = lookahead is not None or wip_cap is not None
+        la = np.asarray(-1 if lookahead is None else lookahead, dtype=np.int64)
+        wc = np.asarray(BIG if wip_cap is None else wip_cap, dtype=np.int64)
+        self.lookahead = np.where(la < 0, -1, la).astype(np.int32)
+        self.wip_cap = np.where(wc < 0, BIG, wc).astype(np.int32)
+        dcum = spec.demand_cum if spec.demand_on else np.zeros(spec.H, dtype=np.int32)
+        self._dcum = np.asarray(dcum, dtype=np.int32)
         # static priority order of each machine's two slots
         self.order = []
         for m in range(spec.M):
@@ -46,14 +63,30 @@ class DispatchRule:
             idx = np.argsort(steps)
             self.order.append(tuple(int(i) for i in (idx[::-1] if priority == "lbfs" else idx)))
 
-    def init(self, fab, batch: int) -> Tuple[jnp.ndarray, jnp.ndarray]:
+    def init(self, fab, batch: int, t0: int = 0):
         z = jnp.zeros((batch,), dtype=fab.dtype)
-        return z, z          # E's campaign slot + 1 (0 = none), and its run count
+        # E's campaign slot + 1 (0 = none), its run count, and the current tick
+        return z, z, jnp.full((batch,), t0, dtype=fab.dtype)
+
+    def allowance(self, fab, s, t):
+        """[B] lots that may start step 1 this tick (BIG when ungated)."""
+        dt = fab.dtype
+        started = s.b[:, 1:, :].sum(axis=(1, 2)) + s.reg.sum(axis=(1, 2, 3, 4))
+        H = self._dcum.shape[0]
+        dcum = jnp.asarray(self._dcum, dtype=dt)
+        la = jnp.asarray(self.lookahead, dtype=dt)
+        ahead = dcum[jnp.minimum(t + jnp.maximum(la, 0), H - 1)] - dcum[t]
+        ip = s.fg + started - s.backlog
+        dem_term = jnp.where(la >= 0, ahead - ip, BIG)
+        cap_term = jnp.asarray(self.wip_cap, dtype=dt) - started
+        return jnp.maximum(0, jnp.minimum(dem_term, cap_term)).astype(dt)
 
     def __call__(self, fab, s, pst):
         sp, dt = self.spec, fab.dtype
-        run_k, run_n = pst
+        run_k, run_n, t = pst
         avail = s.b[:, :, 0]                                    # [B, S]
+        if self.gated:
+            avail = avail.at[:, 0].set(jnp.minimum(avail[:, 0], self.allowance(fab, s, t)))
         busy = fab.busy(s)
         B = avail.shape[0]
         steps_all = jnp.asarray(sp.step_of, dtype=dt)           # [M, K]
@@ -87,12 +120,14 @@ class DispatchRule:
                 same = chosen & (slot + 1 == run_k)
                 run_n = jnp.where(same, run_n + 1, jnp.where(chosen, 1, run_n))
                 run_k = jnp.where(chosen, slot + 1, run_k)
-        return jnp.stack(acts, axis=1), (run_k, run_n)
+        return jnp.stack(acts, axis=1), (run_k, run_n, t + 1)
 
 
 def make_rule(spec: MiniFabSpec, name: str) -> DispatchRule:
-    """Names as in `minifab.policies.make_policy`: 'lbfs', 'lbfs-full', 'fbfs-camp4'..."""
-    parts = name.split("-")
-    min_batch = 3 if "full" in parts else 1
-    camp = next((int(p[4:]) for p in parts if p.startswith("camp")), None)
-    return DispatchRule(spec, priority=parts[0], min_batch=min_batch, e_campaign=camp)
+    """Names as in `minifab.policies.make_policy`: 'lbfs', 'lbfs-full', 'fbfs-camp4',
+    'lbfs-mb3-L14-N18' (lookahead 14 shifts, WIP cap 18)..."""
+    from minifab.policies import parse_rule_name
+    p = parse_rule_name(name)
+    look = p.pop("lookahead_shifts")
+    look = None if look is None else int(round(look * spec.shift_ticks))
+    return DispatchRule(spec, lookahead=look, **p)

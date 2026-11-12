@@ -1,0 +1,31 @@
+=== run 20261111-210441_minifab_demand_robust ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["UNIFORM_50"], "warmups": [7, 10, 14], "seeds": [0, 1], "batch": 8, "steps": 300, "lr": 0.1, "clip": 1000.0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+  UNIFORM_50 W=7 (open state 730bfa780e9b, 5 started lots inherited): ceiling $10,708; Commander $-1,059 (-9.9%); best rule lbfs-mb1-L0-N6 $10,699 (99.9%)
+    seed 0: $10,628 (99.2% of ceiling; -72 vs best rule, +11,686 vs Commander); reference sim $10,628; revenue 15,040, production 4,344, wip 58, fg 10, backorder 0; 91s, best at step 70
+    seed 1: $10,637 (99.3% of ceiling; -62 vs best rule, +11,696 vs Commander); reference sim $10,637; revenue 15,040, production 4,344, wip 52, fg 0, backorder 7; 94s, best at step 100
+
+  UNIFORM_50 W=10 (open state 8198708ae469, 6 started lots inherited): ceiling $10,705; Commander $-942 (-8.8%); best rule lbfs-mb1-camp6-L0-N6 $10,697 (99.9%)
+    seed 0: $10,622 (99.2% of ceiling; -75 vs best rule, +11,564 vs Commander); reference sim $10,622; revenue 15,040, production 4,362, wip 56, fg 0, backorder 0; 94s, best at step 80
+    seed 1: $10,641 (99.4% of ceiling; -56 vs best rule, +11,583 vs Commander); reference sim $10,641; revenue 15,040, production 4,347, wip 48, fg 5, backorder 0; 94s, best at step 230
+
+  UNIFORM_50 W=14 (open state 41a629fb58af, 6 started lots inherited): ceiling $10,723; Commander $-1,172 (-10.9%); best rule lbfs-mb1-L0-N6 $10,714 (99.9%)
+    seed 0: $10,642 (99.2% of ceiling; -72 vs best rule, +11,814 vs Commander); reference sim $10,642; revenue 15,040, production 4,344, wip 40, fg 14, backorder 0; 94s, best at step 200
+    seed 1: $10,635 (99.2% of ceiling; -79 vs best rule, +11,807 vs Commander); reference sim $10,635; revenue 15,040, production 4,341, wip 56, fg 8, backorder 0; 94s, best at step 240
+>>> UNIFORM_50: beats best rule 0/6, median -72; reference sim agrees: True; all under ceiling: True
+=== done in 583.0s ===

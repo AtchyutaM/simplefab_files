@@ -1,0 +1,27 @@
+{
+  "best_rule": "fbfs-mb1-camp6-L14",
+  "best_rule_profit": 18104.306833333332,
+  "seeds": [
+    {
+      "revenue": 22480.0,
+      "production": 6813.0,
+      "wip": 209.1315,
+      "fg": 423.9866666666666,
+      "backorder": 1.2,
+      "profit": 15032.681833333334,
+      "seed": 0,
+      "reference_profit": 15032.681833333338,
+      "invalid_requests": 28989,
+      "wall_s": 1.7,
+      "grad_wall_s": 1.5,
+      "load": {
+        "load_mean": 1.75,
+        "load_max": 1.75,
+        "samples": 1,
+        "cpus": 18
+      },
+      "vs_best_rule": -3071.624999999998
+    }
+  ],
+  "reference_agrees": true
+}

@@ -1,0 +1,12 @@
+{
+  "rate": 6.36,
+  "holding": 0.1,
+  "batches": [
+    8,
+    64
+  ],
+  "max_gb": 36.0,
+  "flips": 8192,
+  "seed": 0,
+  "no_cost": true
+}

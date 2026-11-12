@@ -1,0 +1,101 @@
+{
+  "pattern": "ALTERNATING_92",
+  "warmup": 10,
+  "commit_shifts": 14,
+  "lookahead_shifts": 28,
+  "budget": 1800.0,
+  "workers": 8,
+  "cp_params": "",
+  "profit": 18231.158,
+  "tensor": 18231.158,
+  "pinned": 18231.158,
+  "refused": 0,
+  "agree": true,
+  "wall": 1818.7835430419073,
+  "load": {
+    "load_mean": 9.14,
+    "load_max": 10.26,
+    "samples": 364,
+    "cpus": 18,
+    "cpu_s": 14308.5
+  },
+  "windows": [
+    {
+      "t0": 1440,
+      "end": 7488,
+      "commit_end": 3456,
+      "variables": 139104,
+      "hints": {
+        "rule": 9570.515
+      },
+      "hint": "rule",
+      "status": "FEASIBLE",
+      "objective": 10166.245166666668,
+      "bound": 12486.2,
+      "solve_wall": 450.1402175419498
+    },
+    {
+      "t0": 3456,
+      "end": 9504,
+      "commit_end": 5472,
+      "variables": 139104,
+      "hints": {
+        "rule": 16700.6635,
+        "plan+rule": 16690.638166666668
+      },
+      "hint": "rule",
+      "status": "FEASIBLE",
+      "objective": 16748.8115,
+      "bound": 18986.761333333332,
+      "solve_wall": 450.2470188329462
+    },
+    {
+      "t0": 5472,
+      "end": 9504,
+      "commit_end": 7488,
+      "variables": 92736,
+      "hints": {
+        "rule": 15661.272833333333,
+        "plan+rule": 15693.216333333334
+      },
+      "hint": "plan+rule",
+      "status": "FEASIBLE",
+      "objective": 15726.068833333333,
+      "bound": 16935.729166666668,
+      "solve_wall": 458.11512837500777
+    },
+    {
+      "t0": 7488,
+      "end": 9504,
+      "commit_end": 9504,
+      "variables": 46368,
+      "hints": {
+        "rule": 8520.388,
+        "plan+rule": 8540.798
+      },
+      "hint": "plan+rule",
+      "status": "FEASIBLE",
+      "objective": 8542.089,
+      "bound": 8646.649666666666,
+      "solve_wall": 450.0286212080391
+    }
+  ],
+  "terms": {
+    "revenue": 27360.0,
+    "production": 7953.0,
+    "wip": 0.0,
+    "wip_step": 862.4419999999982,
+    "inventory": 313.40000000000026,
+    "backorder": 0.0
+  },
+  "best_rule": "fbfs-mb1-camp6-L14",
+  "best_rule_profit": 18088.4555,
+  "gradient": [
+    18189.89266666667,
+    18351.077500000003,
+    18412.34866666667
+  ],
+  "ceiling": 19407.0,
+  "lp_bound": 19287.299266910388,
+  "upper_bound": 19287.299266910388
+}

@@ -1,0 +1,24 @@
+{
+  "run_id": "20261112-004651_minifab_demand_cpsat",
+  "name": "minifab_demand_cpsat",
+  "note": "CP-SAT on the demand window (ALTERNATING_92, W=7, 600s, hint gradient) vs the cold gradient and the best of 768 rules",
+  "timestamp": "2026-11-12T00:57:09",
+  "wall_seconds": 617.895,
+  "failed": false,
+  "git": {
+    "commit": "caff803",
+    "dirty": true
+  },
+  "env": {
+    "python": "3.12.13",
+    "system": "Darwin",
+    "machine": "arm64",
+    "processor": "arm",
+    "jax": "0.11.0",
+    "backend": "cpu",
+    "devices": [
+      "cpu:0"
+    ],
+    "x64": false
+  }
+}

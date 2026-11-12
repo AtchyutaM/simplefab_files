@@ -1,0 +1,37 @@
+=== run 20261111-214654_minifab_demand_cpsat ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "ALTERNATING_92", "warmup": 14, "budget": 0.0, "workers": 8, "seed": 0, "hint": "best-rule", "grad_run": "20261111-190128_minifab_demand_check", "grad_wall": 88.5, "lp": "HIGHS_LP"}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+pattern ALTERNATING_92 [47, 47, 124, 124] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+open state (reference sim): buffers {1: 1, 2: 0, 3: 1, 4: 0, 5: 1, 6: 0}, in flight [('A', 1, 3, 0, 2037), ('B', 5, 3, 0, 2055), ('E', 3, 1, 2, 2030)], E configured for S3, FG 4
+
+schedules, each scored by the reference sim, the tensor sim and the pinned CP-SAT model:
+  Commander (lbfs-mb3)               reference $ 16,400.93  tensor $ 16,400.93  CP-SAT pinned $ 16,400.93  agree
+  best rule fbfs-mb2-camp6-L14       reference $ 18,074.99  tensor $ 18,074.99  CP-SAT pinned $ 18,074.99  agree
+  gradient seed0 (20261111-190128)   reference $ 18,597.66  tensor $ 18,597.66  CP-SAT pinned $ 18,597.66  agree
+  gradient seed1 (20261111-190128)   reference $ 18,363.48  tensor $ 18,363.48  CP-SAT pinned $ 18,363.48  agree
+  gradient seed2 (20261111-190128)   reference $ 18,397.97  tensor $ 18,397.97  CP-SAT pinned $ 18,397.97  agree
+
+CP-SAT model: {'variables': 185472, 'constraints': 179424} (built in 1.0s); 8 workers, budget 0s, hint: best-rule
+LP relaxation (HIGHS_LP): 99, bound $-0.00 in 1800s
+
+  ceiling $19,365.00; LP bound n/a; upper bound $19,365.00
+  Commander                             16,400.93    84.69%        15.31%
+  best rule fbfs-mb2-camp6-L14          18,074.99    93.34%         6.66%
+  gradient, median of 3 seeds           18,397.97    95.01%         4.99%
+  gradient, best seed (seed0)           18,597.66    96.04%         3.96%
+>>> ALTERNATING_92 W=14: LP bound (HIGHS_LP) n/a vs ceiling $19,365; gradient best $18,598 = 96.0% of the upper bound, best rule 93.3%
+=== done in 1837.9s ===

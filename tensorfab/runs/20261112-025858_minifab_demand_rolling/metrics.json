@@ -1,0 +1,161 @@
+{
+  "pattern": "ALTERNATING_92",
+  "warmup": 14,
+  "commit_shifts": 7,
+  "lookahead_shifts": 28,
+  "budget": 1800.0,
+  "workers": 8,
+  "cp_params": "",
+  "profit": 18220.365999999995,
+  "tensor": 18220.365999999998,
+  "pinned": 18220.366,
+  "refused": 0,
+  "agree": true,
+  "wall": 1826.7251149159856,
+  "load": {
+    "load_mean": 8.94,
+    "load_max": 9.83,
+    "samples": 365,
+    "cpus": 18,
+    "cpu_s": 14225.3
+  },
+  "windows": [
+    {
+      "t0": 2016,
+      "end": 7056,
+      "commit_end": 3024,
+      "variables": 115920,
+      "hints": {
+        "rule": 7004.5408333333335
+      },
+      "hint": "rule",
+      "status": "FEASIBLE",
+      "objective": 9038.93,
+      "bound": 12511.879833333332,
+      "solve_wall": 225.11929962493014
+    },
+    {
+      "t0": 3024,
+      "end": 8064,
+      "commit_end": 4032,
+      "variables": 115920,
+      "hints": {
+        "rule": 10302.05,
+        "plan+rule": 8375.2515
+      },
+      "hint": "rule",
+      "status": "FEASIBLE",
+      "objective": 10531.318833333333,
+      "bound": 12999.105,
+      "solve_wall": 225.10706208401825
+    },
+    {
+      "t0": 4032,
+      "end": 9072,
+      "commit_end": 5040,
+      "variables": 115920,
+      "hints": {
+        "rule": 13503.5475,
+        "plan+rule": 10387.914333333334
+      },
+      "hint": "rule",
+      "status": "FEASIBLE",
+      "objective": 13712.663,
+      "bound": 17686.747333333333,
+      "solve_wall": 225.10334041703027
+    },
+    {
+      "t0": 5040,
+      "end": 10080,
+      "commit_end": 6048,
+      "variables": 115920,
+      "hints": {
+        "rule": 14296.114,
+        "plan+rule": 14313.552
+      },
+      "hint": "plan+rule",
+      "status": "FEASIBLE",
+      "objective": 14347.197,
+      "bound": 15717.709333333334,
+      "solve_wall": 225.1023383330321
+    },
+    {
+      "t0": 6048,
+      "end": 10080,
+      "commit_end": 7056,
+      "variables": 92736,
+      "hints": {
+        "rule": 15688.885666666667,
+        "plan+rule": 15745.148666666666
+      },
+      "hint": "plan+rule",
+      "status": "FEASIBLE",
+      "objective": 15782.717166666667,
+      "bound": 17073.16,
+      "solve_wall": 227.1962862079963
+    },
+    {
+      "t0": 7056,
+      "end": 10080,
+      "commit_end": 8064,
+      "variables": 69552,
+      "hints": {
+        "rule": 10888.405166666667,
+        "plan+rule": 10926.471166666666
+      },
+      "hint": "plan+rule",
+      "status": "FEASIBLE",
+      "objective": 10932.449666666667,
+      "bound": 11139.1325,
+      "solve_wall": 229.2593936250778
+    },
+    {
+      "t0": 8064,
+      "end": 10080,
+      "commit_end": 9072,
+      "variables": 46368,
+      "hints": {
+        "rule": 8465.408,
+        "plan+rule": 8504.078
+      },
+      "hint": "plan+rule",
+      "status": "FEASIBLE",
+      "objective": 8506.0175,
+      "bound": 8572.798666666667,
+      "solve_wall": 226.45568516699132
+    },
+    {
+      "t0": 9072,
+      "end": 10080,
+      "commit_end": 10080,
+      "variables": 23184,
+      "hints": {
+        "rule": 2463.334,
+        "plan+rule": 2463.8955
+      },
+      "hint": "plan+rule",
+      "status": "FEASIBLE",
+      "objective": 2465.4005,
+      "bound": 2466.977,
+      "solve_wall": 225.04689200001303
+    }
+  ],
+  "terms": {
+    "revenue": 27360.0,
+    "production": 7995.0,
+    "wip": 0.0,
+    "wip_step": 781.2340000000045,
+    "inventory": 363.3999999999996,
+    "backorder": 0.0
+  },
+  "best_rule": "fbfs-mb2-camp6-L14",
+  "best_rule_profit": 18074.9875,
+  "gradient": [
+    18363.480833333335,
+    18397.97433333333,
+    18597.65683333334
+  ],
+  "ceiling": 19365.0,
+  "lp_bound": 19245.3231419113,
+  "upper_bound": 19245.3231419113
+}

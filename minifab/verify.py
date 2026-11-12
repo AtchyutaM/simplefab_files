@@ -516,6 +516,156 @@ def gate_pull(pm: bool = True) -> None:
            f"WIP trend {sc:+.3f} lots/shift")
 
 
+# ---------------------------------------------------------------------------
+# C9: demand mode, SimpleFab's ledger
+# ---------------------------------------------------------------------------
+def check_ledger(fab: MiniFab) -> List[str]:
+    """Rebuild the demand ledger from lot records and fill records, and every cost
+    from the logs and event logs, never from the simulator's own counters."""
+    errs: List[str] = []
+    dem, econ = fab.cfg["demand"], fab.econ
+    H = len(fab.buffer_log)
+    I, ts, fg0 = dem["interval"], dem["start"], dem["initial_fg"]
+    sched = np.asarray(dem["schedule"][:H], dtype=np.int64)
+    dcum = np.cumsum(sched)
+    shipped = np.array([c["shipped"] for c in fab.cost_log], dtype=np.int64)
+    fg, backlog = np.asarray(fab.fg_log, np.int64), np.asarray(fab.backlog_log, np.int64)
+    if not np.array_equal(dcum, shipped + backlog):
+        errs.append("demand arrived != shipped + unmet at some tick")
+    outs_at = np.zeros(H, dtype=np.int64)
+    before = 0
+    for lot in fab.lots.values():
+        if lot.out_tick is None:
+            continue
+        if lot.out_tick < ts:
+            before += 1
+            if lot.ship_tick is not None:
+                errs.append(f"lot {lot.lot_id} out before the window but shipped")
+        else:
+            outs_at[lot.out_tick] += 1
+            if lot.ship_tick is not None and lot.ship_tick < lot.out_tick:
+                errs.append(f"lot {lot.lot_id} shipped before it was finished")
+    if before != fab.left_before_start:
+        errs.append(f"left before start {fab.left_before_start}, lot records say {before}")
+    if not np.array_equal(fg0 + np.cumsum(outs_at), shipped + fg):
+        errs.append("initial FG + lots out in the window != shipped + FG at some tick")
+    n_lot_ships = sum(lot.ship_tick is not None for lot in fab.lots.values())
+    initial_shipped = fg0 - sum(1 for x in fab.fg if x < 0)
+    if n_lot_ships + initial_shipped != fab.shipped:
+        errs.append("lots shipped + initial FG shipped != shipments")
+
+    # FIFO: the k-th shipment fills the k-th demand lot to arrive
+    arrivals = np.repeat(np.arange(H), sched)
+    fill_arr = np.array([a for a, _ in fab.fills], dtype=np.int64)
+    if not np.array_equal(fill_arr, arrivals[:len(fill_arr)]):
+        errs.append("shipments do not fill demand in arrival order")
+    ship_t = np.full(len(arrivals), np.iinfo(np.int64).max)
+    ship_t[:len(fab.fills)] = [f for _, f in fab.fills]
+    late = np.zeros(H, dtype=np.int64)
+    for a, f in zip(arrivals, ship_t):            # late on ticks a+I .. f-1
+        lo, hi = a + I, min(f, H)
+        if lo < hi:
+            late[lo:hi] += 1
+    if not np.array_equal(late, np.asarray(fab.late_log)):
+        t = int(np.argmax(late != np.asarray(fab.late_log)))
+        errs.append(f"late count differs at tick {t}: rebuilt {late[t]}, simulator {fab.late_log[t]}")
+
+    prod = sum(econ["production_cost_per_step"][j.step] * len(j.lots)
+               for tool in fab.tools.values() for j in tool.event_log if j.kind == "RUN")
+    wipc = np.array([econ["wip_cost_per_step"][s] for s in STEPS])
+    want = {"revenue": econ["revenue_per_lot"] * fab.shipped,
+            "production": prod,
+            "wip_step": float((np.asarray(fab.buffer_log, dtype=np.float64) @ wipc).sum()),
+            "inventory": econ["fg_holding_per_lot_tick"] * float(fg.sum()),
+            "backorder": econ["backorder_per_lot_tick"] * float(late.sum())}
+    for k, v in want.items():
+        if abs(fab.costs[k] - v) > 1e-6 * max(1.0, abs(v)):
+            errs.append(f"{k}: simulator {fab.costs[k]:.6f}, rebuilt {v:.6f}")
+    return errs
+
+
+def ledger_case(demand_at, n_demand, initial_fg, start, interval=50, H=288):
+    sched = [0] * H
+    sched[demand_at] = n_demand
+    cfg = make_minifab_config(horizon_shifts=2, release_schedule=single_lot_schedule(H, 0),
+                              demand_schedule=sched, demand_interval=interval, demand_start=start,
+                              initial_fg=initial_fg, revenue_per_lot=80.0,
+                              production_cost_per_step={1: 6, 2: 3, 3: 3, 4: 3, 5: 6, 6: 3},
+                              wip_cost_per_step={s: 0.001 * s for s in STEPS},
+                              fg_holding_per_lot_tick=0.01, backorder_per_lot_tick=0.05)
+    return MiniFab(cfg, policy=make_policy(cfg, "lbfs")).run()
+
+
+def gate_demand(n_fuzz: int) -> None:
+    print("\nC9  demand mode: SimpleFab's ledger (raw material, demand, FG, shipping, backorders, costs)")
+    # hand-derived: the lone lot of C2 finishes at tick 173 (865 min)
+    cases = [
+        ("demand 1 at t=10, due by t=60: ships at 173, late on ticks 60-172",
+         dict(demand_at=10, n_demand=1, initial_fg=0, start=0),
+         {"shipped": 1, "fg": 0, "backlog": 0, "profit": 80 - 24 - 113 * 0.05}),
+        ("1 lot in FG at start, demand 2 at t=10: FG ships at 10, the lot at 173",
+         dict(demand_at=10, n_demand=2, initial_fg=1, start=0),
+         {"shipped": 2, "fg": 0, "backlog": 0, "profit": 160 - 24 - 10 * 0.01 - 113 * 0.05}),
+        ("window opens at 200: the lot leaves at 173, demand at 200 is never met",
+         dict(demand_at=200, n_demand=1, initial_fg=0, start=200),
+         {"shipped": 0, "fg": 0, "backlog": 1, "profit": -24 - 38 * 0.05}),
+        ("no demand: the lot waits in FG from 173 to the end (115 ticks)",
+         dict(demand_at=10, n_demand=0, initial_fg=0, start=0),
+         {"shipped": 0, "fg": 1, "backlog": 0, "profit": -24 - 115 * 0.01}),
+    ]
+    for label, kw, want in cases:
+        fab = ledger_case(**kw)
+        got = {"shipped": fab.shipped, "fg": len(fab.fg), "backlog": len(fab.demand_q),
+               "profit": fab.profit_total()}
+        ok = (all(got[k] == want[k] for k in ("shipped", "fg", "backlog"))
+              and abs(got["profit"] - want["profit"]) < 1e-9 and not check_ledger(fab) and not check_run(fab))
+        report(ok, label, f"profit ${got['profit']:.2f} (hand: ${want['profit']:.2f})")
+
+    # SimpleFab's problem on the Mini-Fab: every rule kind, both main patterns
+    from minifab.config import make_demand_config
+    from minifab.policies import Switch
+    bad, n = [], 0
+    for pattern in ("UNIFORM", "ALTERNATING_92"):
+        for warm in (0, 3):
+            cfg = make_demand_config(pattern, warmup_shifts=warm)
+            t_s = cfg["demand"]["start"]
+            for pol in ("lbfs-full", "fbfs", "lbfs-mb3-L14-N18", "fifo-full-L28", "lbfs-mb2-camp6-N12"):
+                fab = MiniFab(cfg, policy=Switch(make_policy(cfg, "lbfs-full"), make_policy(cfg, pol), t_s)).run()
+                e = check_ledger(fab) + check_run(fab)
+                n += 1
+                if e or fab.invalid_total:
+                    bad.append((pattern, warm, pol, e[:2], fab.invalid_total))
+    report(not bad, "ledger rebuilt exactly: 2 patterns x warm-up 0/3 shifts x 5 rules (push, gated, CONWIP)",
+           f"{n} runs over 4 weeks" if not bad else str(bad[:1]))
+
+    # fuzz: random tapes, random raw deliveries, demand, windows, FG and prices
+    rng = random.Random(20261111)
+    fails, late_seen, ships = [], 0, 0
+    for i in range(n_fuzz):
+        shifts = rng.choice([3, 8])
+        cfg0 = make_minifab_config(horizon_shifts=shifts)
+        H = cfg0["horizon"]
+        start = rng.choice([0, 0, rng.randrange(H)])
+        raw = [int(rng.random() < 0.05) * rng.randint(1, 4) for _ in range(H)]
+        dem = [0 if t < start or rng.random() > 0.02 else rng.randint(1, 3) for t in range(H)]
+        cfg = make_minifab_config(horizon_shifts=shifts, release_schedule=raw, demand_schedule=dem,
+                                  demand_interval=rng.choice([1, 30, 144, 2016]), demand_start=start,
+                                  initial_fg=rng.randint(0, 5), pm=rng.random() < 0.3,
+                                  revenue_per_lot=80.0,
+                                  production_cost_per_step={s: rng.uniform(0, 8) for s in STEPS},
+                                  wip_cost_per_step={s: rng.uniform(0, 0.01) for s in STEPS},
+                                  fg_holding_per_lot_tick=rng.uniform(0, 0.05),
+                                  backorder_per_lot_tick=rng.uniform(0, 0.2))
+        fab = MiniFab(cfg).run(actions=random_tape(cfg, rng, p_idle=rng.choice([0.2, 0.5])))
+        late_seen += sum(fab.late_log)
+        ships += fab.shipped
+        e = check_ledger(fab) + check_run(fab)
+        if e:
+            fails.append((i, e[:2]))
+    report(not fails, f"fuzz: {n_fuzz} random tapes with random demand, windows, FG and prices",
+           f"{ships:,} shipments, {late_seen:,} late lot-ticks rebuilt exactly" if not fails else str(fails[:2]))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
@@ -526,6 +676,7 @@ def main() -> int:
     gate_config()
     gate_single_lot()
     gate_fuzz(40 if args.quick else 200)
+    gate_demand(40 if args.quick else 150)
     for pm in {"both": (False, True), "on": (True,), "off": (False,)}[args.pm]:
         print("\n" + "-" * 64 + f"\nPREVENTIVE MAINTENANCE {'ON' if pm else 'OFF'}")
         gate_policies(rates=[3.0, 5.0, 6.18, 6.36, 8.0],

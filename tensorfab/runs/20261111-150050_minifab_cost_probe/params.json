@@ -1,0 +1,16 @@
+{
+  "rates": [
+    6.36
+  ],
+  "rate": 6.36,
+  "flips": 64,
+  "seed": 0,
+  "skip_part1": false,
+  "skip_part2": false,
+  "shifts": 300,
+  "window": [
+    20,
+    295
+  ],
+  "pm": false
+}

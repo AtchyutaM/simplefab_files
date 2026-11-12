@@ -63,9 +63,10 @@ from tensorfab.minifab.tensor_sim import TensorMiniFab, profit_breakdown  # noqa
 
 RESULTS: List[bool] = []
 PROFIT_TOL = 1e-6
-TRACE_FIELDS = ("b", "inside", "run_w", "pm_rem", "outs", "n_invalid")
+TRACE_FIELDS = ("b", "inside", "run_w", "pm_rem", "outs", "n_invalid",
+                "fg", "backlog", "cum_ship", "late")
 FINAL_FIELDS = ("runs", "lots_in", "setups", "pm_jobs", "pm_violations", "sum_wip",
-                "outs", "n_invalid")
+                "outs", "n_invalid", "fg", "backlog", "cum_ship", "sum_fg", "sum_late", "sum_b")
 
 
 def report(ok: bool, label: str, detail: str = "") -> bool:
@@ -119,11 +120,18 @@ def reference_trace(ref: MiniFab, spec: MiniFabSpec) -> Dict[str, np.ndarray]:
         "inside": inside, "run_w": run_w, "pm_rem": pm_rem,
         "outs": np.array([c["outs"] for c in ref.cost_log], dtype=np.int64),
         "n_invalid": np.cumsum([c["invalid_actions"] for c in ref.cost_log]).astype(np.int64),
+        "fg": np.asarray(ref.fg_log, dtype=np.int64),
+        "backlog": np.asarray(ref.backlog_log, dtype=np.int64),
+        "cum_ship": np.array([c["shipped"] for c in ref.cost_log], dtype=np.int64),
+        "late": np.asarray(ref.late_log, dtype=np.int64),
         "final": {
             "runs": runs, "lots_in": lots_in, "setups": setups, "pm_jobs": pm_jobs,
             "pm_violations": len(ref.pm_violations),
             "sum_wip": int(sum(ref.wip_total_log())),
             "outs": len(ref.outs), "n_invalid": ref.invalid_total,
+            "fg": len(ref.fg), "backlog": len(ref.demand_q), "cum_ship": ref.shipped,
+            "sum_fg": int(sum(ref.fg_log)), "sum_late": int(sum(ref.late_log)),
+            "sum_b": np.asarray(ref.buffer_log, dtype=np.int64).sum(axis=0),
         },
         "profit": ref.profit_total(),
     }
@@ -406,17 +414,164 @@ def gate_mutation() -> None:
            f"{clean} discrepancies on unmutated tapes")
 
 
+# ---------------------------------------------------------------------------
+# T7: demand mode (SimpleFab's ledger), tensor vs reference
+# ---------------------------------------------------------------------------
+def demand_kwargs(rng: np.random.Generator, H: int) -> Dict[str, Any]:
+    start = int(rng.choice([0, 0, int(rng.integers(H))]))
+    dem = np.where((np.arange(H) >= start) & (rng.random(H) < 0.02), rng.integers(1, 4, H), 0)
+    return dict(demand_schedule=dem.tolist(), demand_interval=int(rng.choice([1, 30, 144, 2016])),
+                demand_start=start, initial_fg=int(rng.integers(0, 6)), revenue_per_lot=80.0,
+                production_cost_per_step={s: float(rng.uniform(0, 8)) for s in range(1, 7)},
+                wip_cost_per_step={s: float(rng.uniform(0, 0.01)) for s in range(1, 7)},
+                fg_holding_per_lot_tick=float(rng.uniform(0, 0.05)),
+                backorder_per_lot_tick=float(rng.uniform(0, 0.2)))
+
+
+def run_demand_tapes(n: int, shifts: int, pm: bool, rng: np.random.Generator) -> List[Optional[str]]:
+    H = shifts * 144
+    kw = demand_kwargs(rng, H)
+    base = make_minifab_config(horizon_shifts=shifts, pm=pm, **kw)
+    sp = spec_from_config(base)
+    fab = TensorMiniFab(sp)
+    rel, acts, refs = [], [], []
+    for j in range(n):
+        r = (rng.random(H) < 0.05).astype(np.int32) * rng.integers(1, 5, H).astype(np.int32)
+        a = random_options(sp, H, rng, float(rng.choice([0.2, 0.5])))
+        cfg = make_minifab_config(horizon_shifts=shifts, pm=pm, release_schedule=r.tolist(), **kw)
+        ref = MiniFab(cfg).run(actions=actions_to_reference(sp, a))
+        refs.append(reference_trace(ref, sp))
+        rel.append(r)
+        acts.append(a)
+    final, tr = fab.rollout_tape(jnp.asarray(np.stack(acts, axis=1)),
+                                 jnp.asarray(np.stack(rel, axis=1)), trace=True)
+    EXERCISED["ships"] += sum(int(r["final"]["cum_ship"]) for r in refs)
+    EXERCISED["late"] += sum(int(r["final"]["sum_late"]) for r in refs)
+    EXERCISED["fg"] += sum(int(r["final"]["sum_fg"]) for r in refs)
+    return [compare(refs[j], tensor_slice(tr, final, sp, j)) for j in range(n)]
+
+
+EXERCISED = {"ships": 0, "late": 0, "fg": 0}
+
+
+def concat_traces(a, b):
+    import jax
+    return a if b is None else (b if a is None else jax.tree_util.tree_map(
+        lambda x, y: jnp.concatenate([x, y], axis=0), a, b))
+
+
+def gate_demand(n: int, quick: bool) -> None:
+    from minifab.config import make_demand_config
+    from minifab.policies import DispatchPolicy, Switch
+    from tensorfab.minifab.demand import Problem
+    from tensorfab.minifab.policies import DispatchRule
+    print("\nT7  demand mode: raw material, demand, FG, shipping, backorders, costs")
+    rng = np.random.default_rng(20261111)
+    for pm in (False, True):
+        bad = []
+        for _ in range(4):
+            res = run_demand_tapes(n, int(rng.choice([4, 8])), pm, rng)
+            bad += [e for e in res if e]
+        report(not bad, f"random tapes, random demand/window/FG/prices (PM {'on' if pm else 'off'})",
+               f"{4 * n} tapes identical at every tick ({EXERCISED['ships']:,} shipments, "
+               f"{EXERCISED['fg']:,} FG lot-ticks, {EXERCISED['late']:,} late lot-ticks so far)"
+               if not bad else bad[0])
+
+    rules = ["lbfs-full", "fbfs", "lbfs-mb3-L14-N18", "lbfs-L28", "fbfs-full-N12", "lbfs-mb2-camp6-L7-N24"]
+    for pattern in ("UNIFORM", "ALTERNATING_92"):
+        for warm in (0, 3):
+            cfg = make_demand_config(pattern, warmup_shifts=warm)
+            pb = Problem(cfg)
+            sp, t_s = pb.spec, pb.t_s
+            bad = []
+            s_open, tr_warm = pb.open_state(1, trace=True)
+            for pol in (rules[:3] if quick else rules):
+                rec = Recorder(Switch(make_policy(cfg, "lbfs-full"), make_policy(cfg, pol), t_s))
+                ref = MiniFab(cfg, policy=rec).run()
+                want = reference_trace(ref, sp)
+                final, tr = pb.run_rule(make_rule(sp, pol), s_open, trace=True)
+                got = tensor_slice(concat_traces(tr_warm, tr), final, sp, 0)
+                e = compare(want, got)
+                acts = actions_from_reference(sp, rec.tape)
+                if e is None and not np.array_equal(got["action"], acts):
+                    t = int(np.argwhere(got["action"] != acts)[0][0])
+                    e = f"decision differs at tick {t}"
+                if e:
+                    bad.append(f"{pol}: {e}")
+            report(not bad, f"{pattern:15s} warm-up {warm} shifts: push, gated and CONWIP rules closed-loop",
+                   "decisions and trajectories identical" if not bad else bad[0])
+
+    # one compile, a grid of gate settings per row
+    cfg = make_demand_config("ALTERNATING_92", warmup_shifts=0)
+    pb = Problem(cfg)
+    look = np.array([-1, 0, 144, 1008, 2016, 4032, 2016, -1], dtype=np.int32)
+    cap = np.array([12, 10 ** 6, 18, 24, 10 ** 6, 30, 9, 10 ** 6], dtype=np.int32)
+    rule = DispatchRule(pb.spec, "lbfs", 3, None, lookahead=look, wip_cap=cap)
+    final, tr = pb.run_rule(rule, pb.open_state(len(look)), trace=True)
+    bad = []
+    for j in range(len(look)):
+        pol = DispatchPolicy(cfg, "lbfs", 3, None, lookahead=None if look[j] < 0 else int(look[j]),
+                             wip_cap=None if cap[j] >= 10 ** 6 else int(cap[j]))
+        ref = MiniFab(cfg, policy=pol).run()
+        e = compare(reference_trace(ref, pb.spec), tensor_slice(tr, final, pb.spec, j))
+        if e:
+            bad.append(f"row {j}: {e}")
+    report(not bad, "per-row gate settings in one compiled rollout (8 settings incl. ungated)",
+           "all rows identical to the reference" if not bad else bad[0])
+
+    # planted errors in the demand half of the tensor spec must be caught
+    cfg = make_demand_config("ALTERNATING_92", warmup_shifts=3)
+    base = spec_from_config(cfg)
+    # the third rule runs late (no lookahead on a build-ahead pattern), so the
+    # backorder price has something to act on
+    pols = ["lbfs-full", "lbfs-mb3-L14-N18", "lbfs-mb3-L0-N18"]
+    want = []
+    for pol in pols:
+        want.append(reference_trace(MiniFab(cfg, policy=make_policy(cfg, pol)).run(), base))
+
+    def rep(**kw):
+        return dataclasses.replace(base, **kw)
+    dl = base.demand_lag_cum.copy()
+    dl[base.demand_interval - 1:] = np.cumsum(base.demand)[:base.H - base.demand_interval + 1]
+    pc, wc = base.prod_cost.copy(), base.wip_cost.copy()
+    pc[4] += 1.0
+    wc[2] *= 2.0
+    mutants = [
+        ("late one tick early", rep(demand_lag_cum=dl)),
+        ("one more lot of initial FG", rep(init_fg=base.init_fg + 1)),
+        ("window opens a shift late", rep(demand_start=base.demand_start + base.shift_ticks)),
+        ("demand arrives one tick late", rep(demand=np.roll(base.demand, 1))),
+        ("S5 costs $1 more", rep(prod_cost=pc)),
+        ("b3 waiting cost doubled", rep(wip_cost=wc)),
+        ("FG holding 1% dearer", rep(fg_holding=base.fg_holding * 1.01)),
+        ("backorder 1% dearer", rep(backorder=base.backorder * 1.01)),
+    ]
+    caught = 0
+    for name, sp in mutants:
+        fab = TensorMiniFab(sp)
+        hit = None
+        for pol, w in zip(pols, want):
+            final, tr = fab.rollout_policy(make_rule(sp, pol), batch=1, trace=True)
+            hit = hit or compare(w, tensor_slice(tr, final, sp, 0))
+        caught += hit is not None
+        print(f"        [{'CAUGHT' if hit else 'MISSED'}] {name:30s} {(hit or '')[:80]}")
+    report(caught == len(mutants), f"{caught}/{len(mutants)} planted demand-side errors caught")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="fewer tapes and 60-shift policy runs")
+    ap.add_argument("--demand-only", action="store_true", help="T1 and T7 only")
     args = ap.parse_args()
     print("Tensor Mini-Fab vs reference simulator — equivalence and validation")
     gate_spec()
-    gate_tapes(n=8 if args.quick else 24, shifts=15)
-    gate_replay(shifts=60 if args.quick else 300)
-    gate_policies(shifts=60 if args.quick else 300)
-    gate_anchors()
-    gate_mutation()
+    if not args.demand_only:
+        gate_tapes(n=8 if args.quick else 24, shifts=15)
+        gate_replay(shifts=60 if args.quick else 300)
+        gate_policies(shifts=60 if args.quick else 300)
+        gate_anchors()
+        gate_mutation()
+    gate_demand(n=6 if args.quick else 12, quick=args.quick)
     print("\n" + "=" * 64)
     ok = all(RESULTS)
     print(f"TENSOR MINIFAB VERIFICATION {'PASSED' if ok else 'FAILED'}  ({sum(RESULTS)}/{len(RESULTS)} gates)")

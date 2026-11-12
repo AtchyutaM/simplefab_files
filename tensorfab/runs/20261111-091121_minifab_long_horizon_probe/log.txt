@@ -1,0 +1,22 @@
+=== run 20261111-091121_minifab_long_horizon_probe ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"rate": 6.36, "holding": 0.1, "batches": [8, 64], "max_gb": 36.0, "flips": 2048, "seed": 0, "no_cost": true}
+--- cost of one value-and-gradient, release 6.36, fresh process per config ---
+     shifts   ticks  batch  remat  compile+1st  per grad  ns/row-tick  peak GB  finite
+
+--- does the gradient still point the right way? D5 flips, release 6.36 ---
+    sign agreement = share of profit-changing flips whose sign the gradient predicted (50% = coin)
+     10 shifts, random scores   profit       1,000;   40/2048 flips move it; agreement 65% (by third of horizon: 75% of 16 / 45% of 11 / 69% of 13); 2s
+        65% of the moves lower profit, so always guessing the majority sign scores 65%; rank correlation predicted vs actual +0.28
+        gradient mass by tenth of the horizon: 31% 18% 8% 13% 8% 3% 6% 6% 5% 2%
+     10 shifts, Commander tape  profit       3,650;  125/2048 flips move it; agreement 90% (by third of horizon: 90% of 49 / 98% of 43 / 82% of 33); 1s
+        100% of the moves lower profit, so always guessing the majority sign scores 100%; rank correlation predicted vs actual -0.04
+        gradient mass by tenth of the horizon: 7% 12% 11% 10% 11% 12% 12% 9% 9% 7%
+    300 shifts, random scores   profit  -1,192,708;   43/2048 flips move it; agreement 67% (by third of horizon: 65% of 17 / 69% of 13 / 69% of 13); 42s
+        60% of the moves lower profit, so always guessing the majority sign scores 60%; rank correlation predicted vs actual +0.49
+        gradient mass by tenth of the horizon: 40% 9% 11% 12% 11% 5% 5% 3% 4% 1%
+    300 shifts, Commander tape  profit     140,843;  121/2048 flips move it; agreement 100% (by third of horizon: 100% of 36 / 100% of 43 / 100% of 42); 49s
+        100% of the moves lower profit, so always guessing the majority sign scores 100%; rank correlation predicted vs actual +0.15
+        gradient mass by tenth of the horizon: 10% 10% 10% 10% 10% 10% 10% 10% 10% 11%
+>>> 300-shift gradient: not run; D5 agreement 10/random scores 65%, 10/Commander tape 90%, 300/random scores 67%, 300/Commander tape 100%
+=== done in 95.0s ===

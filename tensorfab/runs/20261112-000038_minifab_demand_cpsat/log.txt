@@ -1,0 +1,30 @@
+=== run 20261112-000038_minifab_demand_cpsat ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "ALTERNATING_92", "warmup": 7, "budget": 5.0, "workers": 8, "seed": 0, "hint": "gradient", "grad_run": "20261112-000030_minifab_demand_check", "grad_wall": 88.5, "lp": "", "cp_params": "linearization_level: 1", "lp_params": ""}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+pattern ALTERNATING_92 [47, 47, 124, 124] lots/week; warm-up 7 shifts at 6.107 lots/shift; window ticks 1008-9071 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+open state (reference sim): buffers {1: 0, 2: 0, 3: 1, 4: 0, 5: 0, 6: 2}, in flight [('A', 1, 3, 0, 1047), ('B', 5, 3, 0, 1064), ('C', 4, 1, 0, 1019), ('D', 2, 1, 0, 1012), ('E', 6, 1, 2, 1011)], E configured for S6, FG 4
+
+schedules, each scored by the reference sim, the tensor sim and the pinned CP-SAT model:
+  Commander (lbfs-mb3)               reference $ 16,274.38  tensor $ 16,274.38  CP-SAT pinned $ 16,274.38  agree
+  best rule fbfs-mb1-camp6-L14       reference $ 18,104.31  tensor $ 18,104.31  CP-SAT pinned $ 18,104.31  agree
+  gradient seed0 (20261112-000030)   reference $ 15,032.68  tensor $ 15,032.68  CP-SAT pinned $ 15,032.68  agree
+
+CP-SAT model: {'variables': 185472, 'constraints': 179424} (built in 1.0s); 8 workers, budget 5s, hint: gradient
+machine load during the solve: mean 1.93, max 1.97 (2 samples, 18 CPUs; 8 workers)
+status UNKNOWN, wall 5s of 5s
+>>> CP-SAT found no schedule (UNKNOWN)
+=== done in 18.4s ===

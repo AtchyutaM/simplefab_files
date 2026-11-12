@@ -1,0 +1,149 @@
+=== run 20261111-185021_minifab_demand_probe ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"parts": [2, 3, 4], "patterns": ["UNIFORM", "ALTERNATING_92"], "warmup": 14, "flips": 4096, "batch": 8, "steps": 300, "lr": 0.1, "warm_lr": 0.01, "clip": 1000.0, "seed": 0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+=== parts [2, 3, 4]: warm-up 14 shifts ===
+
+  UNIFORM: 768 rules in 6s; pattern UNIFORM [84, 84, 84, 84] lots/week; warm-up 14 shifts at 6.000 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+    ceiling (ship all 336 lots, unavoidable production only): $19,065 (12 started lots inherited from the warm-up)
+    rule                           profit of ceil.  revenue   prod.   WIP     FG backord. shipped FG end unmet
+    lbfs-mb1-L0-N15                19,017    99.7%   26,880   7,815    48      0        0     336      0     0
+    lbfs-mb1-L0-N18                19,012    99.7%   26,880   7,815    53      0        0     336      0     0
+    lbfs-mb1-L0                    19,011    99.7%   26,880   7,815    54      0        0     336      0     0
+    lbfs-mb1-L0-N24                19,011    99.7%   26,880   7,815    54      0        0     336      0     0
+    lbfs-mb1-L0-N36                19,011    99.7%   26,880   7,815    54      0        0     336      0     0
+    lbfs-mb2-L3-N12                18,993    99.6%   26,880   7,815    35     37        0     336      0     0
+    lbfs-mb2-camp6-L3-N12          18,988    99.6%   26,880   7,815    39     38        0     336      0     0
+    lbfs-mb2-L0-N18                18,974    99.5%   26,880   7,815    69      0       23     336      0     0
+    lbfs-mb2 (best push)           17,775    93.2%   26,880   8,751   128    225        0     336     27     0
+    lbfs-mb3 (Commander)           17,636    92.5%   26,880   8,793   182    269        0     336     31     0
+
+  UNIFORM: gradient around three schedules, 4096 single-decision flips each
+
+    around random scores: exact window profit $9,947 (13s; surrogate forward == exact terms to 9.8e-05)
+      gradient norm by term: revenue 1.99e+04, production 1.02e+03, wip 1.37e+03, fg 0, backorder 2.01e+04
+      profit gradient on release options (A/B step-1 starts): 36%; by week: 69%, 19%, 11%, 1%; revenue gradient in the last tenth: 0%
+      flips: term                change it sign agrees majority bar rank corr
+      revenue                         0.4%         72%          67%     +0.29
+      production                      0.5%         81%          67%     +0.41
+      wip                             5.8%         61%          53%     +0.16
+      fg                              0.0%        nan%         nan%      +nan
+      backorder                       1.5%         62%          59%     +0.25
+      PROFIT, all flips               5.8%         56%          53%     +0.06
+      PROFIT, release (1155)          1.5%         71%          71%     +0.28
+      PROFIT, dispatch (2941)         7.5%         55%          55%     -0.01
+      an extra start (idle/dispatch -> step 1, 479 flips), mean exact change: revenue +1.5, production +0.0, wip +0.0, fg +0.0, backorder -2.1, profit +3.5
+
+    around Commander: exact window profit $17,636 (12s; surrogate forward == exact terms to 2.0e-05)
+      gradient norm by term: revenue 0, production 64.2, wip 22.9, fg 67.3, backorder 0
+      profit gradient on release options (A/B step-1 starts): 9%; by week: 27%, 26%, 25%, 22%; revenue gradient in the last tenth: 0%
+      flips: term                change it sign agrees majority bar rank corr
+      revenue                         0.0%        nan%         nan%      +nan
+      production                      5.2%         74%         100%     +0.39
+      wip                             5.2%         84%          77%     +0.57
+      fg                              4.0%         80%         100%     +0.23
+      backorder                       0.0%        nan%         nan%      +nan
+      PROFIT, all flips               5.2%         64%         100%     +0.42
+      PROFIT, release (866)           2.1%         67%         100%     -0.70
+      PROFIT, dispatch (3230)         6.1%         64%          99%     +0.47
+      an extra start (idle/dispatch -> step 1, 855 flips), mean exact change: revenue +0.0, production -0.3, wip +0.1, fg -0.3, backorder +0.0, profit +0.4
+
+    around best rule lbfs-mb1-L0-N15: exact window profit $19,017 (12s; surrogate forward == exact terms to 1.7e-06)
+      gradient norm by term: revenue 166, production 203, wip 8.99, fg 1.73, backorder 68.7
+      profit gradient on release options (A/B step-1 starts): 43%; by week: 32%, 12%, 17%, 39%; revenue gradient in the last tenth: 5%
+      flips: term                change it sign agrees majority bar rank corr
+      revenue                         4.2%         81%         100%     +0.07
+      production                      4.3%         82%          97%     +0.40
+      wip                             4.3%         93%          95%     +0.30
+      fg                              0.0%        nan%         nan%      +nan
+      backorder                       3.1%         81%         100%     +0.01
+      PROFIT, all flips               4.3%         83%         100%     -0.05
+      PROFIT, release (827)           3.5%         41%         100%     +0.09
+      PROFIT, dispatch (3269)         4.6%         91%         100%     -0.11
+      an extra start (idle/dispatch -> step 1, 818 flips), mean exact change: revenue -3.1, production -0.1, wip +0.4, fg +0.0, backorder +0.6, profit -4.0
+
+  UNIFORM: best rule lbfs-mb1-L0-N15 $19,017 (its tape replayed: $19,017); batch 8, 300 Adam steps (cold lr 0.1, warm lr 0.01), hill-climb 900 iterations
+    grad-cold  $   18,354 (    -664 vs best rule; 88s; |g| 9.45e+04 -> 5.41e+04, best at step 160); revenue 26,560, production 7,764, wip 301, fg 1, backorder 141
+    hc-cold    $   15,553 (  -3,464 vs best rule; 45s); revenue 23,680, production 6,879, wip 116, fg 0, backorder 1,132
+    grad-warm  $   19,017 (      +0 vs best rule; 88s; |g| 538 -> 840, best at step 0); revenue 26,880, production 7,815, wip 48, fg 0, backorder 0
+    hc-warm    $   19,019 (      +2 vs best rule; 47s); revenue 26,880, production 7,815, wip 46, fg 0, backorder 0
+
+  ALTERNATING_92: 768 rules in 6s; pattern ALTERNATING_92 [47, 47, 124, 124] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+    ceiling (ship all 342 lots, unavoidable production only): $19,365 (9 started lots inherited from the warm-up)
+    rule                           profit of ceil.  revenue   prod.   WIP     FG backord. shipped FG end unmet
+    fbfs-mb2-camp6-L14             18,075    93.3%   27,360   7,995   882    408        0     342      0     0
+    fbfs-mb1-camp6-L14             18,075    93.3%   27,360   7,995   902    389        0     342      0     0
+    fbfs-mb2-L14                   18,072    93.3%   27,360   7,995   885    408        0     342      0     0
+    fbfs-mb1-L14                   18,071    93.3%   27,360   7,995   905    389        0     342      0     0
+    fbfs-mb3-camp6-L14             17,970    92.8%   27,200   7,947   875    408        0     340      0     2
+    fbfs-mb3-L14                   17,966    92.8%   27,200   7,947   878    408        0     340      0     2
+    fbfs-mb1-L14-N15               17,838    92.1%   27,360   7,995    85  1,442        0     342      0     0
+    fbfs-mb1-camp6-L14-N15         17,836    92.1%   27,360   7,995    85  1,444        0     342      0     0
+    lbfs-mb2 (best push)           16,560    85.5%   27,360   8,733   134  1,933        0     342     20     0
+    lbfs-mb3 (Commander)           16,401    84.7%   27,360   8,769   169  2,021        0     342     22     0
+
+  ALTERNATING_92: gradient around three schedules, 4096 single-decision flips each
+
+    around random scores: exact window profit $14,040 (12s; surrogate forward == exact terms to 1.4e-05)
+      gradient norm by term: revenue 1.73e+04, production 1.82e+03, wip 955, fg 518, backorder 500
+      profit gradient on release options (A/B step-1 starts): 39%; by week: 56%, 24%, 17%, 3%; revenue gradient in the last tenth: 1%
+      flips: term                change it sign agrees majority bar rank corr
+      revenue                         0.5%         35%          75%     +0.19
+      production                      0.7%         48%          66%     -0.09
+      wip                             5.5%         65%          58%     +0.22
+      fg                              0.6%         67%          58%     +0.14
+      backorder                       0.9%         68%          63%     +0.25
+      PROFIT, all flips               5.5%         63%          59%     +0.12
+      PROFIT, release (1169)          1.5%         39%          78%     +0.14
+      PROFIT, dispatch (2927)         7.0%         66%          57%     +0.21
+      an extra start (idle/dispatch -> step 1, 475 flips), mean exact change: revenue -3.7, production -0.2, wip +0.1, fg -0.0, backorder -0.1, profit -3.5
+
+    around Commander: exact window profit $16,401 (12s; surrogate forward == exact terms to 1.3e-05)
+      gradient norm by term: revenue 0, production 71.2, wip 29.9, fg 134, backorder 0
+      profit gradient on release options (A/B step-1 starts): 17%; by week: 35%, 26%, 22%, 17%; revenue gradient in the last tenth: 0%
+      flips: term                change it sign agrees majority bar rank corr
+      revenue                         0.0%        nan%         nan%      +nan
+      production                      5.4%         75%          90%     +0.54
+      wip                             5.3%         91%          77%     +0.58
+      fg                              3.7%         85%         100%     +0.28
+      backorder                       0.0%        nan%         nan%      +nan
+      PROFIT, all flips               5.4%         78%          90%     +0.48
+      PROFIT, release (869)           5.1%         77%          59%     +0.23
+      PROFIT, dispatch (3227)         5.5%         78%          98%     +0.51
+      an extra start (idle/dispatch -> step 1, 857 flips), mean exact change: revenue +0.0, production -0.3, wip +0.4, fg -1.3, backorder +0.0, profit +1.2
+
+    around best rule fbfs-mb2-camp6-L14: exact window profit $18,075 (12s; surrogate forward == exact terms to 3.4e-05)
+      gradient norm by term: revenue 61.9, production 151, wip 77.1, fg 57.1, backorder 0
+      profit gradient on release options (A/B step-1 starts): 46%; by week: 31%, 6%, 10%, 53%; revenue gradient in the last tenth: 1%
+      flips: term                change it sign agrees majority bar rank corr
+      revenue                         4.6%         87%         100%     -0.31
+      production                      7.3%         96%          64%     +0.69
+      wip                             7.3%         72%          78%     +0.43
+      fg                              1.6%         91%          91%     +0.07
+      backorder                       0.0%        nan%         nan%      +nan
+      PROFIT, all flips               7.5%         54%         100%     -0.65
+      PROFIT, release (838)          18.4%         82%         100%     -0.22
+      PROFIT, dispatch (3258)         4.7%         26%         100%     -0.26
+      an extra start (idle/dispatch -> step 1, 817 flips), mean exact change: revenue -4.4, production +0.8, wip +0.1, fg +0.0, backorder +0.0, profit -5.3
+
+  ALTERNATING_92: best rule fbfs-mb2-camp6-L14 $18,075 (its tape replayed: $18,075); batch 8, 300 Adam steps (cold lr 0.1, warm lr 0.01), hill-climb 900 iterations
+    grad-cold  $   18,598 (    +523 vs best rule; 88s; |g| 4.6e+04 -> 1.66e+05, best at step 230); revenue 27,360, production 8,055, wip 622, fg 85, backorder 0
+    hc-cold    $   15,723 (  -2,352 vs best rule; 45s); revenue 22,960, production 6,708, wip 282, fg 226, backorder 21
+    grad-warm  $   18,146 (     +71 vs best rule; 89s; |g| 545 -> 147, best at step 300); revenue 27,360, production 7,995, wip 917, fg 302, backorder 0
+    hc-warm    $   18,129 (     +54 vs best rule; 47s); revenue 27,360, production 7,995, wip 879, fg 357, backorder 0
+>>> UNIFORM best lbfs-mb1-L0-N15 vs Commander $17,636; ALTERNATING_92 best fbfs-mb2-camp6-L14 vs Commander $16,401; UNIFORM vs best rule: grad-cold -664, hc-cold -3,464, grad-warm +0, hc-warm +2; ALTERNATING_92 vs best rule: grad-cold +523, hc-cold -2,352, grad-warm +71, hc-warm +54
+=== done in 624.2s ===

@@ -476,8 +476,40 @@ The ring buffer turned out not to matter (≤ 20%). Exact alternatives give:
 Late timings in the second logged run were spoiled by battery throttling. The
 study now interleaves variants, and its definitive run is pending.
 
-The differentiable relaxation is not built yet. It waits on whether the optimiser
-controls releases or dispatching.
+**The differentiable version (2026-11-08).** `diffsim.py` (`DiffMiniFab`) runs the
+same tick in float32, driven by per-machine option scores `theta[B, H, 5, 7]`
+(the optimiser controls dispatching; releases are a fixed input). Straight-through
+replaces three gates:
+- the option choice, by a softmax over real options
+- "enough lots waiting", by a sigmoid whose threshold is the batch size
+- "machine free", by `1 − jobs.sum`, using a new 0/1 job register beside the lots
+  register; this one is exact and linear
+
+Starts are vectorised in two stages. E's setup state is held fixed in the backward
+pass.
+
+```bash
+python -m tensorfab.minifab.verify_diff    # 16 gates, ~15 s
+python -m tensorfab.minifab.gradst         # stage A experiment, ~25 min, logged
+```
+
+`verify_diff` is **16/16**:
+- hard forward == exact sim tick by tick in four configurations
+- straight-through forward == hard to the bit
+- zero hard gradient, finite straight-through gradient
+- every real option gets gradient, padding gets exactly 0
+- 8/8 planted errors caught
+
+The stage A experiment (run `20261108-092340`, pre-registered in the vault plan
+§2.11.1) **failed its first criterion**:
+- From random scores the gradient beats the best of 42 dispatch rules at
+  3.0 lots/shift (+$52), but is 5% short at 5.0 and 13% short at 6.36.
+- Started from the best rule, it polishes about as well as equal-budget hill-climb.
+  That only holds at lr ≤ 0.01: at lr 0.1, Adam flips thousands of decisions within
+  ~8 steps, a post-hoc diagnostic in runs `-094906` and `-095317`.
+
+How far the rules themselves are from optimal needs the CP-SAT window bound
+(step 2d).
 
 ---
 

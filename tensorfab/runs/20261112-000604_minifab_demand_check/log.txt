@@ -1,0 +1,10 @@
+=== run 20261112-000604_minifab_demand_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "ALTERNATING_92", "warmup": 10, "seeds": [0, 1, 2], "batch": 8, "steps": 300, "lr": 0.1, "clip": 1000.0}
+pattern ALTERNATING_92 [47, 47, 124, 124] lots/week; warm-up 10 shifts at 6.107 lots/shift; window ticks 1440-9503 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+best of 768 rules: fbfs-mb1-camp6-L14 $18,088 (its tape in the reference sim: $18,088)
+  seed 0: tensor $18,412, reference sim $18,412 (+324 vs best rule); revenue 27,360, production 8,058, wip 823, fg 67, backorder 0; refused requests in the reference 28,281; shipped 342
+  seed 1: tensor $18,190, reference sim $18,190 (+101 vs best rule); revenue 26,960, production 7,950, wip 588, fg 229, backorder 2; refused requests in the reference 28,541; shipped 337
+  seed 2: tensor $18,351, reference sim $18,351 (+263 vs best rule); revenue 27,280, production 7,962, wip 566, fg 401, backorder 0; refused requests in the reference 28,939; shipped 341
+>>> ALTERNATING_92: cold gradient vs best rule fbfs-mb1-camp6-L14 $18,088: +324, +101, +263 over seeds [0, 1, 2]; reference sim agrees: True
+=== done in 272.7s ===

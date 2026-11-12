@@ -1,0 +1,42 @@
+{
+  "pattern": "ALTERNATING_92",
+  "warmup": 14,
+  "status": "FEASIBLE",
+  "wall": 600.6011997089954,
+  "lp": null,
+  "disturbed": false,
+  "model": {
+    "variables": 185472,
+    "constraints": 179424
+  },
+  "incumbent": 18746.88266666667,
+  "bound": 21163.677666666666,
+  "parsed_final_bound": 21163.677666666666,
+  "ceiling": 19365.0,
+  "upper_bound": 19365.0,
+  "commander": 16400.927333333337,
+  "best_rule": "fbfs-mb2-camp6-L14",
+  "best_rule_profit": 18074.987499999996,
+  "gradient": [
+    18363.480833333335,
+    18397.97433333333,
+    18597.65683333334
+  ],
+  "gradient_median": 18397.97433333333,
+  "incumbent_at": {
+    "30s": 18599.284166666668,
+    "88s": 18643.907333333333,
+    "300s": 18713.697166666665,
+    "600s": 18746.88266666667
+  },
+  "first_beats_gradient_best_s": 6.642720084055327,
+  "first_beats_gradient_median_s": 6.382112417020835,
+  "all_three_sims_agree": true,
+  "terms": {
+    "revenue": 27360.0,
+    "production": 8001.0,
+    "wip": 532.104,
+    "fg": 80.01333333333334,
+    "backorder": 0.0
+  }
+}

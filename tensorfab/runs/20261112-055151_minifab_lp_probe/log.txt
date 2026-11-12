@@ -1,0 +1,20 @@
+=== run 20261112-055151_minifab_lp_probe ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "ALTERNATING_92", "warmup": 10, "lp_params": "solver=ipm", "ticks": 0}
+LP OPTIMAL $19,287.2993 in 340s (185,472 vars); load {'load_mean': 2.7, 'load_max': 3.33, 'samples': 73, 'cpus': 18}
+
+LP profit from the terms $19,287.2993 (solver bound $19,287.2993); ceiling $19,407.0000 = revenue $27,360.00 − production floor $7,953.00
+  ceiling − LP = $119.7007
+  the gap, by source: revenue_short $0.00, production_over_floor $-0.00, holding_wip_plus_fg $119.70, backorder $0.00
+
+  LP terms: revenue $27,360.00, production S1 $1,962.00, production S2 $990.00, production S3 $996.00, production S4 $996.00, production S5 $1,998.00, production S6 $1,011.00, wip b2 $5.83, wip b3 $0.08, wip b4 $77.22, wip b5 $0.46, wip b6 $27.91, fg $8.21, backorder $0.00
+
+  week    E busy  A/B busy  released    outs  shipped     b2 $     b3 $     b4 $     b5 $     b6 $    FG $  mean b2..b6
+  1        50.9%     78.7%      43.4    43.9     47.0     0.09     0.04     0.07     0.08     0.25    0.04          0.2
+  2       100.0%     93.6%     113.2    59.0     47.0     4.00     0.01    53.72     0.04    15.61    6.66         24.8
+  3       100.0%     96.0%      85.4   117.2    124.0     1.54     0.01    21.18     0.04     9.94    1.52         10.5
+  4        99.9%     94.9%      84.9   117.9    124.0     0.20     0.02     2.25     0.30     2.11    0.00          1.4
+
+  share of start variables that are fractional in the LP point: 48.5%
+>>> ALTERNATING_92 W=10: ceiling − LP = $119.70 = revenue_short $0.00, production_over_floor $-0.00, holding_wip_plus_fg $119.70, backorder $0.00
+=== done in 362.3s ===

@@ -1,0 +1,49 @@
+{
+  "best_rule": "fbfs-mb3-camp6-L0-N18",
+  "best_rule_profit": 16656.856499999998,
+  "seeds": [
+    {
+      "revenue": 22400.0,
+      "production": 6738.0,
+      "wip": 294.0925,
+      "fg": 0.0,
+      "backorder": 15536.499999999998,
+      "profit": -168.5924999999961,
+      "seed": 0,
+      "reference_profit": -168.59249999992335,
+      "invalid_requests": 28872,
+      "wall_s": 1.7,
+      "grad_wall_s": 1.5,
+      "grad_cpu_s": 2.9,
+      "load": {
+        "load_mean": 2.55,
+        "load_max": 2.55,
+        "samples": 1,
+        "cpus": 18
+      },
+      "vs_best_rule": -16825.448999999993
+    },
+    {
+      "revenue": 20960.0,
+      "production": 6426.0,
+      "wip": 123.08749999999999,
+      "fg": 0.0,
+      "backorder": 15986.099999999999,
+      "profit": -1575.1874999999973,
+      "seed": 1,
+      "reference_profit": -1575.1875000000882,
+      "invalid_requests": 29122,
+      "wall_s": 1.1,
+      "grad_wall_s": 0.9,
+      "grad_cpu_s": 2.1,
+      "load": {
+        "load_mean": 2.58,
+        "load_max": 2.58,
+        "samples": 1,
+        "cpus": 18
+      },
+      "vs_best_rule": -18232.043999999994
+    }
+  ],
+  "reference_agrees": true
+}

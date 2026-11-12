@@ -1,0 +1,41 @@
+=== run 20261112-071521_minifab_rolling_anatomy ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"runs": ["20261112-015807_minifab_demand_rolling", "20261112-022829_minifab_demand_rolling", "20261112-025858_minifab_demand_rolling", "20261112-032948_minifab_demand_rolling", "20261112-040008_minifab_demand_rolling", "20261112-043026_minifab_demand_rolling", "20261112-043214_minifab_demand_rolling", "20261112-044235_minifab_demand_rolling", "20261112-051256_minifab_demand_rolling", "20261112-060348_minifab_demand_rolling", "20261112-063416_minifab_demand_rolling", "20261112-070444_minifab_demand_rolling"]}
+20261112-015807_minifab_demand_rolling: W=14 14+14 1800s 8w '': replay $18,332.27 (matches logged $18,332.27)
+   wk1 start 81 out 82 ship 47 late 0 E 89%; wk2 start 89 out 69 ship 47 late 0 E 87%; wk3 start 110 out 58 ship 119 late 0 E 99%; wk4 start 49 out 129 ship 129 late 0 E 75%
+20261112-022829_minifab_demand_rolling: W=14 14+28 1800s 8w '': replay $18,226.26 (matches logged $18,226.26)
+   wk1 start 84 out 88 ship 47 late 0 E 91%; wk2 start 102 out 63 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 50 out 84 ship 124 late 0 E 62%
+20261112-025858_minifab_demand_rolling: W=14 7+28 1800s 8w '': replay $18,220.37 (matches logged $18,220.37)
+   wk1 start 81 out 89 ship 47 late 0 E 91%; wk2 start 105 out 62 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 50 out 84 ship 124 late 0 E 63%
+20261112-032948_minifab_demand_rolling: W=14 14+14 1800s 16w '': replay $18,243.56 (matches logged $18,243.56)
+   wk1 start 81 out 82 ship 47 late 0 E 89%; wk2 start 85 out 69 ship 47 late 0 E 84%; wk3 start 114 out 48 ship 109 late 0 E 99%; wk4 start 49 out 139 ship 139 late 0 E 78%
+20261112-040008_minifab_demand_rolling: W=14 14+14 1800s 8w 'linearization_level: 2': replay $18,323.12 (matches logged $18,323.12)
+   wk1 start 81 out 82 ship 47 late 0 E 89%; wk2 start 84 out 68 ship 47 late 0 E 83%; wk3 start 114 out 49 ship 109 late 0 E 99%; wk4 start 50 out 139 ship 139 late 0 E 79%
+20261112-043026_minifab_demand_rolling: W=14 14+14 90s 8w '': replay $17,960.29 (matches logged $17,960.29)
+   wk1 start 81 out 90 ship 47 late 0 E 91%; wk2 start 105 out 30 ship 47 late 0 E 88%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 50 out 115 ship 124 late 0 E 71%
+20261112-043214_minifab_demand_rolling: W=14 14+14 600s 8w '': replay $18,127.31 (matches logged $18,127.31)
+   wk1 start 81 out 90 ship 47 late 0 E 91%; wk2 start 105 out 61 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 50 out 84 ship 124 late 0 E 62%
+20261112-044235_minifab_demand_rolling: W=7 14+14 1800s 8w '': replay $16,053.01 (matches logged $16,053.01)
+   wk1 start 78 out 83 ship 47 late 0 E 87%; wk2 start 69 out 60 ship 47 late 0 E 69%; wk3 start 132 out 13 ship 66 late 0 E 100%; wk4 start 47 out 182 ship 182 late 0 E 92%
+20261112-051256_minifab_demand_rolling: W=10 14+14 1800s 8w '': replay $16,097.31 (matches logged $16,097.31)
+   wk1 start 79 out 83 ship 47 late 0 E 88%; wk2 start 70 out 60 ship 47 late 0 E 70%; wk3 start 131 out 13 ship 66 late 0 E 100%; wk4 start 47 out 182 ship 182 late 0 E 91%
+20261112-060348_minifab_demand_rolling: W=7 14+28 1800s 8w '': replay $18,251.88 (matches logged $18,251.88)
+   wk1 start 78 out 89 ship 47 late 0 E 89%; wk2 start 108 out 54 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 47 out 92 ship 124 late 0 E 62%
+20261112-063416_minifab_demand_rolling: W=10 14+28 1800s 8w '': replay $18,231.16 (matches logged $18,231.16)
+   wk1 start 79 out 86 ship 47 late 0 E 89%; wk2 start 108 out 57 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 47 out 92 ship 124 late 0 E 62%
+20261112-070444_minifab_demand_rolling: W=7 14+14 600s 8w '': replay $18,168.79 (matches logged $18,168.79)
+   wk1 start 84 out 90 ship 47 late 0 E 89%; wk2 start 102 out 53 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 47 out 92 ship 124 late 0 E 62%
+W=7 best rule fbfs-mb1-camp6-L14: $18,104.31
+   wk1 start 78 out 90 ship 47 late 0 E 89%; wk2 start 108 out 53 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 47 out 92 ship 124 late 0 E 62%
+W=7 gradient seed2: $18,535.55
+   wk1 start 93 out 47 ship 47 late 0 E 90%; wk2 start 93 out 56 ship 47 late 0 E 94%; wk3 start 93 out 113 ship 124 late 0 E 97%; wk4 start 52 out 123 ship 124 late 0 E 96%
+W=10 best rule fbfs-mb1-camp6-L14: $18,088.46
+   wk1 start 79 out 90 ship 47 late 0 E 90%; wk2 start 108 out 53 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 47 out 92 ship 124 late 0 E 62%
+W=10 gradient seed0: $18,412.35
+   wk1 start 94 out 43 ship 47 late 0 E 90%; wk2 start 93 out 61 ship 47 late 0 E 95%; wk3 start 85 out 117 ship 124 late 0 E 98%; wk4 start 62 out 117 ship 124 late 0 E 95%
+W=14 best rule fbfs-mb2-camp6-L14: $18,074.99
+   wk1 start 81 out 90 ship 47 late 0 E 91%; wk2 start 105 out 61 ship 47 late 0 E 97%; wk3 start 93 out 103 ship 124 late 0 E 100%; wk4 start 50 out 84 ship 124 late 0 E 62%
+W=14 gradient seed0: $18,597.66
+   wk1 start 89 out 50 ship 47 late 0 E 87%; wk2 start 97 out 53 ship 47 late 0 E 94%; wk3 start 75 out 120 ship 124 late 0 E 97%; wk4 start 75 out 115 ship 124 late 0 E 96%
+>>> 12 rolling schedules replayed (0 mismatches); references at W = 7, 10, 14
+=== done in 2.0s ===

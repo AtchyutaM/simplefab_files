@@ -1,0 +1,71 @@
+=== run 20261108-092340_minifab_gradst ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"rates": [3.0, 5.0, 6.36], "shifts": 10, "revenue": 100.0, "holding": 0.1, "batch": 64, "steps": 600, "lr": 0.1, "clip": 1000.0, "eval_every": 10, "init_scale": 1.0, "idle_init": "util", "tau_a": 1.0, "tau_q": 1.0, "seed": 0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+--- release 3.0 lots/shift, 10 shifts (1,440 ticks), 30 lots released ---
+    42 rules in 7s; best lbfs-mb1 $1,915; lbfs-mb3 $1,694; lbfs-mb3-camp6 $1,694
+    idle score at init: A +2.13, B +2.13, C +1.58, D +1.58, E +0.94  (utilisation 0.42, 0.42, 0.29, 0.29, 0.44)
+    grad-cold  $     1,967  (176s, |g| 3.42e+03 -> 108, non-finite 0; best at step 550)
+    hc-cold    $     1,968  (63s)
+    grad-warm  $     1,915  (179s, |g| 718 -> 50.4, non-finite 0; best at step 0)
+    hc-warm    $     1,916  (63s)
+    method               profit  vs best rule   outs  avg WIP  E setups/shift  refused
+    rule lbfs-mb1         1,915            +0     25      4.1            4.10        0
+    grad-cold             1,967           +52     26      4.4            1.80     2500
+    hc-cold               1,968           +52     26      4.4            3.20     3982
+    grad-warm             1,915            +0     25      4.1            4.10        0
+    hc-warm               1,916            +1     25      4.1            3.90      135
+
+--- release 5.0 lots/shift, 10 shifts (1,440 ticks), 50 lots released ---
+    42 rules in 7s; best lbfs-mb3 $3,090; lbfs-mb3 $3,090; lbfs-mb3-camp6 $3,090
+    idle score at init: A +0.97, B +0.97, C +0.75, D +0.75, E -0.30  (utilisation 0.69, 0.69, 0.49, 0.49, 0.73)
+    grad-cold  $     2,930  (179s, |g| 1.02e+04 -> 628, non-finite 0; best at step 230)
+    hc-cold    $     2,950  (63s)
+    grad-warm  $     3,108  (179s, |g| 1.74e+03 -> 463, non-finite 0; best at step 60)
+    hc-warm    $     3,092  (63s)
+    method               profit  vs best rule   outs  avg WIP  E setups/shift  refused
+    rule lbfs-mb3         3,090            +0     42      7.7            2.80        0
+    grad-cold             2,930          -160     42      8.8            3.80     4440
+    hc-cold               2,950          -139     42      8.7            3.60     4532
+    grad-warm             3,108           +18     42      7.6            2.60     2000
+    hc-warm               3,092            +3     42      7.7            2.60       79
+
+--- release 6.36 lots/shift, 10 shifts (1,440 ticks), 63 lots released ---
+    42 rules in 7s; best fbfs-mb3 $3,826; lbfs-mb3 $3,650; lbfs-mb3-camp6 $3,620
+    idle score at init: A -0.23, B -0.23, C +0.21, D +0.21, E -1.86  (utilisation 0.88, 0.88, 0.62, 0.62, 0.93)
+    grad-cold  $     3,336  (169s, |g| 1.29e+04 -> 2.18e+03, non-finite 0; best at step 430)
+    hc-cold    $     3,084  (64s)
+    grad-warm  $     3,841  (172s, |g| 1.35e+03 -> 353, non-finite 0; best at step 50)
+    hc-warm    $     3,934  (63s)
+    method               profit  vs best rule   outs  avg WIP  E setups/shift  refused
+    rule fbfs-mb3         3,826            +0     53     10.2            3.70        0
+    grad-cold             3,336          -491     52     12.9            3.00     5635
+    hc-cold               3,084          -743     49     12.6            3.60     5192
+    grad-warm             3,841           +14     53     10.1            3.40     1167
+    hc-warm               3,934          +108     54     10.2            3.40       41
+
+============================================================================================
+SUMMARY: exact-sim profit
+   rate               best rule   grad-cold     hc-cold   grad-warm     hc-warm
+    3.0          lbfs-mb1 1,915       1,967       1,968       1,915       1,916
+    5.0          lbfs-mb3 3,090       2,930       2,950       3,108       3,092
+   6.36          fbfs-mb3 3,826       3,336       3,084       3,841       3,934
+
+  K1 (cold gradient reaches the best rule at 6.36 and at 3.0 or 5.0): FAIL; reached at [3.0]
+  K2 (warm gradient beats the best rule and warm hill-climb somewhere): PASS
+>>> K1 FAIL, K2 PASS; gradient vs best rule (3.0: cold +52 warm +0, 5.0: cold -160 warm +18, 6.36: cold -491 warm +14)
+=== done in 1458.9s ===

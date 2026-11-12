@@ -1,0 +1,31 @@
+=== run 20261111-210441_minifab_demand_robust ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["ALTERNATING_92"], "warmups": [7, 10, 14], "seeds": [0, 1], "batch": 8, "steps": 300, "lr": 0.1, "clip": 1000.0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+  ALTERNATING_92 W=7 (open state 2a7fbab8732f, 12 started lots inherited): ceiling $19,428; Commander $16,274 (83.8%); best rule fbfs-mb1-camp6-L14 $18,104 (93.2%)
+    seed 0: $18,512 (95.3% of ceiling; +407 vs best rule, +2,237 vs Commander); reference sim $18,512; revenue 27,360, production 7,953, wip 570, fg 325, backorder 0; 91s, best at step 240
+    seed 1: $18,499 (95.2% of ceiling; +395 vs best rule, +2,225 vs Commander); reference sim $18,499; revenue 27,360, production 7,974, wip 520, fg 366, backorder 0; 94s, best at step 250
+
+  ALTERNATING_92 W=10 (open state d0a6c2275494, 11 started lots inherited): ceiling $19,407; Commander $16,300 (84.0%); best rule fbfs-mb1-camp6-L14 $18,088 (93.2%)
+    seed 0: $18,412 (94.9% of ceiling; +324 vs best rule, +2,112 vs Commander); reference sim $18,412; revenue 27,360, production 8,058, wip 823, fg 67, backorder 0; 95s, best at step 230
+    seed 1: $18,190 (93.7% of ceiling; +101 vs best rule, +1,890 vs Commander); reference sim $18,190; revenue 26,960, production 7,950, wip 588, fg 229, backorder 2; 94s, best at step 180
+
+  ALTERNATING_92 W=14 (open state db0834febb33, 9 started lots inherited): ceiling $19,365; Commander $16,401 (84.7%); best rule fbfs-mb2-camp6-L14 $18,075 (93.3%)
+    seed 0: $18,598 (96.0% of ceiling; +523 vs best rule, +2,197 vs Commander); reference sim $18,598; revenue 27,360, production 8,055, wip 622, fg 85, backorder 0; 94s, best at step 230
+    seed 1: $18,363 (94.8% of ceiling; +288 vs best rule, +1,963 vs Commander); reference sim $18,363; revenue 27,040, production 8,019, wip 565, fg 93, backorder 0; 94s, best at step 290
+>>> ALTERNATING_92: beats best rule 6/6, median +359; reference sim agrees: True; all under ceiling: True
+=== done in 582.4s ===

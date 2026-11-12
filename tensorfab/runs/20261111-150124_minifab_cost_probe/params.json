@@ -1,0 +1,19 @@
+{
+  "rates": [
+    5.0,
+    6.0,
+    6.36,
+    6.5
+  ],
+  "rate": 6.36,
+  "flips": 8192,
+  "seed": 0,
+  "skip_part1": false,
+  "skip_part2": false,
+  "shifts": 300,
+  "window": [
+    20,
+    295
+  ],
+  "pm": false
+}

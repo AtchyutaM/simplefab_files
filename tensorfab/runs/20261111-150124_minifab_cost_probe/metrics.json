@@ -1,0 +1,1102 @@
+{
+  "part1": [
+    {
+      "rate": 5.0,
+      "released": 1375,
+      "keep": 33,
+      "spread": {
+        "outs": {
+          "min": 1375.0,
+          "max": 1378.0,
+          "rel_spread": 0.002179368643508123
+        },
+        "wip": {
+          "min": 332557.0,
+          "max": 471427.0,
+          "rel_spread": 0.3889216759095513
+        },
+        "production": {
+          "min": 8248.0,
+          "max": 8253.0,
+          "rel_spread": 0.000605924843285802
+        },
+        "ab_runs": {
+          "min": 917.0,
+          "max": 1321.0,
+          "rel_spread": 0.3521208599651366
+        },
+        "e_setups": {
+          "min": 292.0,
+          "max": 1375.0,
+          "rel_spread": 1.0692616084250837
+        }
+      },
+      "winner_base": "fbfs-mb2-camp2",
+      "winner_tpt": "fbfs-mb2-camp2",
+      "sweeps": {
+        "production": [
+          {
+            "price": 0,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 1,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 5,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 10,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 24,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 50,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 100,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          }
+        ],
+        "ab_runs": [
+          {
+            "price": 0,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 1,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 2,
+            "winner": "lbfs-mb3",
+            "tpt": 244.84313725490196,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.3345454545454545
+          },
+          {
+            "price": 5,
+            "winner": "lbfs-mb3",
+            "tpt": 244.84313725490196,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.3345454545454545
+          },
+          {
+            "price": 10,
+            "winner": "lbfs-mb3",
+            "tpt": 244.84313725490196,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.3345454545454545
+          },
+          {
+            "price": 20,
+            "winner": "lbfs-mb3",
+            "tpt": 244.84313725490196,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.3345454545454545
+          },
+          {
+            "price": 50,
+            "winner": "lbfs-mb3",
+            "tpt": 244.84313725490196,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.3345454545454545
+          }
+        ],
+        "e_setups": [
+          {
+            "price": 0,
+            "winner": "fbfs-mb2-camp2",
+            "tpt": 241.50835148874364,
+            "ab_fill": 2.0833965125094767,
+            "e_setups_per_shift": 4.6
+          },
+          {
+            "price": 5,
+            "winner": "lbfs-mb3",
+            "tpt": 244.84313725490196,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.3345454545454545
+          },
+          {
+            "price": 10,
+            "winner": "lbfs-mb3",
+            "tpt": 244.84313725490196,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.3345454545454545
+          },
+          {
+            "price": 20,
+            "winner": "lbfs-mb1-camp12",
+            "tpt": 309.8910675381264,
+            "ab_fill": 2.095201827875095,
+            "e_setups_per_shift": 1.0618181818181818
+          },
+          {
+            "price": 50,
+            "winner": "lbfs-mb1-camp12",
+            "tpt": 309.8910675381264,
+            "ab_fill": 2.095201827875095,
+            "e_setups_per_shift": 1.0618181818181818
+          },
+          {
+            "price": 100,
+            "winner": "lbfs-mb1-camp12",
+            "tpt": 309.8910675381264,
+            "ab_fill": 2.095201827875095,
+            "e_setups_per_shift": 1.0618181818181818
+          },
+          {
+            "price": 200,
+            "winner": "lbfs-mb1-camp12",
+            "tpt": 309.8910675381264,
+            "ab_fill": 2.095201827875095,
+            "e_setups_per_shift": 1.0618181818181818
+          }
+        ]
+      },
+      "tpt_range": [
+        241.50835148874364,
+        342.10957910014514
+      ]
+    },
+    {
+      "rate": 6.0,
+      "released": 1650,
+      "keep": 29,
+      "spread": {
+        "outs": {
+          "min": 1648.0,
+          "max": 1665.0,
+          "rel_spread": 0.010301092793413987
+        },
+        "wip": {
+          "min": 394100.0,
+          "max": 852305.0,
+          "rel_spread": 1.013052713723902
+        },
+        "production": {
+          "min": 9898.0,
+          "max": 9985.0,
+          "rel_spread": 0.008785644890014033
+        },
+        "ab_runs": {
+          "min": 1100.0,
+          "max": 1331.0,
+          "rel_spread": 0.1899509456432359
+        },
+        "e_setups": {
+          "min": 880.0,
+          "max": 1320.0,
+          "rel_spread": 0.39591672096558994
+        }
+      },
+      "winner_base": "fbfs-mb3",
+      "winner_tpt": "fbfs-mb3",
+      "sweeps": {
+        "production": [
+          {
+            "price": 0,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 1,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 5,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 10,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 24,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 50,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 100,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          }
+        ],
+        "ab_runs": [
+          {
+            "price": 0,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 1,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 2,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 5,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 10,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 20,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 50,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          }
+        ],
+        "e_setups": [
+          {
+            "price": 0,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 5,
+            "winner": "fbfs-mb3",
+            "tpt": 238.84848484848484,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.9963636363636366
+          },
+          {
+            "price": 10,
+            "winner": "fbfs-mb3-camp6",
+            "tpt": 251.6,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.2
+          },
+          {
+            "price": 20,
+            "winner": "fbfs-mb3-camp6",
+            "tpt": 251.6,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.2
+          },
+          {
+            "price": 50,
+            "winner": "fbfs-mb3-camp6",
+            "tpt": 251.6,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.2
+          },
+          {
+            "price": 100,
+            "winner": "fbfs-mb3-camp6",
+            "tpt": 251.6,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.2
+          },
+          {
+            "price": 200,
+            "winner": "fbfs-mb3-camp6",
+            "tpt": 251.6,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.2
+          }
+        ]
+      },
+      "tpt_range": [
+        238.84848484848484,
+        511.8948948948949
+      ]
+    },
+    {
+      "rate": 6.36,
+      "released": 1749,
+      "keep": 22,
+      "spread": {
+        "outs": {
+          "min": 1733.0,
+          "max": 1752.0,
+          "rel_spread": 0.010864479908509644
+        },
+        "wip": {
+          "min": 448602.0,
+          "max": 1772940.0,
+          "rel_spread": 2.523981012600658
+        },
+        "production": {
+          "min": 10388.0,
+          "max": 10495.0,
+          "rel_spread": 0.010200897887018771
+        },
+        "ab_runs": {
+          "min": 1166.0,
+          "max": 1320.0,
+          "rel_spread": 0.12606042565858014
+        },
+        "e_setups": {
+          "min": 874.0,
+          "max": 1320.0,
+          "rel_spread": 0.4240093340823647
+        }
+      },
+      "winner_base": "lbfs-mb3",
+      "winner_tpt": "lbfs-mb3",
+      "sweeps": {
+        "production": [
+          {
+            "price": 0,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 1,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 5,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 10,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 24,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 50,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 100,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          }
+        ],
+        "ab_runs": [
+          {
+            "price": 0,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 1,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 2,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 5,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 10,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 20,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 50,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          }
+        ],
+        "e_setups": [
+          {
+            "price": 0,
+            "winner": "lbfs-mb3",
+            "tpt": 256.49056603773585,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 4.24
+          },
+          {
+            "price": 5,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 262.75643224699826,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.178181818181818
+          },
+          {
+            "price": 10,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 262.75643224699826,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.178181818181818
+          },
+          {
+            "price": 20,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 262.75643224699826,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.178181818181818
+          },
+          {
+            "price": 50,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 262.75643224699826,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.178181818181818
+          },
+          {
+            "price": 100,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 262.75643224699826,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.178181818181818
+          },
+          {
+            "price": 200,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 262.75643224699826,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.178181818181818
+          }
+        ]
+      },
+      "tpt_range": [
+        256.49056603773585,
+        1023.0467397576457
+      ]
+    },
+    {
+      "rate": 6.5,
+      "released": 1787,
+      "keep": 16,
+      "spread": {
+        "outs": {
+          "min": 1773.0,
+          "max": 1790.0,
+          "rel_spread": 0.009527145359019265
+        },
+        "wip": {
+          "min": 465608.0,
+          "max": 827941.0,
+          "rel_spread": 0.613632757604006
+        },
+        "production": {
+          "min": 10664.0,
+          "max": 10737.0,
+          "rel_spread": 0.006814707632705929
+        },
+        "ab_runs": {
+          "min": 1187.0,
+          "max": 1320.0,
+          "rel_spread": 0.10812458716528632
+        },
+        "e_setups": {
+          "min": 575.0,
+          "max": 1182.0,
+          "rel_spread": 0.6289340758969045
+        }
+      },
+      "winner_base": "lbfs-mb3-camp6",
+      "winner_tpt": "lbfs-mb3-camp6",
+      "sweeps": {
+        "production": [
+          {
+            "price": 0,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 1,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 5,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 10,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 24,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 50,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 100,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          }
+        ],
+        "ab_runs": [
+          {
+            "price": 0,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 1,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 2,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 5,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 10,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 20,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 50,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          }
+        ],
+        "e_setups": [
+          {
+            "price": 0,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 5,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 10,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 20,
+            "winner": "lbfs-mb3-camp6",
+            "tpt": 260.40715883668906,
+            "ab_fill": 3.0,
+            "e_setups_per_shift": 3.250909090909091
+          },
+          {
+            "price": 50,
+            "winner": "lbfs-mb2-camp12",
+            "tpt": 334.54952434247343,
+            "ab_fill": 2.711144806671721,
+            "e_setups_per_shift": 2.090909090909091
+          },
+          {
+            "price": 100,
+            "winner": "lbfs-mb2-camp12",
+            "tpt": 334.54952434247343,
+            "ab_fill": 2.711144806671721,
+            "e_setups_per_shift": 2.090909090909091
+          },
+          {
+            "price": 200,
+            "winner": "lbfs-mb2-camp12",
+            "tpt": 334.54952434247343,
+            "ab_fill": 2.711144806671721,
+            "e_setups_per_shift": 2.090909090909091
+          }
+        ]
+      },
+      "tpt_range": [
+        260.40715883668906,
+        466.44563380281693
+      ]
+    }
+  ],
+  "part2": {
+    "random scores": {
+      "fwd_ok": true,
+      "terms": {
+        "outs": {
+          "moved": 53,
+          "agree": 0.8679245283018868,
+          "bar": 0.6226415094339622,
+          "rho": 0.8413110233419182,
+          "phantom_share": 0.1937366192512785,
+          "last_tenth": 0.0483986996114254,
+          "norm": 157.757568359375,
+          "tenths": [
+            0.2504402697086334,
+            0.055351413786411285,
+            0.08506389707326889,
+            0.10330866277217865,
+            0.08705075830221176,
+            0.0690750852227211,
+            0.06982216984033585,
+            0.07182788103818893,
+            0.15966123342514038,
+            0.0483986996114254
+          ]
+        },
+        "wip": {
+          "moved": 195,
+          "agree": 0.7692307692307693,
+          "bar": 0.5025641025641026,
+          "rho": 0.6677290963241508,
+          "phantom_share": 0.10557731930388767,
+          "last_tenth": 0.005214125849306583,
+          "norm": 3560718.75,
+          "tenths": [
+            0.40377843379974365,
+            0.09241709113121033,
+            0.11211489886045456,
+            0.1176055297255516,
+            0.11314983665943146,
+            0.04645924270153046,
+            0.047200050204992294,
+            0.028969574719667435,
+            0.03309115394949913,
+            0.005214125849306583
+          ]
+        },
+        "production": {
+          "moved": 60,
+          "agree": 0.75,
+          "bar": 0.5333333333333333,
+          "rho": 0.5772104454868154,
+          "phantom_share": 0.08539008043627434,
+          "last_tenth": 0.036416418850421906,
+          "norm": 462.2868957519531,
+          "tenths": [
+            0.13732858002185822,
+            0.08362315595149994,
+            0.1261867731809616,
+            0.17795273661613464,
+            0.14459218084812164,
+            0.09096702188253403,
+            0.08615662157535553,
+            0.058480676263570786,
+            0.05829580873250961,
+            0.036416418850421906
+          ]
+        },
+        "ab_runs": {
+          "moved": 15,
+          "agree": 1.0,
+          "bar": 0.7333333333333333,
+          "rho": 0.7676494735787384,
+          "phantom_share": 0.5321437289522728,
+          "last_tenth": 0.016942666843533516,
+          "norm": 7.022491455078125,
+          "tenths": [
+            0.26133474707603455,
+            0.03484257683157921,
+            0.10300073027610779,
+            0.13326188921928406,
+            0.10631565749645233,
+            0.06561015546321869,
+            0.07885654270648956,
+            0.06232932582497597,
+            0.13750572502613068,
+            0.016942666843533516
+          ]
+        },
+        "e_setups": {
+          "moved": 85,
+          "agree": 0.611764705882353,
+          "bar": 0.5529411764705883,
+          "rho": 0.12322721585658947,
+          "phantom_share": 0.24769132112971315,
+          "last_tenth": 0.02166261337697506,
+          "norm": 1106.14208984375,
+          "tenths": [
+            0.21099917590618134,
+            0.10243604332208633,
+            0.1402032971382141,
+            0.1588505357503891,
+            0.0999658852815628,
+            0.07756870985031128,
+            0.07494720816612244,
+            0.05513029918074608,
+            0.05823623389005661,
+            0.02166261337697506
+          ]
+        }
+      },
+      "objectives": {
+        "stage A: $100/lot out, $0.10/lot-tick -> judged: stage A profit": {
+          "agree": 0.764102564102564,
+          "rho": 0.6624283574774058,
+          "bar": 0.5076923076923077,
+          "moved": 195
+        },
+        "holding only -> judged: stage A profit": {
+          "agree": 0.764102564102564,
+          "rho": 0.6594742134336256,
+          "bar": 0.5076923076923077,
+          "moved": 195
+        },
+        "stage A + $24/lot production -> judged: stage A profit": {
+          "agree": 0.764102564102564,
+          "rho": 0.6667834942170171,
+          "bar": 0.5076923076923077,
+          "moved": 195
+        },
+        "stage A + $5/A-B load + $20/E setup -> judged: stage A profit": {
+          "agree": 0.6461538461538462,
+          "rho": 0.5079751852596558,
+          "bar": 0.5076923076923077,
+          "moved": 195
+        },
+        "stage A: $100/lot out, $0.10/lot-tick -> judged: lot-ticks (T97 TPT at fixed releases)": {
+          "agree": 0.7692307692307693,
+          "rho": 0.6658384341879182,
+          "bar": 0.5025641025641026,
+          "moved": 195
+        },
+        "holding only -> judged: lot-ticks (T97 TPT at fixed releases)": {
+          "agree": 0.7692307692307693,
+          "rho": 0.6677290963241508,
+          "bar": 0.5025641025641026,
+          "moved": 195
+        },
+        "stage A + $24/lot production -> judged: lot-ticks (T97 TPT at fixed releases)": {
+          "agree": 0.7692307692307693,
+          "rho": 0.6702551051114718,
+          "bar": 0.5025641025641026,
+          "moved": 195
+        },
+        "stage A + $5/A-B load + $20/E setup -> judged: lot-ticks (T97 TPT at fixed releases)": {
+          "agree": 0.6512820512820513,
+          "rho": 0.507519761042178,
+          "bar": 0.5025641025641026,
+          "moved": 195
+        }
+      },
+      "stageA_revenue_share": 0.04242532700300217,
+      "stageA_rev_hold_cos": -0.7115625739097595
+    },
+    "Commander tape": {
+      "fwd_ok": true,
+      "terms": {
+        "outs": {
+          "moved": 519,
+          "agree": 0.5240847784200385,
+          "bar": 1.0,
+          "rho": -0.19102460243357416,
+          "phantom_share": 0.31724375188780424,
+          "last_tenth": 0.9999865889549255,
+          "norm": 1.142504096031189,
+          "tenths": [
+            1.4723984804732027e-06,
+            1.4937340893084183e-06,
+            1.4938564163458068e-06,
+            1.4991961734267534e-06,
+            1.4910038999005337e-06,
+            1.4975764770497335e-06,
+            1.4937340893084183e-06,
+            1.4938564163458068e-06,
+            1.4991961734267534e-06,
+            0.9999865889549255
+          ]
+        },
+        "wip": {
+          "moved": 519,
+          "agree": 0.9961464354527938,
+          "bar": 1.0,
+          "rho": 0.08172720453243881,
+          "phantom_share": 0.19723989800473618,
+          "last_tenth": 0.08881628513336182,
+          "norm": 5151.25244140625,
+          "tenths": [
+            0.10370402038097382,
+            0.10107796639204025,
+            0.1004364937543869,
+            0.10139978677034378,
+            0.10097969323396683,
+            0.10067155212163925,
+            0.10107796639204025,
+            0.1004364937543869,
+            0.10139978677034378,
+            0.08881628513336182
+          ]
+        },
+        "production": {
+          "moved": 521,
+          "agree": 0.491362763915547,
+          "bar": 1.0,
+          "rho": -0.20344601062672232,
+          "phantom_share": 0.15480435684896435,
+          "last_tenth": 0.9999915957450867,
+          "norm": 4.249530792236328,
+          "tenths": [
+            9.166139420813124e-07,
+            9.467623840464512e-07,
+            9.407540915162826e-07,
+            9.46048601235816e-07,
+            9.414677606400801e-07,
+            9.451430855733634e-07,
+            9.467623840464512e-07,
+            9.407540915162826e-07,
+            9.46048601235816e-07,
+            0.9999915957450867
+          ]
+        },
+        "ab_runs": {
+          "moved": 411,
+          "agree": 0.49878345498783455,
+          "bar": 1.0,
+          "rho": -0.47744002948643277,
+          "phantom_share": 0.4448334396799146,
+          "last_tenth": 0.09665898978710175,
+          "norm": 8.962464332580566,
+          "tenths": [
+            0.10870543867349625,
+            0.09963949024677277,
+            0.09858507663011551,
+            0.09989914298057556,
+            0.09957458078861237,
+            0.09881359338760376,
+            0.09963949024677277,
+            0.09858507663011551,
+            0.09989914298057556,
+            0.09665898978710175
+          ]
+        },
+        "e_setups": {
+          "moved": 309,
+          "agree": 0.3656957928802589,
+          "bar": 1.0,
+          "rho": NaN,
+          "phantom_share": 0.2840691297506248,
+          "last_tenth": 0.11433643847703934,
+          "norm": 6.61968994140625,
+          "tenths": [
+            0.09851868450641632,
+            0.09786158055067062,
+            0.09881384670734406,
+            0.09834602475166321,
+            0.09823065996170044,
+            0.09887128323316574,
+            0.09786158055067062,
+            0.09881384670734406,
+            0.09834602475166321,
+            0.11433643847703934
+          ]
+        }
+      },
+      "objectives": {
+        "stage A: $100/lot out, $0.10/lot-tick -> judged: stage A profit": {
+          "agree": 0.9961464354527938,
+          "rho": 0.05606281886087845,
+          "bar": 1.0,
+          "moved": 519
+        },
+        "holding only -> judged: stage A profit": {
+          "agree": 0.9961464354527938,
+          "rho": 0.08378333115843449,
+          "bar": 1.0,
+          "moved": 519
+        },
+        "stage A + $24/lot production -> judged: stage A profit": {
+          "agree": 0.9961464354527938,
+          "rho": 0.05665575328434497,
+          "bar": 1.0,
+          "moved": 519
+        },
+        "stage A + $5/A-B load + $20/E setup -> judged: stage A profit": {
+          "agree": 0.9653179190751445,
+          "rho": 0.08288615927568843,
+          "bar": 1.0,
+          "moved": 519
+        },
+        "stage A: $100/lot out, $0.10/lot-tick -> judged: lot-ticks (T97 TPT at fixed releases)": {
+          "agree": 0.9961464354527938,
+          "rho": 0.05374591212320168,
+          "bar": 1.0,
+          "moved": 519
+        },
+        "holding only -> judged: lot-ticks (T97 TPT at fixed releases)": {
+          "agree": 0.9961464354527938,
+          "rho": 0.08172720453243881,
+          "bar": 1.0,
+          "moved": 519
+        },
+        "stage A + $24/lot production -> judged: lot-ticks (T97 TPT at fixed releases)": {
+          "agree": 0.9961464354527938,
+          "rho": 0.05434245180677853,
+          "bar": 1.0,
+          "moved": 519
+        },
+        "stage A + $5/A-B load + $20/E setup -> judged: lot-ticks (T97 TPT at fixed releases)": {
+          "agree": 0.9653179190751445,
+          "rho": 0.07965334859909529,
+          "bar": 1.0,
+          "moved": 519
+        }
+      },
+      "stageA_revenue_share": 0.18152973055839539,
+      "stageA_rev_hold_cos": -0.05338619276881218
+    }
+  }
+}

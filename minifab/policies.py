@@ -25,23 +25,59 @@ Rules (all deterministic):
 
 [T97] does not define its "simple pull policy" precisely; LBFS is the standard
 pull rule for re-entrant lines, and is the default here for that reason.
+
+Release gate (demand mode). In demand mode b1 is the raw-material store, so a
+step-1 start IS the decision to start a lot, and a rule with no gate starts raw
+material whenever A or B is free (push, like SimpleFab's Commander). The gate
+limits step-1 starts this tick to
+
+    allow = max(0, min(ahead - IP, wip_cap - started))
+    IP      = finished goods + started lots not yet out - unmet demand
+    ahead   = demand arriving in the next `lookahead` ticks (after this one)
+    started = lots in b2..b6 plus lots inside any machine
+
+so `lookahead` alone is a base-stock rule that covers known demand that far
+ahead, and `wip_cap` alone is CONWIP. Either can be None (no limit from it).
+Twins share the allowance in machine order, as they share buffers.
 """
 from __future__ import annotations
 
+from itertools import accumulate
 from typing import Any, Dict, Optional, Tuple
+
+BIG = 10 ** 6            # "no limit"; the tensor rule uses the same sentinel
 
 
 class DispatchPolicy:
     def __init__(self, cfg: Dict[str, Any], priority: str = "lbfs",
-                 min_batch: int = 1, e_campaign: Optional[int] = None):
+                 min_batch: int = 1, e_campaign: Optional[int] = None,
+                 lookahead: Optional[int] = None, wip_cap: Optional[int] = None):
         if priority not in ("fifo", "lbfs", "fbfs"):
             raise ValueError(f"unknown priority {priority!r}")
         self.cfg = cfg
         self.priority = priority
         self.min_batch = int(min_batch)
         self.e_campaign = e_campaign
+        self.lookahead = lookahead
+        self.wip_cap = wip_cap
+        dem = cfg.get("demand")
+        self._dcum = list(accumulate(dem["schedule"])) if dem else [0] * cfg["horizon"]
         self._e_run_step: Optional[int] = None    # step of E's current campaign
         self._e_run_count = 0
+
+    def allowance(self, state: Dict[str, Any]) -> int:
+        """Lots that may start step 1 this tick (BIG when ungated)."""
+        if self.lookahead is None and self.wip_cap is None:
+            return BIG
+        t, H = state["Time"], len(self._dcum)
+        dem_term = cap_term = BIG
+        if self.lookahead is not None:
+            ahead = self._dcum[min(t + int(self.lookahead), H - 1)] - self._dcum[t]
+            ip = state["fg"] + state["wip_started"] - state["backlog"]
+            dem_term = ahead - ip
+        if self.wip_cap is not None:
+            cap_term = int(self.wip_cap) - state["wip_started"]
+        return max(0, min(dem_term, cap_term))
 
     def _rank(self, steps, avail, head_entry):
         cands = [s for s in steps if avail[s] > 0]
@@ -54,6 +90,8 @@ class DispatchPolicy:
 
     def decide(self, state: Dict[str, Any]) -> Dict[str, Optional[Tuple[int, int]]]:
         avail = {s: n[0] for s, n in state["buffers"].items()}
+        first = min(avail)                         # step 1: raw material in demand mode
+        avail[first] = min(avail[first], self.allowance(state))
         head = state["head_entry"]
         actions: Dict[str, Optional[Tuple[int, int]]] = {}
         for m in state["order"]:
@@ -101,10 +139,31 @@ class Commander(DispatchPolicy):
         super().__init__(cfg, priority="lbfs", min_batch=3, e_campaign=None)
 
 
-def make_policy(cfg: Dict[str, Any], name: str) -> DispatchPolicy:
-    """Names like 'lbfs', 'fifo-full', 'lbfs-camp6', 'fifo-full-camp4'."""
+def parse_rule_name(name: str) -> Dict[str, Any]:
+    """'lbfs', 'fifo-full', 'lbfs-mb2-camp6', 'lbfs-mb3-L14-N18' -> keyword arguments.
+    L<shifts>: release lookahead in shifts; N<lots>: WIP cap (demand mode)."""
     parts = name.split("-")
-    priority = parts[0]
-    min_batch = 3 if "full" in parts else 1
+    mb = next((int(p[2:]) for p in parts if p.startswith("mb")), 3 if "full" in parts else 1)
     camp = next((int(p[4:]) for p in parts if p.startswith("camp")), None)
-    return DispatchPolicy(cfg, priority=priority, min_batch=min_batch, e_campaign=camp)
+    look = next((float(p[1:]) for p in parts if p.startswith("L")), None)
+    cap = next((int(p[1:]) for p in parts if p.startswith("N")), None)
+    return {"priority": parts[0], "min_batch": mb, "e_campaign": camp,
+            "lookahead_shifts": look, "wip_cap": cap}
+
+
+def make_policy(cfg: Dict[str, Any], name: str) -> DispatchPolicy:
+    """Names like 'lbfs', 'fifo-full', 'lbfs-camp6', 'fifo-full-camp4', 'lbfs-mb3-L14-N18'."""
+    p = parse_rule_name(name)
+    look = p.pop("lookahead_shifts")
+    look = None if look is None else int(round(look * cfg["shift_ticks"]))
+    return DispatchPolicy(cfg, lookahead=look, **p)
+
+
+class Switch:
+    """The warm-up rule before tick `at`, then the rule under test (demand mode)."""
+
+    def __init__(self, before, after, at: int):
+        self.before, self.after, self.at = before, after, int(at)
+
+    def decide(self, state: Dict[str, Any]):
+        return (self.before if state["Time"] < self.at else self.after).decide(state)

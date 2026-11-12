@@ -1,0 +1,6 @@
+{
+  "pattern": "ALTERNATING_92",
+  "warmup": 14,
+  "lp_params": "solver=ipm",
+  "ticks": 300
+}

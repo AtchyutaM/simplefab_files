@@ -1,0 +1,41 @@
+=== run 20261108-092306_minifab_gradst ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"rates": [6.36], "shifts": 10, "revenue": 100.0, "holding": 0.1, "batch": 64, "steps": 20, "lr": 0.1, "clip": 1000.0, "eval_every": 5, "init_scale": 1.0, "idle_init": "util", "tau_a": 1.0, "tau_q": 1.0, "seed": 0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+
+--- release 6.36 lots/shift, 10 shifts (1,440 ticks), 63 lots released ---
+    42 rules in 7s; best fbfs-mb3 $3,826; lbfs-mb3 $3,650; lbfs-mb3-camp6 $3,620
+    idle score at init: A -0.23, B -0.23, C +0.21, D +0.21, E -1.86  (utilisation 0.88, 0.88, 0.62, 0.62, 0.93)
+    grad-cold  $     2,778  (6s, |g| 1.68e+04 -> 9.54e+03, non-finite 0; best at step 15)
+    hc-cold    $     2,327  (2s)
+    grad-warm  $     3,826  (6s, |g| 1.35e+03 -> 1.63e+03, non-finite 0; best at step 0)
+    hc-warm    $     3,927  (2s)
+    method               profit  vs best rule   outs  avg WIP  E setups/shift  refused
+    rule fbfs-mb3         3,826            +0     53     10.2            3.70        0
+    grad-cold             2,778        -1,049     48     14.0            4.10     5508
+    hc-cold               2,327        -1,500     44     14.4            3.40     5483
+    grad-warm             3,826            +0     53     10.2            3.70        0
+    hc-warm               3,927          +100     54     10.2            3.60       15
+
+============================================================================================
+SUMMARY: exact-sim profit
+   rate               best rule   grad-cold     hc-cold   grad-warm     hc-warm
+   6.36          fbfs-mb3 3,826       2,778       2,327       3,826       3,927
+
+  K1 (cold gradient reaches the best rule at 6.36 and at 3.0 or 5.0): n/a; reached at no rate
+  K2 (warm gradient beats the best rule and warm hill-climb somewhere): FAIL
+>>> K1 n/a, K2 FAIL; gradient vs best rule (6.36: cold -1,049 warm +0)
+=== done in 25.1s ===

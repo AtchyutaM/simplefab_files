@@ -1,0 +1,310 @@
+[
+  {
+    "rate": 6.36,
+    "rules": {
+      "lbfs-mb3": {
+        "profit": -48756.9,
+        "outs": 1896,
+        "avg_wip": 11.286319444444445,
+        "e_setups_per_shift": 4.216666666666667,
+        "refused": 0
+      },
+      "lbfs-mb3-camp2": {
+        "profit": -48756.9,
+        "outs": 1896,
+        "avg_wip": 11.286319444444445,
+        "e_setups_per_shift": 4.216666666666667,
+        "refused": 0
+      },
+      "lbfs-mb3-camp3": {
+        "profit": -48756.9,
+        "outs": 1896,
+        "avg_wip": 11.286319444444445,
+        "e_setups_per_shift": 4.216666666666667,
+        "refused": 0
+      },
+      "fbfs-mb3": {
+        "profit": -49105.0,
+        "outs": 1896,
+        "avg_wip": 11.366898148148149,
+        "e_setups_per_shift": 4.22,
+        "refused": 0
+      },
+      "fbfs-mb3-camp2": {
+        "profit": -49105.0,
+        "outs": 1896,
+        "avg_wip": 11.366898148148149,
+        "e_setups_per_shift": 4.22,
+        "refused": 0
+      },
+      "lbfs-mb3-camp6": {
+        "profit": -49957.8,
+        "outs": 1896,
+        "avg_wip": 11.564305555555556,
+        "e_setups_per_shift": 3.1666666666666665,
+        "refused": 0
+      },
+      "lbfs-mb3-camp8": {
+        "profit": -49957.8,
+        "outs": 1896,
+        "avg_wip": 11.564305555555556,
+        "e_setups_per_shift": 3.1666666666666665,
+        "refused": 0
+      },
+      "lbfs-mb3-camp12": {
+        "profit": -49957.8,
+        "outs": 1896,
+        "avg_wip": 11.564305555555556,
+        "e_setups_per_shift": 3.1666666666666665,
+        "refused": 0
+      },
+      "lbfs-mb3-camp4": {
+        "profit": -50033.100000000006,
+        "outs": 1896,
+        "avg_wip": 11.58173611111111,
+        "e_setups_per_shift": 3.5166666666666666,
+        "refused": 0
+      },
+      "fbfs-mb3-camp3": {
+        "profit": -50408.700000000004,
+        "outs": 1895,
+        "avg_wip": 11.668680555555556,
+        "e_setups_per_shift": 3.1666666666666665,
+        "refused": 0
+      },
+      "fbfs-mb3-camp4": {
+        "profit": -50408.700000000004,
+        "outs": 1895,
+        "avg_wip": 11.668680555555556,
+        "e_setups_per_shift": 3.1666666666666665,
+        "refused": 0
+      },
+      "fbfs-mb3-camp6": {
+        "profit": -50408.700000000004,
+        "outs": 1895,
+        "avg_wip": 11.668680555555556,
+        "e_setups_per_shift": 3.1666666666666665,
+        "refused": 0
+      },
+      "fbfs-mb3-camp8": {
+        "profit": -50408.700000000004,
+        "outs": 1895,
+        "avg_wip": 11.668680555555556,
+        "e_setups_per_shift": 3.1666666666666665,
+        "refused": 0
+      },
+      "fbfs-mb3-camp12": {
+        "profit": -50408.700000000004,
+        "outs": 1895,
+        "avg_wip": 11.668680555555556,
+        "e_setups_per_shift": 3.1666666666666665,
+        "refused": 0
+      },
+      "lbfs-mb2": {
+        "profit": -51795.3,
+        "outs": 1895,
+        "avg_wip": 11.989652777777778,
+        "e_setups_per_shift": 4.776666666666666,
+        "refused": 0
+      },
+      "lbfs-mb2-camp2": {
+        "profit": -51795.3,
+        "outs": 1895,
+        "avg_wip": 11.989652777777778,
+        "e_setups_per_shift": 4.776666666666666,
+        "refused": 0
+      },
+      "lbfs-mb2-camp3": {
+        "profit": -51795.3,
+        "outs": 1895,
+        "avg_wip": 11.989652777777778,
+        "e_setups_per_shift": 4.776666666666666,
+        "refused": 0
+      },
+      "lbfs-mb2-camp4": {
+        "profit": -52388.100000000006,
+        "outs": 1895,
+        "avg_wip": 12.126875,
+        "e_setups_per_shift": 4.546666666666667,
+        "refused": 0
+      },
+      "lbfs-mb2-camp6": {
+        "profit": -52463.200000000004,
+        "outs": 1895,
+        "avg_wip": 12.14425925925926,
+        "e_setups_per_shift": 3.5933333333333333,
+        "refused": 0
+      },
+      "lbfs-mb2-camp8": {
+        "profit": -52463.200000000004,
+        "outs": 1895,
+        "avg_wip": 12.14425925925926,
+        "e_setups_per_shift": 3.5933333333333333,
+        "refused": 0
+      },
+      "lbfs-mb2-camp12": {
+        "profit": -52463.200000000004,
+        "outs": 1895,
+        "avg_wip": 12.14425925925926,
+        "e_setups_per_shift": 3.5933333333333333,
+        "refused": 0
+      },
+      "lbfs-mb1-camp3": {
+        "profit": -187331.6,
+        "outs": 1855,
+        "avg_wip": 43.36379629629629,
+        "e_setups_per_shift": 4.096666666666667,
+        "refused": 0
+      },
+      "fbfs-mb2": {
+        "profit": -331581.7,
+        "outs": 1764,
+        "avg_wip": 76.75502314814815,
+        "e_setups_per_shift": 4.756666666666667,
+        "refused": 0
+      },
+      "fbfs-mb2-camp3": {
+        "profit": -334196.7,
+        "outs": 1763,
+        "avg_wip": 77.36034722222222,
+        "e_setups_per_shift": 3.93,
+        "refused": 0
+      },
+      "fbfs-mb2-camp4": {
+        "profit": -334196.7,
+        "outs": 1763,
+        "avg_wip": 77.36034722222222,
+        "e_setups_per_shift": 3.93,
+        "refused": 0
+      },
+      "fbfs-mb2-camp6": {
+        "profit": -334196.7,
+        "outs": 1763,
+        "avg_wip": 77.36034722222222,
+        "e_setups_per_shift": 3.93,
+        "refused": 0
+      },
+      "fbfs-mb2-camp8": {
+        "profit": -334196.7,
+        "outs": 1763,
+        "avg_wip": 77.36034722222222,
+        "e_setups_per_shift": 3.93,
+        "refused": 0
+      },
+      "fbfs-mb2-camp12": {
+        "profit": -334196.7,
+        "outs": 1763,
+        "avg_wip": 77.36034722222222,
+        "e_setups_per_shift": 3.93,
+        "refused": 0
+      },
+      "fbfs-mb2-camp2": {
+        "profit": -335155.10000000003,
+        "outs": 1763,
+        "avg_wip": 77.58219907407407,
+        "e_setups_per_shift": 4.383333333333334,
+        "refused": 0
+      },
+      "lbfs-mb1-camp12": {
+        "profit": -484054.30000000005,
+        "outs": 1695,
+        "avg_wip": 112.04960648148148,
+        "e_setups_per_shift": 0.95,
+        "refused": 0
+      },
+      "lbfs-mb1-camp4": {
+        "profit": -484274.4,
+        "outs": 1695,
+        "avg_wip": 112.10055555555556,
+        "e_setups_per_shift": 1.8933333333333333,
+        "refused": 0
+      },
+      "lbfs-mb1-camp6": {
+        "profit": -484274.4,
+        "outs": 1695,
+        "avg_wip": 112.10055555555556,
+        "e_setups_per_shift": 1.8933333333333333,
+        "refused": 0
+      },
+      "lbfs-mb1-camp8": {
+        "profit": -484274.4,
+        "outs": 1695,
+        "avg_wip": 112.10055555555556,
+        "e_setups_per_shift": 1.8933333333333333,
+        "refused": 0
+      },
+      "lbfs-mb1": {
+        "profit": -1093446.7,
+        "outs": 1407,
+        "avg_wip": 253.11266203703704,
+        "e_setups_per_shift": 3.13,
+        "refused": 0
+      },
+      "lbfs-mb1-camp2": {
+        "profit": -1093749.7,
+        "outs": 1407,
+        "avg_wip": 253.18280092592593,
+        "e_setups_per_shift": 2.35,
+        "refused": 0
+      },
+      "fbfs-mb1": {
+        "profit": -4119217.2,
+        "outs": 0,
+        "avg_wip": 953.5225,
+        "e_setups_per_shift": 0.0033333333333333335,
+        "refused": 0
+      },
+      "fbfs-mb1-camp2": {
+        "profit": -4119217.2,
+        "outs": 0,
+        "avg_wip": 953.5225,
+        "e_setups_per_shift": 0.0033333333333333335,
+        "refused": 0
+      },
+      "fbfs-mb1-camp3": {
+        "profit": -4119217.2,
+        "outs": 0,
+        "avg_wip": 953.5225,
+        "e_setups_per_shift": 0.0033333333333333335,
+        "refused": 0
+      },
+      "fbfs-mb1-camp4": {
+        "profit": -4119217.2,
+        "outs": 0,
+        "avg_wip": 953.5225,
+        "e_setups_per_shift": 0.0033333333333333335,
+        "refused": 0
+      },
+      "fbfs-mb1-camp6": {
+        "profit": -4119217.2,
+        "outs": 0,
+        "avg_wip": 953.5225,
+        "e_setups_per_shift": 0.0033333333333333335,
+        "refused": 0
+      },
+      "fbfs-mb1-camp8": {
+        "profit": -4119217.2,
+        "outs": 0,
+        "avg_wip": 953.5225,
+        "e_setups_per_shift": 0.0033333333333333335,
+        "refused": 0
+      },
+      "fbfs-mb1-camp12": {
+        "profit": -4119217.2,
+        "outs": 0,
+        "avg_wip": 953.5225,
+        "e_setups_per_shift": 0.0033333333333333335,
+        "refused": 0
+      }
+    },
+    "best_rule": "lbfs-mb3",
+    "grad-cold": {
+      "profit": -891896.6000000001,
+      "outs": 1587,
+      "avg_wip": 206.4575462962963,
+      "e_setups_per_shift": 3.84,
+      "refused": 163663,
+      "wall_s": 911.8
+    }
+  }
+]

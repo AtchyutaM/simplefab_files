@@ -1,0 +1,50 @@
+=== run 20261112-105651_minifab_demand_cpsat ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "PEAK_145", "warmup": 14, "budget": 60.0, "workers": 8, "seed": 0, "hint": "best-rule", "grad_run": "20261112-105527_minifab_demand_check", "grad_wall": 88.5, "lp": "", "cp_params": "", "lp_params": ""}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+pattern PEAK_145 [36, 36, 135, 135] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+open state (reference sim): buffers {1: 1, 2: 0, 3: 1, 4: 0, 5: 1, 6: 0}, in flight [('A', 1, 3, 0, 2037), ('B', 5, 3, 0, 2055), ('E', 3, 1, 2, 2030)], E configured for S3, FG 4
+
+schedules, each scored by the reference sim, the tensor sim and the pinned CP-SAT model:
+  Commander (lbfs-mb3)               reference $ 15,446.03  tensor $ 15,446.03  CP-SAT pinned $ 15,446.03  agree
+  best rule fbfs-mb1-camp6-L14-N36   reference $ 17,766.70  tensor $ 17,766.70  CP-SAT pinned $ 17,766.70  agree
+  gradient seed0 (20261112-105527)   reference $ 14,295.68  tensor $ 14,295.68  CP-SAT pinned $ 14,295.68  agree
+  gradient seed1 (20261112-105527)   reference $ 14,014.76  tensor $ 14,014.76  CP-SAT pinned $ 14,014.76  agree
+
+CP-SAT model: {'variables': 185472, 'constraints': 179424} (built in 1.0s); 8 workers, budget 60s, hint: best-rule
+CPU time 436s over 60s wall
+machine load during the solve: mean 5.34, max 7.15 (13 samples, 18 CPUs; 8 workers)
+status FEASIBLE, wall 60s of 60s
+  CP-SAT incumbent: model $17,770.12, reference $17,770.12, tensor $17,770.12, refused 0: agree
+
+  dual bound $22,785.82 (log's last bound line $22,785.82)
+  ceiling (ship all, unavoidable production) $19,365.00; the tighter of the two is the certified upper bound: $19,365.00
+
+                                           profit  of bound  gap to bound
+  Commander                             15,446.03    79.76%        20.24%
+  best rule fbfs-mb1-camp6-L14-N36      17,766.70    91.75%         8.25%
+  gradient, median of 2 seeds           14,155.22    73.10%        26.90%
+  gradient, best seed (seed0)           14,295.68    73.82%        26.18%
+  CP-SAT incumbent at 30s               17,767.56    91.75%         8.25%
+  CP-SAT incumbent at 60s               17,770.12    91.76%         8.24%
+  CP-SAT incumbent at 88s               17,770.12    91.76%         8.24%
+  CP-SAT incumbent at 300s              17,770.12    91.76%         8.24%
+
+  CP-SAT incumbent first beats the gradient's best seed at 6s; its median at 6s (one gradient run: 88s on 1 process; CP-SAT: 8 workers)
+  CP-SAT window terms: revenue 27,360.00, production 7,995.00, wip 354.82, fg 1,240.05, backorder 0.00
+  reference terms:     revenue 27,360.00, production 7,995.00, wip_step 354.82, inventory 1,240.05, backorder 0.00
+>>> PEAK_145 W=14, 60s, hint best-rule: CP-SAT $17,770 (bound $22,786, gap 22.01%); gradient best $14,296 (73.8% of bound), best rule $17,767 (91.7%); CP-SAT beats gradient best at 6s; sims agree True
+=== done in 75.8s ===
