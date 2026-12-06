@@ -1,0 +1,16 @@
+=== run 20261115-111255_minifab_setup_price_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"warmup": 14}
+ALTERNATING_92   flips changing E's setups  1054: full 69.8%, half 70.1%, bar 75.6%
+PEAK_100         flips changing E's setups  1001: full 50.7%, half 49.6%, bar 58.8%
+PEAK_110         flips changing E's setups   898: full 64.3%, half 63.8%, bar 70.2%
+PEAK_120         flips changing E's setups   972: full 61.6%, half 63.4%, bar 57.1%
+PEAK_145         flips changing E's setups  1044: full 56.0%, half 55.5%, bar 74.0%
+SHAPE_LPLP       flips changing E's setups  1036: full 62.7%, half 63.0%, bar 66.8%
+SHAPE_LPPL       flips changing E's setups  1072: full 52.9%, half 53.8%, bar 67.9%
+SHAPE_PPLL       flips changing E's setups  1015: full 57.4%, half 57.7%, bar 66.5%
+RANDOM_0         flips changing E's setups   993: full 63.4%, half 61.2%, bar 59.5%
+RANDOM_1         flips changing E's setups  1019: full 55.0%, half 55.4%, bar 82.4%
+RANDOM_2         flips changing E's setups   855: full 52.4%, half 50.3%, bar 65.6%
+>>> SP1 FAILED: the price's setup-count gradient predicts the sign of E's setup change on 58.8% of 10,959 flips (bar 59.0%); last step held fixed: 58.6%
+=== done in 9.7s ===

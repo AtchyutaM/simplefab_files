@@ -1,0 +1,53 @@
+=== run 20261115-101651_minifab_setup_grad_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL", "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"], "warmup": 14, "n_ctrl": 1000, "n_busy": 200, "seed": 0}
+ALTERNATING_92   g3 seed 0, $18,597.66 (matches); E set-ups 298; flips E 2380, ctrl 1000, busy 200 (moved 0); 10s
+    E_setup    moved  1054: agree default 58.0%, setup_grad 56.4%, bar 74.7%; rho +0.08 / +0.08
+    E_nosetup  moved   786: agree default 66.2%, setup_grad 65.6%, bar 54.1%; rho +0.20 / +0.18
+    ctrl       moved   242: agree default 60.3%, setup_grad 60.3%, bar 62.8%; rho +0.17 / +0.17
+PEAK_100         g3 seed 2, $18,948.78 (matches); E set-ups 352; flips E 2126, ctrl 1000, busy 200 (moved 0); 9s
+    E_setup    moved  1001: agree default 56.5%, setup_grad 58.2%, bar 58.3%; rho +0.04 / +0.07
+    E_nosetup  moved   640: agree default 64.5%, setup_grad 60.9%, bar 59.1%; rho +0.16 / +0.13
+    ctrl       moved   211: agree default 52.1%, setup_grad 52.1%, bar 66.8%; rho -0.09 / -0.09
+PEAK_110         g3 seed 0, $18,835.93 (matches); E set-ups 302; flips E 2430, ctrl 1000, busy 200 (moved 0); 10s
+    E_setup    moved   897: agree default 59.3%, setup_grad 58.5%, bar 54.7%; rho +0.19 / +0.20
+    E_nosetup  moved   809: agree default 65.8%, setup_grad 65.5%, bar 58.2%; rho +0.12 / +0.13
+    ctrl       moved   240: agree default 69.6%, setup_grad 69.6%, bar 67.1%; rho +0.48 / +0.48
+PEAK_120         g3 seed 2, $18,745.60 (matches); E set-ups 318; flips E 2272, ctrl 1000, busy 200 (moved 0); 9s
+    E_setup    moved   972: agree default 45.8%, setup_grad 45.6%, bar 77.0%; rho -0.14 / -0.14
+    E_nosetup  moved   780: agree default 64.5%, setup_grad 64.9%, bar 62.1%; rho +0.02 / +0.04
+    ctrl       moved   235: agree default 60.9%, setup_grad 60.9%, bar 63.4%; rho +0.09 / +0.09
+PEAK_145         g3 seed 1, $18,091.20 (matches); E set-ups 274; flips E 2390, ctrl 1000, busy 200 (moved 0); 10s
+    E_setup    moved  1044: agree default 61.8%, setup_grad 59.7%, bar 69.0%; rho +0.31 / +0.28
+    E_nosetup  moved   795: agree default 72.1%, setup_grad 69.7%, bar 56.1%; rho +0.27 / +0.24
+    ctrl       moved   225: agree default 57.3%, setup_grad 57.3%, bar 60.0%; rho +0.02 / +0.02
+SHAPE_LPLP       g3 seed 1, $18,770.59 (matches); E set-ups 330; flips E 2140, ctrl 1000, busy 200 (moved 0); 9s
+    E_setup    moved  1036: agree default 53.7%, setup_grad 54.2%, bar 82.3%; rho +0.08 / +0.09
+    E_nosetup  moved   657: agree default 61.0%, setup_grad 61.3%, bar 58.9%; rho -0.00 / -0.00
+    ctrl       moved   253: agree default 61.7%, setup_grad 61.7%, bar 61.7%; rho +0.09 / +0.09
+SHAPE_LPPL       g3 seed 0, $17,939.78 (matches); E set-ups 307; flips E 2458, ctrl 1000, busy 200 (moved 0); 10s
+    E_setup    moved  1072: agree default 40.3%, setup_grad 41.4%, bar 65.9%; rho -0.14 / -0.13
+    E_nosetup  moved   685: agree default 66.4%, setup_grad 65.7%, bar 54.7%; rho +0.15 / +0.14
+    ctrl       moved   238: agree default 61.3%, setup_grad 61.3%, bar 64.7%; rho +0.07 / +0.07
+SHAPE_PPLL       g3 seed 2, $13,442.73 (matches); E set-ups 332; flips E 2234, ctrl 1000, busy 200 (moved 0); 9s
+    E_setup    moved  1015: agree default 47.8%, setup_grad 48.0%, bar 69.8%; rho -0.15 / -0.14
+    E_nosetup  moved   709: agree default 66.4%, setup_grad 67.1%, bar 59.0%; rho +0.16 / +0.20
+    ctrl       moved   231: agree default 56.3%, setup_grad 56.3%, bar 62.3%; rho +0.06 / +0.06
+RANDOM_0         g3 seed 0, $17,158.40 (matches); E set-ups 328; flips E 2232, ctrl 1000, busy 200 (moved 0); 9s
+    E_setup    moved   993: agree default 62.1%, setup_grad 60.1%, bar 62.3%; rho +0.31 / +0.30
+    E_nosetup  moved   707: agree default 65.5%, setup_grad 62.1%, bar 50.5%; rho +0.24 / +0.16
+    ctrl       moved   214: agree default 57.0%, setup_grad 57.0%, bar 58.4%; rho +0.08 / +0.08
+RANDOM_1         g3 seed 0, $17,759.80 (matches); E set-ups 304; flips E 2310, ctrl 1000, busy 200 (moved 0); 9s
+    E_setup    moved  1018: agree default 58.7%, setup_grad 57.9%, bar 80.1%; rho +0.15 / +0.14
+    E_nosetup  moved   677: agree default 71.3%, setup_grad 69.4%, bar 58.1%; rho +0.21 / +0.19
+    ctrl       moved   230: agree default 53.5%, setup_grad 53.5%, bar 62.2%; rho -0.11 / -0.11
+RANDOM_2         g3 seed 2, $17,376.62 (matches); E set-ups 312; flips E 2742, ctrl 1000, busy 200 (moved 0); 10s
+    E_setup    moved   855: agree default 61.6%, setup_grad 61.5%, bar 73.0%; rho +0.20 / +0.20
+    E_nosetup  moved   889: agree default 71.1%, setup_grad 70.1%, bar 56.5%; rho +0.21 / +0.22
+    ctrl       moved   202: agree default 58.9%, setup_grad 58.9%, bar 57.9%; rho +0.32 / +0.32
+POOLED E_setup    moved  10957: agree default 54.9%, setup_grad 54.5%, bar 69.9%; rho +0.03 / +0.03
+POOLED E_nosetup  moved   8134: agree default 67.0%, setup_grad 65.9%, bar 57.0%; rho +0.15 / +0.15
+POOLED ctrl       moved   2521: agree default 59.1%, setup_grad 59.1%, bar 62.6%; rho +0.10 / +0.10
+verdict {'C0': True, 'C0_failures': [], 'K1': False, 'K2': True, 'P1': True, 'P2': False, 'P2_patterns_better': 4, 'P3': False}; load {'load_mean': 3.19, 'load_max': 4.36, 'samples': 22, 'cpus': 18}
+>>> setup_grad sign test, 11 patterns: set-up-changing E flips agree 54.5% vs default 54.9% (bar 69.9%); C0 held, K1 FAILED, K2 held
+=== done in 107.3s ===

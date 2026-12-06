@@ -1,0 +1,934 @@
+{
+  "patterns": {
+    "ALTERNATING_92": {
+      "best_rule": "fbfs-mb2-camp6-L14",
+      "g3_seed": 0,
+      "runs": {
+        "as is": {
+          "rule_profit": 18074.9875,
+          "rule_setups": 9.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 881.6524999999999,
+            "inventory": 408.36,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 18597.656833333334,
+          "g3_setups": 247.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8055.0,
+            "wip_step": 622.4365,
+            "inventory": 84.90666666666665,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_refused": 28094.0
+        },
+        "none": {
+          "rule_profit": 18074.5265,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 870.7935,
+            "inventory": 419.67999999999995,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 17723.66216666667,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 26000.0,
+            "production": 7626.0,
+            "wip_step": 279.0845,
+            "inventory": 371.25333333333333,
+            "backorder": 0.0,
+            "shipped": 325.0
+          },
+          "g3_refused": 28165.0
+        },
+        "+1 tick": {
+          "rule_profit": 18076.083,
+          "rule_setups": 9.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 886.157,
+            "inventory": 402.76,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 17977.646833333332,
+          "g3_setups": 271.0,
+          "g3_terms": {
+            "revenue": 26720.0,
+            "production": 7938.0,
+            "wip_step": 692.5365,
+            "inventory": 96.66666666666664,
+            "backorder": 15.149999999999999,
+            "shipped": 334.0
+          },
+          "g3_refused": 28117.0
+        }
+      },
+      "rule_logged": 18074.9875,
+      "g3_logged": 18597.65683333334,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": -0.05122222222214785,
+      "rule_marginal_per_setup": -0.24344444444432156,
+      "g3_avg_per_setup": -3.538439946018889,
+      "rule_setup_dollars": -0.4609999999993306,
+      "g3_setup_dollars": -873.9946666666656
+    },
+    "PEAK_100": {
+      "best_rule": "fbfs-mb2-L3-N15",
+      "g3_seed": 2,
+      "runs": {
+        "as is": {
+          "rule_profit": 19254.399833333333,
+          "rule_setups": 59.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 75.01350000000001,
+            "inventory": 35.58666666666666,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 18948.779,
+          "g3_setups": 301.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8046.0,
+            "wip_step": 331.801,
+            "inventory": 0.7199999999999989,
+            "backorder": 32.699999999999996,
+            "shipped": 342.0
+          },
+          "g3_refused": 29065.0
+        },
+        "none": {
+          "rule_profit": 19124.672000000002,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27200.0,
+            "production": 7962.0,
+            "wip_step": 74.36800000000001,
+            "inventory": 38.959999999999994,
+            "backorder": 0.0,
+            "shipped": 340.0
+          },
+          "g3_profit": 18868.885666666665,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8121.0,
+            "wip_step": 332.08099999999996,
+            "inventory": 1.1333333333333258,
+            "backorder": 36.9,
+            "shipped": 342.0
+          },
+          "g3_refused": 29052.0
+        },
+        "+1 tick": {
+          "rule_profit": 19252.793166666666,
+          "rule_setups": 57.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 77.1135,
+            "inventory": 35.09333333333332,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 18150.855,
+          "g3_setups": 313.0,
+          "g3_terms": {
+            "revenue": 26480.0,
+            "production": 7929.0,
+            "wip_step": 342.545,
+            "inventory": 0.0,
+            "backorder": 57.599999999999994,
+            "shipped": 331.0
+          },
+          "g3_refused": 29086.0
+        }
+      },
+      "rule_logged": 19254.399833333333,
+      "g3_logged": 18948.779,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": -2.1987768361581463,
+      "rule_marginal_per_setup": 0.0544632768361549,
+      "g3_avg_per_setup": -0.2654263565891476,
+      "rule_setup_dollars": -129.72783333333064,
+      "g3_setup_dollars": -79.89333333333343
+    },
+    "PEAK_110": {
+      "best_rule": "fbfs-mb1-camp6-L3-N24",
+      "g3_seed": 0,
+      "runs": {
+        "as is": {
+          "rule_profit": 19168.392499999998,
+          "rule_setups": 41.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 180.85749999999996,
+            "inventory": 0.0,
+            "backorder": 15.749999999999998,
+            "shipped": 342.0
+          },
+          "g3_profit": 18835.934666666668,
+          "g3_setups": 251.0,
+          "g3_terms": {
+            "revenue": 27280.0,
+            "production": 7998.0,
+            "wip_step": 414.452,
+            "inventory": 31.61333333333333,
+            "backorder": 0.0,
+            "shipped": 341.0
+          },
+          "g3_refused": 28815.0
+        },
+        "none": {
+          "rule_profit": 19185.269,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 179.13099999999997,
+            "inventory": 0.0,
+            "backorder": 0.6,
+            "shipped": 342.0
+          },
+          "g3_profit": 18800.823333333334,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 27280.0,
+            "production": 7998.0,
+            "wip_step": 413.43,
+            "inventory": 67.74666666666666,
+            "backorder": 0.0,
+            "shipped": 341.0
+          },
+          "g3_refused": 28815.0
+        },
+        "+1 tick": {
+          "rule_profit": 18927.3335,
+          "rule_setups": 45.0,
+          "rule_terms": {
+            "revenue": 27120.0,
+            "production": 7989.0,
+            "wip_step": 185.66649999999996,
+            "inventory": 0.0,
+            "backorder": 18.0,
+            "shipped": 339.0
+          },
+          "g3_profit": 17363.0275,
+          "g3_setups": 301.0,
+          "g3_terms": {
+            "revenue": 25840.0,
+            "production": 7932.0,
+            "wip_step": 491.7625,
+            "inventory": 4.159999999999997,
+            "backorder": 49.05,
+            "shipped": 323.0
+          },
+          "g3_refused": 28833.0
+        }
+      },
+      "rule_logged": 19168.392499999998,
+      "g3_logged": 18835.934666666668,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": 0.411621951219564,
+      "rule_marginal_per_setup": 11.758975609755973,
+      "g3_avg_per_setup": -0.13988579017264616,
+      "rule_setup_dollars": 16.876500000002125,
+      "g3_setup_dollars": -35.11133333333419
+    },
+    "PEAK_120": {
+      "best_rule": "fbfs-mb1-L7-N18",
+      "g3_seed": 2,
+      "runs": {
+        "as is": {
+          "rule_profit": 18893.986333333334,
+          "rule_setups": 51.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 111.387,
+            "inventory": 359.62666666666667,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 18745.60316666667,
+          "g3_setups": 267.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8055.0,
+            "wip_step": 438.7534999999999,
+            "inventory": 118.09333333333332,
+            "backorder": 2.55,
+            "shipped": 342.0
+          },
+          "g3_refused": 28492.0
+        },
+        "none": {
+          "rule_profit": 18855.909000000003,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 100.851,
+            "inventory": 408.24,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 18557.79366666667,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8226.0,
+            "wip_step": 378.193,
+            "inventory": 198.01333333333332,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_refused": 28464.0
+        },
+        "+1 tick": {
+          "rule_profit": 18382.5125,
+          "rule_setups": 66.0,
+          "rule_terms": {
+            "revenue": 26800.0,
+            "production": 7941.0,
+            "wip_step": 115.9275,
+            "inventory": 360.56,
+            "backorder": 0.0,
+            "shipped": 335.0
+          },
+          "g3_profit": 17807.265333333333,
+          "g3_setups": 285.0,
+          "g3_terms": {
+            "revenue": 26320.0,
+            "production": 7896.0,
+            "wip_step": 445.65799999999996,
+            "inventory": 165.82666666666665,
+            "backorder": 5.25,
+            "shipped": 329.0
+          },
+          "g3_refused": 28522.0
+        }
+      },
+      "rule_logged": 18893.986333333334,
+      "g3_logged": 18745.603166666668,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": -0.7466143790849196,
+      "rule_marginal_per_setup": 20.05779738562092,
+      "g3_avg_per_setup": -0.7034063670412098,
+      "rule_setup_dollars": -38.0773333333309,
+      "g3_setup_dollars": -187.80950000000303
+    },
+    "PEAK_145": {
+      "best_rule": "fbfs-mb1-camp6-L14-N36",
+      "g3_seed": 1,
+      "runs": {
+        "as is": {
+          "rule_profit": 17766.704833333333,
+          "rule_setups": 45.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 357.0684999999999,
+            "inventory": 1241.2266666666667,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 18091.203333333335,
+          "g3_setups": 223.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8079.0,
+            "wip_step": 788.4900000000001,
+            "inventory": 401.3066666666667,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_refused": 28467.0
+        },
+        "none": {
+          "rule_profit": 17735.179500000002,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 346.54049999999995,
+            "inventory": 1283.28,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 17893.9945,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8100.0,
+            "wip_step": 739.2455,
+            "inventory": 626.76,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_refused": 28463.0
+        },
+        "+1 tick": {
+          "rule_profit": 17749.6955,
+          "rule_setups": 41.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 370.82449999999994,
+            "inventory": 1244.48,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 16621.672166666667,
+          "g3_setups": 278.0,
+          "g3_terms": {
+            "revenue": 26000.0,
+            "production": 8043.0,
+            "wip_step": 805.6345000000001,
+            "inventory": 529.6933333333333,
+            "backorder": 0.0,
+            "shipped": 325.0
+          },
+          "g3_refused": 28480.0
+        }
+      },
+      "rule_logged": 17766.704833333333,
+      "g3_logged": 18091.20333333333,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": -0.700562962962916,
+      "rule_marginal_per_setup": 0.7559703703702932,
+      "g3_avg_per_setup": -0.8843445440956683,
+      "rule_setup_dollars": -31.52533333333122,
+      "g3_setup_dollars": -197.20883333333404
+    },
+    "SHAPE_LPLP": {
+      "best_rule": "fbfs-mb2-camp6-L7-N15",
+      "g3_seed": 1,
+      "runs": {
+        "as is": {
+          "rule_profit": 18916.116166666667,
+          "rule_setups": 53.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 77.3505,
+            "inventory": 371.5333333333333,
+            "backorder": 0.0,
+            "shipped": 342.0
+          },
+          "g3_profit": 18770.589000000004,
+          "g3_setups": 279.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8082.0,
+            "wip_step": 336.541,
+            "inventory": 137.32,
+            "backorder": 33.55,
+            "shipped": 342.0
+          },
+          "g3_refused": 28697.0
+        },
+        "none": {
+          "rule_profit": 18909.1675,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 77.0925,
+            "inventory": 377.84,
+            "backorder": 0.8999999999999999,
+            "shipped": 342.0
+          },
+          "g3_profit": 18660.137000000002,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8109.0,
+            "wip_step": 328.60299999999995,
+            "inventory": 223.95999999999998,
+            "backorder": 38.3,
+            "shipped": 342.0
+          },
+          "g3_refused": 28694.0
+        },
+        "+1 tick": {
+          "rule_profit": 18832.909833333335,
+          "rule_setups": 53.0,
+          "rule_terms": {
+            "revenue": 27280.0,
+            "production": 7986.0,
+            "wip_step": 78.8635,
+            "inventory": 382.22666666666663,
+            "backorder": 0.0,
+            "shipped": 341.0
+          },
+          "g3_profit": 17816.624,
+          "g3_setups": 329.0,
+          "g3_terms": {
+            "revenue": 26320.0,
+            "production": 7884.0,
+            "wip_step": 340.586,
+            "inventory": 142.83999999999997,
+            "backorder": 135.95,
+            "shipped": 329.0
+          },
+          "g3_refused": 28739.0
+        }
+      },
+      "rule_logged": 18916.116166666667,
+      "g3_logged": 18770.589,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": -0.1311069182390023,
+      "rule_marginal_per_setup": 3.139861635220065,
+      "g3_avg_per_setup": -0.3958853046595023,
+      "rule_setup_dollars": -6.948666666667123,
+      "g3_setup_dollars": -110.45200000000114
+    },
+    "SHAPE_LPPL": {
+      "best_rule": "fbfs-mb1-camp6-L14-N24",
+      "g3_seed": 0,
+      "runs": {
+        "as is": {
+          "rule_profit": 18824.358666666667,
+          "rule_setups": 47.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 186.81799999999998,
+            "inventory": 295.37333333333333,
+            "backorder": 58.449999999999996,
+            "shipped": 342.0
+          },
+          "g3_profit": 17939.782833333335,
+          "g3_setups": 256.0,
+          "g3_terms": {
+            "revenue": 27120.0,
+            "production": 7962.0,
+            "wip_step": 285.3005,
+            "inventory": 58.466666666666654,
+            "backorder": 874.4499999999999,
+            "shipped": 339.0
+          },
+          "g3_refused": 28418.0
+        },
+        "none": {
+          "rule_profit": 18807.547500000004,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 177.67249999999996,
+            "inventory": 328.28,
+            "backorder": 51.49999999999999,
+            "shipped": 342.0
+          },
+          "g3_profit": 18069.979666666666,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 27280.0,
+            "production": 8004.0,
+            "wip_step": 268.697,
+            "inventory": 51.773333333333326,
+            "backorder": 885.55,
+            "shipped": 341.0
+          },
+          "g3_refused": 28410.0
+        },
+        "+1 tick": {
+          "rule_profit": 18733.6895,
+          "rule_setups": 53.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 194.7805,
+            "inventory": 295.68,
+            "backorder": 140.85,
+            "shipped": 342.0
+          },
+          "g3_profit": 17356.893166666665,
+          "g3_setups": 277.0,
+          "g3_terms": {
+            "revenue": 26800.0,
+            "production": 7854.0,
+            "wip_step": 307.3635,
+            "inventory": 33.89333333333333,
+            "backorder": 1247.85,
+            "shipped": 335.0
+          },
+          "g3_refused": 28434.0
+        }
+      },
+      "rule_logged": 18824.358666666667,
+      "g3_logged": 17939.782833333335,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": -0.3576843971630374,
+      "rule_marginal_per_setup": 3.8582624113475137,
+      "g3_avg_per_setup": 0.5085813802083266,
+      "rule_setup_dollars": -16.811166666662757,
+      "g3_setup_dollars": 130.1968333333316
+    },
+    "SHAPE_PPLL": {
+      "best_rule": "fbfs-mb3-camp6-L0-N18",
+      "g3_seed": 2,
+      "runs": {
+        "as is": {
+          "rule_profit": 16656.856499999998,
+          "rule_setups": 43.0,
+          "rule_terms": {
+            "revenue": 27200.0,
+            "production": 7947.0,
+            "wip_step": 93.6435,
+            "inventory": 0.0,
+            "backorder": 2502.5,
+            "shipped": 340.0
+          },
+          "g3_profit": 13442.7275,
+          "g3_setups": 281.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8037.0,
+            "wip_step": 281.79249999999996,
+            "inventory": 0.6799999999999926,
+            "backorder": 5597.799999999999,
+            "shipped": 342.0
+          },
+          "g3_refused": 28769.0
+        },
+        "none": {
+          "rule_profit": 16696.7215,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27200.0,
+            "production": 7947.0,
+            "wip_step": 88.3285,
+            "inventory": 0.0,
+            "backorder": 2467.95,
+            "shipped": 340.0
+          },
+          "g3_profit": 13550.904999999999,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 26880.0,
+            "production": 7875.0,
+            "wip_step": 270.945,
+            "inventory": 0.0,
+            "backorder": 5183.15,
+            "shipped": 336.0
+          },
+          "g3_refused": 28796.0
+        },
+        "+1 tick": {
+          "rule_profit": 16574.8675,
+          "rule_setups": 43.0,
+          "rule_terms": {
+            "revenue": 27200.0,
+            "production": 7947.0,
+            "wip_step": 93.93249999999999,
+            "inventory": 0.0,
+            "backorder": 2584.2,
+            "shipped": 340.0
+          },
+          "g3_profit": 11311.303499999998,
+          "g3_setups": 293.0,
+          "g3_terms": {
+            "revenue": 26800.0,
+            "production": 7869.0,
+            "wip_step": 343.7965,
+            "inventory": 0.0,
+            "backorder": 7275.9,
+            "shipped": 335.0
+          },
+          "g3_refused": 28794.0
+        }
+      },
+      "rule_logged": 16656.856499999998,
+      "g3_logged": 13442.727500000055,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": 0.9270930232558512,
+      "rule_marginal_per_setup": 3.813441860465012,
+      "g3_avg_per_setup": 0.38497330960853365,
+      "rule_setup_dollars": 39.8650000000016,
+      "g3_setup_dollars": 108.17749999999796
+    },
+    "RANDOM_0": {
+      "best_rule": "fbfs-mb1-camp6-L7-N24",
+      "g3_seed": 0,
+      "runs": {
+        "as is": {
+          "rule_profit": 19061.486333333334,
+          "rule_setups": 55.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 184.91699999999997,
+            "inventory": 102.94666666666664,
+            "backorder": 15.649999999999999,
+            "shipped": 342.0
+          },
+          "g3_profit": 17158.402166666667,
+          "g3_setups": 277.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8064.0,
+            "wip_step": 346.9445,
+            "inventory": 0.05333333333332746,
+            "backorder": 1790.6,
+            "shipped": 342.0
+          },
+          "g3_refused": 29001.0
+        },
+        "none": {
+          "rule_profit": 19062.3475,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 177.67249999999996,
+            "inventory": 122.67999999999999,
+            "backorder": 2.3,
+            "shipped": 342.0
+          },
+          "g3_profit": 17231.435166666666,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 27360.0,
+            "production": 8091.0,
+            "wip_step": 332.07149999999996,
+            "inventory": 0.29333333333333655,
+            "backorder": 1705.1999999999998,
+            "shipped": 342.0
+          },
+          "g3_refused": 28994.0
+        },
+        "+1 tick": {
+          "rule_profit": 18973.109500000002,
+          "rule_setups": 53.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 194.7805,
+            "inventory": 107.55999999999999,
+            "backorder": 89.55,
+            "shipped": 342.0
+          },
+          "g3_profit": 15049.911500000002,
+          "g3_setups": 309.0,
+          "g3_terms": {
+            "revenue": 26480.0,
+            "production": 7923.0,
+            "wip_step": 446.38849999999996,
+            "inventory": 0.0,
+            "backorder": 3060.7,
+            "shipped": 331.0
+          },
+          "g3_refused": 29028.0
+        }
+      },
+      "rule_logged": 19061.486333333334,
+      "g3_logged": 17158.4021666667,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": 0.01565757575755759,
+      "rule_marginal_per_setup": 3.2137030303029777,
+      "g3_avg_per_setup": 0.26365703971118937,
+      "rule_setup_dollars": 0.8611666666656674,
+      "g3_setup_dollars": 73.03299999999945
+    },
+    "RANDOM_1": {
+      "best_rule": "fbfs-mb1-camp6-L7-N18",
+      "g3_seed": 0,
+      "runs": {
+        "as is": {
+          "rule_profit": 19032.51916666667,
+          "rule_setups": 53.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 108.3275,
+            "inventory": 28.253333333333316,
+            "backorder": 195.89999999999998,
+            "shipped": 342.0
+          },
+          "g3_profit": 17759.7965,
+          "g3_setups": 253.0,
+          "g3_terms": {
+            "revenue": 27280.0,
+            "production": 8052.0,
+            "wip_step": 242.3535,
+            "inventory": 0.0,
+            "backorder": 1225.85,
+            "shipped": 341.0
+          },
+          "g3_refused": 28831.0
+        },
+        "none": {
+          "rule_profit": 19072.021000000004,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 105.449,
+            "inventory": 32.27999999999999,
+            "backorder": 155.25,
+            "shipped": 342.0
+          },
+          "g3_profit": 17802.9225,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 27280.0,
+            "production": 8052.0,
+            "wip_step": 240.5775,
+            "inventory": 0.0,
+            "backorder": 1184.5,
+            "shipped": 341.0
+          },
+          "g3_refused": 28831.0
+        },
+        "+1 tick": {
+          "rule_profit": 18939.583000000002,
+          "rule_setups": 67.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 118.597,
+            "inventory": 31.11999999999999,
+            "backorder": 275.7,
+            "shipped": 342.0
+          },
+          "g3_profit": 15420.463,
+          "g3_setups": 294.0,
+          "g3_terms": {
+            "revenue": 25520.0,
+            "production": 7872.0,
+            "wip_step": 297.837,
+            "inventory": 0.0,
+            "backorder": 1929.6999999999998,
+            "shipped": 319.0
+          },
+          "g3_refused": 28855.0
+        }
+      },
+      "rule_logged": 19032.51916666667,
+      "g3_logged": 17759.7965,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": 0.7453176100629344,
+      "rule_marginal_per_setup": 3.507025157232694,
+      "g3_avg_per_setup": 0.1704584980237162,
+      "rule_setup_dollars": 39.501833333335526,
+      "g3_setup_dollars": 43.126000000000204
+    },
+    "RANDOM_2": {
+      "best_rule": "fbfs-mb1-camp6-L3-N18",
+      "g3_seed": 2,
+      "runs": {
+        "as is": {
+          "rule_profit": 18992.275333333335,
+          "rule_setups": 49.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 104.898,
+            "inventory": 16.426666666666662,
+            "backorder": 251.39999999999998,
+            "shipped": 342.0
+          },
+          "g3_profit": 17376.623,
+          "g3_setups": 261.0,
+          "g3_terms": {
+            "revenue": 26480.0,
+            "production": 7776.0,
+            "wip_step": 292.127,
+            "inventory": 0.0,
+            "backorder": 1035.25,
+            "shipped": 331.0
+          },
+          "g3_refused": 29038.0
+        },
+        "none": {
+          "rule_profit": 18946.79533333333,
+          "rule_setups": 0.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 105.058,
+            "inventory": 17.94666666666666,
+            "backorder": 295.2,
+            "shipped": 342.0
+          },
+          "g3_profit": 16501.803,
+          "g3_setups": 0.0,
+          "g3_terms": {
+            "revenue": 25600.0,
+            "production": 7749.0,
+            "wip_step": 290.597,
+            "inventory": 0.0,
+            "backorder": 1058.6,
+            "shipped": 320.0
+          },
+          "g3_refused": 29033.0
+        },
+        "+1 tick": {
+          "rule_profit": 18816.2285,
+          "rule_setups": 61.0,
+          "rule_terms": {
+            "revenue": 27360.0,
+            "production": 7995.0,
+            "wip_step": 114.5915,
+            "inventory": 15.679999999999993,
+            "backorder": 418.49999999999994,
+            "shipped": 342.0
+          },
+          "g3_profit": 16754.4255,
+          "g3_setups": 265.0,
+          "g3_terms": {
+            "revenue": 25920.0,
+            "production": 7599.0,
+            "wip_step": 324.92449999999997,
+            "inventory": 0.0,
+            "backorder": 1241.6499999999999,
+            "shipped": 324.0
+          },
+          "g3_refused": 29067.0
+        }
+      },
+      "rule_logged": 18992.275333333335,
+      "g3_logged": 17376.62300000002,
+      "rule_matches": true,
+      "g3_matches": true,
+      "rule_avg_per_setup": -0.9281632653061878,
+      "rule_marginal_per_setup": 7.185585034013624,
+      "g3_avg_per_setup": -3.3518007662835236,
+      "rule_setup_dollars": -45.4800000000032,
+      "g3_setup_dollars": -874.8199999999997
+    }
+  },
+  "medians": {
+    "rule_avg_per_setup": -0.1311069182390023,
+    "rule_marginal_per_setup": 3.507025157232694,
+    "g3_avg_per_setup": -0.2654263565891476
+  },
+  "replay_mismatches": 0
+}

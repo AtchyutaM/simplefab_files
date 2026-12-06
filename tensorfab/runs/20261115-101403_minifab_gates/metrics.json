@@ -1,0 +1,21 @@
+{
+  "suites": {
+    "differentiable sim": {
+      "module": "tensorfab.minifab.verify_diff",
+      "passed": 23,
+      "total": 23,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 24.8
+    },
+    "diff sim, setup_grad": {
+      "module": "tensorfab.minifab.verify_diff",
+      "passed": 27,
+      "total": 27,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 28.3
+    }
+  },
+  "all_ok": true
+}

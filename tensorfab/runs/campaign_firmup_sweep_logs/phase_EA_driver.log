@@ -1,0 +1,47 @@
+[13:13:41] campaign: 15 steps (phase EA)
+[13:13:41] EA-diag: diagnostic: weekly anatomy of the best rule and the cold g3, reference sim (est. 2 min; load 2.7)
+  -> ok exit 0, run 20261113-131341_minifab_early_demand
+     weekly anatomy of best rule vs g3 on 7 patterns; replay mismatches 0
+[13:13:43] EA-SHAPE_PPLL-p: gradient, seeds 0–2, initial idle scores from the weekly load profile, SHAPE_PPLL (est. 6 min; load 2.7)
+  -> ok exit 0, run 20261113-131343_minifab_demand_check
+     SHAPE_PPLL: gradient (profile init) vs best rule fbfs-mb3-camp6-L0-N18 $16,657: -2,009, -2,102, -2,303 over seeds [0, 1, 2]; reference sim agrees: True
+[13:18:16] EA-RANDOM_0-p: gradient, seeds 0–2, initial idle scores from the weekly load profile, RANDOM_0 (est. 6 min; load 2.93)
+  -> ok exit 0, run 20261113-131816_minifab_demand_check
+     RANDOM_0: gradient (profile init) vs best rule fbfs-mb1-camp6-L7-N24 $19,061: -1,140, -1,197, -988 over seeds [0, 1, 2]; reference sim agrees: True
+[13:22:48] EA-RANDOM_2-p: gradient, seeds 0–2, initial idle scores from the weekly load profile, RANDOM_2 (est. 6 min; load 3.39)
+  -> ok exit 0, run 20261113-132248_minifab_demand_check
+     RANDOM_2: gradient (profile init) vs best rule fbfs-mb1-camp6-L3-N18 $18,992: -733, -842, -1,112 over seeds [0, 1, 2]; reference sim agrees: True
+[13:27:34] EA-RANDOM_1-p: gradient, seeds 0–2, initial idle scores from the weekly load profile, RANDOM_1 (est. 6 min; load 3.98)
+  -> ok exit 0, run 20261113-132734_minifab_demand_check
+     RANDOM_1: gradient (profile init) vs best rule fbfs-mb1-camp6-L7-N18 $19,033: -1,102, -1,246, -1,223 over seeds [0, 1, 2]; reference sim agrees: True
+[13:32:11] EA-SHAPE_LPPL-p: gradient, seeds 0–2, initial idle scores from the weekly load profile, SHAPE_LPPL (est. 6 min; load 2.69)
+  -> ok exit 0, run 20261113-133211_minifab_demand_check
+     SHAPE_LPPL: gradient (profile init) vs best rule fbfs-mb1-camp6-L14-N24 $18,824: -909, -562, -841 over seeds [0, 1, 2]; reference sim agrees: True
+[13:36:43] EA-ALTERNATING_92-p: gradient, seeds 0–2, initial idle scores from the weekly load profile, ALTERNATING_92 (est. 6 min; load 3.24)
+  -> ok exit 0, run 20261113-133643_minifab_demand_check
+     ALTERNATING_92: gradient (profile init) vs best rule fbfs-mb2-camp6-L14 $18,075: +283, -454, +353 over seeds [0, 1, 2]; reference sim agrees: True
+[13:41:14] EA-PEAK_145-p: gradient, seeds 0–2, initial idle scores from the weekly load profile, PEAK_145 (est. 6 min; load 2.92)
+  -> ok exit 0, run 20261113-134115_minifab_demand_check
+     PEAK_145: gradient (profile init) vs best rule fbfs-mb1-camp6-L14-N36 $17,767: +67, +515, +50 over seeds [0, 1, 2]; reference sim agrees: True
+[13:45:46] EA-SHAPE_PPLL-r: gradient, seeds 0–2, warm start from the best rule, lr 0.01, SHAPE_PPLL (est. 6 min; load 2.85)
+  -> ok exit 0, run 20261113-134546_minifab_demand_check
+     SHAPE_PPLL: gradient (rule init) vs best rule fbfs-mb3-camp6-L0-N18 $16,657: +47, +0, +0 over seeds [0, 1, 2]; reference sim agrees: True
+[13:50:18] EA-RANDOM_0-r: gradient, seeds 0–2, warm start from the best rule, lr 0.01, RANDOM_0 (est. 6 min; load 2.95)
+  -> ok exit 0, run 20261113-135018_minifab_demand_check
+     RANDOM_0: gradient (rule init) vs best rule fbfs-mb1-camp6-L7-N24 $19,061: +0, +0, +0 over seeds [0, 1, 2]; reference sim agrees: True
+[13:54:51] EA-RANDOM_2-r: gradient, seeds 0–2, warm start from the best rule, lr 0.01, RANDOM_2 (est. 6 min; load 2.41)
+  -> ok exit 0, run 20261113-135452_minifab_demand_check
+     RANDOM_2: gradient (rule init) vs best rule fbfs-mb1-camp6-L3-N18 $18,992: +0, +0, +0 over seeds [0, 1, 2]; reference sim agrees: True
+[13:59:24] EA-RANDOM_1-r: gradient, seeds 0–2, warm start from the best rule, lr 0.01, RANDOM_1 (est. 6 min; load 2.93)
+  -> ok exit 0, run 20261113-135924_minifab_demand_check
+     RANDOM_1: gradient (rule init) vs best rule fbfs-mb1-camp6-L7-N18 $19,033: +0, +0, +0 over seeds [0, 1, 2]; reference sim agrees: True
+[14:03:57] EA-SHAPE_LPPL-r: gradient, seeds 0–2, warm start from the best rule, lr 0.01, SHAPE_LPPL (est. 6 min; load 3.25)
+  -> ok exit 0, run 20261113-140357_minifab_demand_check
+     SHAPE_LPPL: gradient (rule init) vs best rule fbfs-mb1-camp6-L14-N24 $18,824: +0, +0, +0 over seeds [0, 1, 2]; reference sim agrees: True
+[14:08:29] EA-ALTERNATING_92-r: gradient, seeds 0–2, warm start from the best rule, lr 0.01, ALTERNATING_92 (est. 6 min; load 2.72)
+  -> ok exit 0, run 20261113-140829_minifab_demand_check
+     ALTERNATING_92: gradient (rule init) vs best rule fbfs-mb2-camp6-L14 $18,075: +57, +69, +38 over seeds [0, 1, 2]; reference sim agrees: True
+[14:13:02] EA-PEAK_145-r: gradient, seeds 0–2, warm start from the best rule, lr 0.01, PEAK_145 (est. 6 min; load 2.42)
+  -> ok exit 0, run 20261113-141302_minifab_demand_check
+     PEAK_145: gradient (rule init) vs best rule fbfs-mb1-camp6-L14-N36 $17,767: +458, +460, +504 over seeds [0, 1, 2]; reference sim agrees: True
+[14:17:40] campaign finished: 0 step(s) failed or skipped

@@ -1,0 +1,19 @@
+=== run 20261115-114423_minifab_quota_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL", "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"], "warmup": 14, "n_pairs": 256, "sigma": 1.0, "seed": 0, "spread": "start"}
+ALTERNATING_92   fbfs-mb2-camp6-L14       rule $18,075, its plan $18,075 (reference $18,075); 80 nudges, 70 move profit, median |change| $37.6; A 65.7%, B 62.9%, bar 100.0%; rho A -0.79, B -0.81; one slope: A 0.14 s, B 1.47 s
+PEAK_100         fbfs-mb2-L3-N15          rule $19,254, its plan $19,169 (reference $19,169); 100 nudges, 98 move profit, median |change| $49.3; A 92.9%, B 15.3%, bar 62.2%; rho A +0.81, B -0.62; one slope: A 0.08 s, B 1.55 s
+PEAK_110         fbfs-mb1-camp6-L3-N24    rule $19,168, its plan $19,121 (reference $19,121); 89 nudges, 89 move profit, median |change| $44.5; A 62.9%, B 57.3%, bar 100.0%; rho A +0.38, B +0.29; one slope: A 0.14 s, B 1.48 s
+PEAK_120         fbfs-mb1-L7-N18          rule $18,894, its plan $18,871 (reference $18,871); 98 nudges, 98 move profit, median |change| $41.6; A 57.1%, B 56.1%, bar 100.0%; rho A -0.02, B -0.47; one slope: A 0.08 s, B 1.53 s
+PEAK_145         fbfs-mb1-camp6-L14-N36   rule $17,767, its plan $17,841 (reference $17,841); 89 nudges, 89 move profit, median |change| $41.5; A 59.6%, B 60.7%, bar 100.0%; rho A +0.27, B -0.19; one slope: A 0.14 s, B 1.49 s
+SHAPE_LPLP       fbfs-mb2-camp6-L7-N15    rule $18,916, its plan $18,914 (reference $18,914); 99 nudges, 98 move profit, median |change| $36.2; A 56.1%, B 55.1%, bar 100.0%; rho A -0.29, B -0.21; one slope: A 0.13 s, B 1.49 s
+SHAPE_LPPL       fbfs-mb1-camp6-L14-N24   rule $18,824, its plan $18,807 (reference $18,807); 95 nudges, 95 move profit, median |change| $42.4; A 56.8%, B 57.9%, bar 100.0%; rho A -0.46, B -0.53; one slope: A 0.14 s, B 1.49 s
+SHAPE_PPLL       fbfs-mb3-camp6-L0-N18    rule $16,657, its plan $16,553 (reference $16,553); 94 nudges, 38 move profit, median |change| $0.0; A 100.0%, B 21.1%, bar 100.0%; rho A +0.71, B +0.31; one slope: A 0.14 s, B 1.50 s
+RANDOM_0         fbfs-mb1-camp6-L7-N24    rule $19,061, its plan $18,981 (reference $18,981); 96 nudges, 96 move profit, median |change| $41.0; A 81.2%, B 70.8%, bar 75.0%; rho A +0.67, B +0.37; one slope: A 0.14 s, B 1.48 s
+RANDOM_1         fbfs-mb1-camp6-L7-N18    rule $19,033, its plan $19,003 (reference $19,003); 98 nudges, 98 move profit, median |change| $59.3; A 56.1%, B 54.1%, bar 100.0%; rho A +0.08, B -0.20; one slope: A 0.14 s, B 1.49 s
+RANDOM_2         fbfs-mb1-camp6-L3-N18    rule $18,992, its plan $18,939 (reference $18,939); 96 nudges, 96 move profit, median |change| $40.2; A 58.3%, B 57.3%, bar 100.0%; rho A -0.32, B -0.20; one slope: A 0.14 s, B 1.49 s
+POOLED A: 965 nudges that move profit, agree 66.1%, bar 91.2%, rho +0.25
+POOLED B: 965 nudges that move profit, agree 53.1%, bar 91.2%, rho -0.20
+verdict {'C0': True, 'C0_failures': [], 'Q1': True, 'Q1_count': 11, 'KA': False, 'KB': False, 'Q2': True, 'Q2_share': 0.9332688588007737, 'Q3': True, 'Q3_median': 44.2717500000017, 'Q4': False}; load {'load_mean': 5.64, 'load_max': 7.11, 'samples': 12, 'cpus': 18}
+>>> release-plan slopes, 11 patterns: A (differentiable rule) 66.1%, B (perturbation) 53.1%, bar 91.2%; KA FAILED, KB FAILED; C0 held
+=== done in 55.9s ===

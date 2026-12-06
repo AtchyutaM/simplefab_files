@@ -1,0 +1,32 @@
+{
+  "best_rule": "fbfs-mb2-L3-N15",
+  "best_rule_profit": 19254.399833333333,
+  "seeds": [
+    {
+      "revenue": 22400.0,
+      "production": 6738.0,
+      "wip": 294.0935,
+      "fg": 0.0,
+      "backorder": 1929.1999999999998,
+      "profit": 13438.7065,
+      "seed": 0,
+      "init": "mean",
+      "step0_best": 12095.6875,
+      "reference_profit": 13438.706500000011,
+      "invalid_requests": 28879,
+      "E_setups": 182.0,
+      "setup_price": 4.0,
+      "wall_s": 2.0,
+      "grad_wall_s": 1.7,
+      "grad_cpu_s": 3.3,
+      "load": {
+        "load_mean": 2.26,
+        "load_max": 2.26,
+        "samples": 1,
+        "cpus": 18
+      },
+      "vs_best_rule": -5815.693333333333
+    }
+  ],
+  "reference_agrees": true
+}

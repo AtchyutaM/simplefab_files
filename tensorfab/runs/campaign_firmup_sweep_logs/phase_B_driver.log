@@ -1,0 +1,26 @@
+[12:33:18] campaign: 8 steps (phase B)
+[12:33:18] B-RANDOM_1: LP bound only, interior point without crossover, RANDOM_1 (control: its phase S LP solved with crossover) (est. 7 min; load 2.28)
+  -> ok exit 0, run 20261113-123318_minifab_demand_cpsat
+     RANDOM_1 W=14: LP bound (HIGHS_LP) $19,279 vs ceiling $19,365; gradient best $17,760 = 92.1% of the upper bound, best rule 98.7%
+[12:38:32] B-SHAPE_LPLP: LP bound only, interior point without crossover, SHAPE_LPLP (control: its phase S LP solved with crossover) (est. 7 min; load 2.93)
+  -> ok exit 0, run 20261113-123832_minifab_demand_cpsat
+     SHAPE_LPLP W=14: LP bound (HIGHS_LP) $19,319 vs ceiling $19,365; gradient best $18,771 = 97.2% of the upper bound, best rule 97.9%
+[12:42:47] B-PEAK_100: LP bound only, interior point without crossover, PEAK_100 (est. 7 min; load 2.38)
+  -> ok exit 0, run 20261113-124247_minifab_demand_cpsat
+     PEAK_100 W=14: LP bound (HIGHS_LP) $19,365 vs ceiling $19,365; gradient best $19,004 = 98.1% of the upper bound, best rule 99.4%
+[12:46:49] B-PEAK_110: LP bound only, interior point without crossover, PEAK_110 (est. 7 min; load 2.46)
+  -> ok exit 0, run 20261113-124649_minifab_demand_cpsat
+     PEAK_110 W=14: LP bound (HIGHS_LP) $19,359 vs ceiling $19,365; gradient best $18,863 = 97.4% of the upper bound, best rule 99.0%
+[12:51:21] B-PEAK_120: LP bound only, interior point without crossover, PEAK_120 (est. 7 min; load 2.21)
+  -> ok exit 0, run 20261113-125121_minifab_demand_cpsat
+     PEAK_120 W=14: LP bound (HIGHS_LP) $19,329 vs ceiling $19,365; gradient best $18,765 = 97.1% of the upper bound, best rule 97.8%
+[12:55:31] B-SHAPE_LPPL: LP bound only, interior point without crossover, SHAPE_LPPL (est. 7 min; load 2.58)
+  -> ok exit 0, run 20261113-125532_minifab_demand_cpsat
+     SHAPE_LPPL W=14: LP bound (HIGHS_LP) $19,228 vs ceiling $19,365; gradient best $17,987 = 93.5% of the upper bound, best rule 97.9%
+[13:00:16] B-RANDOM_0: LP bound only, interior point without crossover, RANDOM_0 (est. 7 min; load 3.01)
+  -> ok exit 0, run 20261113-130016_minifab_demand_cpsat
+     RANDOM_0 W=14: LP bound (HIGHS_LP) $19,316 vs ceiling $19,365; gradient best $17,822 = 92.3% of the upper bound, best rule 98.7%
+[13:06:55] B-RANDOM_2: LP bound only, interior point without crossover, RANDOM_2 (est. 7 min; load 2.53)
+  -> ok exit 0, run 20261113-130656_minifab_demand_cpsat
+     RANDOM_2 W=14: LP bound (HIGHS_LP) $19,304 vs ceiling $19,365; gradient best $18,145 = 94.0% of the upper bound, best rule 98.4%
+[13:11:58] campaign finished: 0 step(s) failed or skipped

@@ -1,0 +1,69 @@
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+relaxation: setup_grad=False, setup_price=0
+
+D1  hard-mode forward == exact tensor sim, tick by tick (20 shifts)
+  [PASS] random tapes, PM off, setups, cold start (default)  —  24/24 identical
+  [PASS] rule decisions, PM off, setups, cold start (default)  —  18/18 identical (6 rules x 3 rates)
+  [PASS] random tapes, PM on, setups, cold start  —  24/24 identical
+  [PASS] rule decisions, PM on, setups, cold start  —  18/18 identical (6 rules x 3 rates)
+  [PASS] random tapes, PM off, no setups  —  24/24 identical
+  [PASS] rule decisions, PM off, no setups  —  18/18 identical (6 rules x 3 rates)
+  [PASS] random tapes, PM on, no cold start, holding cost  —  24/24 identical
+  [PASS] rule decisions, PM on, no cold start, holding cost  —  18/18 identical (6 rules x 3 rates)
+  [PASS] in-graph profit == exact profit, PM on, no cold start, holding cost  —  max rel. error 1.6e-07 (float32 prices)
+
+D2  straight-through forward == hard forward, to the bit (10 shifts)
+  [PASS] PM off: 24 random score tapes at three idle biases  —  every state field, trace and profit identical
+  [PASS] PM on: 24 random score tapes at three idle biases  —  every state field, trace and profit identical
+
+D3  gradients: zero through the true dynamics, finite through the surrogate (10 shifts)
+  [PASS] hard-mode gradient is exactly zero  —  max |g| = 0.0e+00
+  [PASS] straight-through gradient is finite and non-zero  —  |g| = 2.65e+03, non-finite 0, first quarter of horizon holds 46%
+
+D4  the gradient reaches every real option, and only real options
+  [PASS] every real option on every machine has non-zero gradient  —  23/23 options
+  [PASS] padding options get exactly zero  —  max 0.0e+00 over 12 padding options
+  gradient mass by option (share of |g| per machine):
+    A: idle 20%, S1x1 20%, S1x2 14%, S1x3 11%, S5x1 13%, S5x2 10%, S5x3 11%
+    B: idle 21%, S1x1 20%, S1x2 13%, S1x3 12%, S5x1 12%, S5x2 10%, S5x3 12%
+    C: idle 34%, S2x1 31%, S4x1 35%
+    D: idle 30%, S2x1 30%, S4x1 39%
+    E: idle 35%, S3x1 35%, S6x1 30%
+
+D5  diagnostic: does the gradient predict single-decision flips? (4096 flips, 10 shifts)
+  167/4096 flips change the exact profit; the gradient's sign agrees on 66% of those. 44% of them lower profit, so always guessing the majority sign scores 56%: that, not 50%, is the bar
+
+D6  planted errors in the differentiable tick are caught by D1
+    caught: twins start in the wrong order
+    caught: lots gate uses > instead of >=
+    caught: job register not cleared at completion
+    caught: setup state never updated
+    caught: free gate ignores PM
+    caught: WIP-ticks miss lots inside machines
+    caught: spec error, A's step 5 one tick shorter
+    caught: spec error, E's setups removed
+  [PASS] planted errors caught  —  8/8
+
+D7  demand mode: forward exact, straight-through exact, gradients through every cost term
+  [PASS] hard forward == exact: random tapes, random demand/window/FG/prices  —  72/72 identical
+  [PASS] UNIFORM: in-graph window profit == exact window profit  —  max rel. error 1.3e-07; exact $17,707, $16,819, $18,788, $18,874
+  [PASS] ALTERNATING_92: in-graph window profit == exact window profit  —  max rel. error 6.3e-08; exact $16,465, $16,596, $17,459, $14,016
+  [PASS] hard forward == exact from the warmed fab: push, gated and late rules, 2 patterns  —  8/8 identical
+  [PASS] straight-through forward == hard forward, to the bit, in demand mode  —  every state field and profit
+  [PASS] gradient: zero in hard mode; finite, on every real option and no padding, in ST mode  —  |g| 1.99e+04
+  [PASS] every cost term (revenue, production, WIP, FG, backorder) has a finite, non-zero gradient  —  revenue 1.23e+04, production 1.14e+03, wip 1.54e+03, fg 635, backorder 7.12e+03
+
+23/23 gates passed

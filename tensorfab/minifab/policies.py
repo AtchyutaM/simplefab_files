@@ -82,14 +82,21 @@ class DispatchRule:
         return jnp.maximum(0, jnp.minimum(dem_term, cap_term)).astype(dt)
 
     def __call__(self, fab, s, pst):
-        sp, dt = self.spec, fab.dtype
+        dt = fab.dtype
         run_k, run_n, t = pst
         avail = s.b[:, :, 0]                                    # [B, S]
         if self.gated:
             avail = avail.at[:, 0].set(jnp.minimum(avail[:, 0], self.allowance(fab, s, t)))
-        busy = fab.busy(s)
+        acts, run_k, run_n, _ = self.core(avail, fab.busy(s), run_k, run_n, dt)
+        return acts, (run_k, run_n, t + 1)
+
+    def core(self, avail, busy, run_k, run_n, dt):
+        """The dispatch decision on given lot counts [B, S] and busy flags [B, M]:
+        (options [B, M], E's campaign state, step-1 lots started [B])."""
+        sp = self.spec
         B = avail.shape[0]
         steps_all = jnp.asarray(sp.step_of, dtype=dt)           # [M, K]
+        step1 = jnp.zeros((B,), dtype=dt)
         acts = []
         for m in range(sp.M):
             mb = int(sp.max_batch[m])
@@ -116,11 +123,54 @@ class DispatchRule:
             acts.append(jnp.where(chosen, 1 + slot * mb + lots - 1, 0).astype(dt))
             st = jnp.where(pick1, st1, st2)
             avail = avail - (jnp.arange(sp.n_steps, dtype=dt)[None, :] == st[:, None]).astype(dt) * lots[:, None]
+            step1 = step1 + jnp.where(st == 0, lots, 0).astype(dt)
             if m == self.e_idx:
                 same = chosen & (slot + 1 == run_k)
                 run_n = jnp.where(same, run_n + 1, jnp.where(chosen, 1, run_n))
                 run_k = jnp.where(chosen, slot + 1, run_k)
-        return jnp.stack(acts, axis=1), (run_k, run_n, t + 1)
+        return jnp.stack(acts, axis=1), run_k, run_n, step1
+
+
+class QuotaRule(DispatchRule):
+    """A dispatch rule whose release gate is a release PLAN: by tick t of the window it may have started at most
+    `allowed[b, t - t0]` lots at step 1 (an integer table, `release.allowed_table`), counting only its own step-1
+    starts from t0. Everything else (priority, batching, E campaigns) is the base rule, reacting to the fab each tick.
+    Matches `minifab.policies.QuotaPolicy` (the reference) exactly, as both read the same integer table."""
+
+    def __init__(self, spec: MiniFabSpec, allowed, t0: int, priority: str = "fbfs", min_batch: int = 1,
+                 e_campaign: Optional[int] = None):
+        super().__init__(spec, priority=priority, min_batch=min_batch, e_campaign=e_campaign)
+        self.gated = True
+        self.allowed = jnp.asarray(allowed, dtype=jnp.int32)               # [B, Hw] or [Hw]
+        if self.allowed.ndim == 1:
+            self.allowed = self.allowed[None, :]
+        self.t0 = int(t0)
+
+    def init(self, fab, batch: int, t0: int = 0):
+        z = jnp.zeros((batch,), dtype=fab.dtype)
+        return z, z, jnp.full((batch,), t0, dtype=fab.dtype), z
+
+    def __call__(self, fab, s, pst):
+        Hw = self.allowed.shape[1]
+        i = jnp.clip(pst[2][0] - self.t0, 0, Hw - 1).astype(jnp.int32)
+        return self.step_with(fab, s, pst, self.allowed[:, i])
+
+    def step_with(self, fab, s, pst, allowed_t):
+        """One tick with this tick's allowance `allowed_t` [B] (cumulative step-1 starts allowed so far)."""
+        dt = fab.dtype
+        run_k, run_n, t, released = pst
+        cap = jnp.maximum(0, jnp.broadcast_to(allowed_t, released.shape).astype(dt) - released)
+        avail = s.b[:, :, 0]
+        avail = avail.at[:, 0].set(jnp.minimum(avail[:, 0], cap))
+        acts, run_k, run_n, step1 = self.core(avail, fab.busy(s), run_k, run_n, dt)
+        return acts, (run_k, run_n, t + 1, released + step1)
+
+
+def make_quota_rule(spec: MiniFabSpec, base_name: str, allowed, t0: int) -> QuotaRule:
+    """The base rule's dispatch (priority, min batch, E campaign) with its release gate replaced by a plan."""
+    from minifab.policies import parse_rule_name
+    p = parse_rule_name(base_name)
+    return QuotaRule(spec, allowed, t0, priority=p["priority"], min_batch=p["min_batch"], e_campaign=p["e_campaign"])
 
 
 def make_rule(spec: MiniFabSpec, name: str) -> DispatchRule:

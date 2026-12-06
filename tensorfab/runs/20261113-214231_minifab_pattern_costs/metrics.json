@@ -1,0 +1,330 @@
+{
+  "cases": {
+    "ALTERNATING_92@7": {
+      "pattern": "ALTERNATING_92",
+      "warmup": 7,
+      "grad_run": "20261112-113100_minifab_demand_check",
+      "best_rule": "fbfs-mb1-camp6-L14",
+      "profit": 18104.306833333336,
+      "logged": 18104.306833333332,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7932.0,
+        "wip": 0.0,
+        "wip_step": 944.1865000000014,
+        "inventory": 379.50666666666575,
+        "backorder": 0.0
+      },
+      "weekly": [
+        47,
+        47,
+        124,
+        124
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "ALTERNATING_92@10": {
+      "pattern": "ALTERNATING_92",
+      "warmup": 10,
+      "grad_run": "20261112-111620_minifab_demand_check",
+      "best_rule": "fbfs-mb1-camp6-L14",
+      "profit": 18088.4555,
+      "logged": 18088.4555,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7953.0,
+        "wip": 0.0,
+        "wip_step": 947.184500000001,
+        "inventory": 371.35999999999905,
+        "backorder": 0.0
+      },
+      "weekly": [
+        47,
+        47,
+        124,
+        124
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "ALTERNATING_92@14": {
+      "pattern": "ALTERNATING_92",
+      "warmup": 14,
+      "grad_run": "20261112-110121_minifab_demand_check",
+      "best_rule": "fbfs-mb2-camp6-L14",
+      "profit": 18074.987499999996,
+      "logged": 18074.9875,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 881.6525000000038,
+        "inventory": 408.35999999999933,
+        "backorder": 0.0
+      },
+      "weekly": [
+        47,
+        47,
+        124,
+        124
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "PEAK_100@14": {
+      "pattern": "PEAK_100",
+      "warmup": 14,
+      "grad_run": "20261112-193413_minifab_demand_check",
+      "best_rule": "fbfs-mb2-L3-N15",
+      "profit": 19254.399833333333,
+      "logged": 19254.399833333333,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 75.01350000000113,
+        "inventory": 35.58666666666754,
+        "backorder": 0.0
+      },
+      "weekly": [
+        78,
+        78,
+        93,
+        93
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "PEAK_110@14": {
+      "pattern": "PEAK_110",
+      "warmup": 14,
+      "grad_run": "20261112-210335_minifab_demand_check",
+      "best_rule": "fbfs-mb1-camp6-L3-N24",
+      "profit": 19168.3925,
+      "logged": 19168.392499999998,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 180.85750000000016,
+        "inventory": 0.0,
+        "backorder": 15.75
+      },
+      "weekly": [
+        68,
+        68,
+        103,
+        103
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "PEAK_120@14": {
+      "pattern": "PEAK_120",
+      "warmup": 14,
+      "grad_run": "20261112-223233_minifab_demand_check",
+      "best_rule": "fbfs-mb1-L7-N18",
+      "profit": 18893.986333333334,
+      "logged": 18893.986333333334,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 111.38700000000094,
+        "inventory": 359.6266666666684,
+        "backorder": 0.0
+      },
+      "weekly": [
+        59,
+        59,
+        112,
+        112
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "PEAK_145@14": {
+      "pattern": "PEAK_145",
+      "warmup": 14,
+      "grad_run": "20261113-000148_minifab_demand_check",
+      "best_rule": "fbfs-mb1-camp6-L14-N36",
+      "profit": 17766.704833333373,
+      "logged": 17766.704833333333,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 357.0684999999965,
+        "inventory": 1241.226666666632,
+        "backorder": 0.0
+      },
+      "weekly": [
+        36,
+        36,
+        135,
+        135
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "SHAPE_LPLP@14": {
+      "pattern": "SHAPE_LPLP",
+      "warmup": 14,
+      "grad_run": "20261113-010429_minifab_demand_check",
+      "best_rule": "fbfs-mb2-camp6-L7-N15",
+      "profit": 18916.11616666666,
+      "logged": 18916.116166666667,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 77.35049999999963,
+        "inventory": 371.5333333333427,
+        "backorder": 0.0
+      },
+      "weekly": [
+        47,
+        124,
+        47,
+        124
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "SHAPE_LPPL@14": {
+      "pattern": "SHAPE_LPPL",
+      "warmup": 14,
+      "grad_run": "20261113-021909_minifab_demand_check",
+      "best_rule": "fbfs-mb1-camp6-L14-N24",
+      "profit": 18824.358666666674,
+      "logged": 18824.358666666667,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 186.81799999999686,
+        "inventory": 295.37333333333186,
+        "backorder": 58.45000000000058
+      },
+      "weekly": [
+        47,
+        124,
+        124,
+        47
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "SHAPE_PPLL@14": {
+      "pattern": "SHAPE_PPLL",
+      "warmup": 14,
+      "grad_run": "20261113-034822_minifab_demand_check",
+      "best_rule": "fbfs-mb3-camp6-L0-N18",
+      "profit": 16656.856499999918,
+      "logged": 16656.856499999998,
+      "matches": true,
+      "costs": {
+        "revenue": 27200.0,
+        "production": 7947.0,
+        "wip": 0.0,
+        "wip_step": 93.64349999999891,
+        "inventory": 0.0,
+        "backorder": 2502.5000000000814
+      },
+      "weekly": [
+        124,
+        124,
+        47,
+        47
+      ],
+      "shipped": 340,
+      "unshipped_end": 2
+    },
+    "RANDOM_0@14": {
+      "pattern": "RANDOM_0",
+      "warmup": 14,
+      "grad_run": "20261113-045139_minifab_demand_check",
+      "best_rule": "fbfs-mb1-camp6-L7-N24",
+      "profit": 19061.486333333334,
+      "logged": 19061.486333333334,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 184.91700000000213,
+        "inventory": 102.9466666666671,
+        "backorder": 15.649999999999997
+      },
+      "weekly": [
+        63,
+        134,
+        89,
+        56
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "RANDOM_1@14": {
+      "pattern": "RANDOM_1",
+      "warmup": 14,
+      "grad_run": "20261113-062156_minifab_demand_check",
+      "best_rule": "fbfs-mb1-camp6-L7-N18",
+      "profit": 19032.519166666665,
+      "logged": 19032.51916666667,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 108.32750000000173,
+        "inventory": 28.253333333334965,
+        "backorder": 195.9000000000007
+      },
+      "weekly": [
+        87,
+        86,
+        126,
+        43
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    },
+    "RANDOM_2@14": {
+      "pattern": "RANDOM_2",
+      "warmup": 14,
+      "grad_run": "20261113-072543_minifab_demand_check",
+      "best_rule": "fbfs-mb1-camp6-L3-N18",
+      "profit": 18992.27533333334,
+      "logged": 18992.275333333335,
+      "matches": true,
+      "costs": {
+        "revenue": 27360.0,
+        "production": 7995.0,
+        "wip": 0.0,
+        "wip_step": 104.89799999999951,
+        "inventory": 16.426666666666733,
+        "backorder": 251.3999999999985
+      },
+      "weekly": [
+        79,
+        125,
+        49,
+        89
+      ],
+      "shipped": 342,
+      "unshipped_end": 0
+    }
+  },
+  "replay_mismatches": 0
+}

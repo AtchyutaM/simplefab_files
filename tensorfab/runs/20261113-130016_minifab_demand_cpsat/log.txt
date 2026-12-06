@@ -1,0 +1,44 @@
+=== run 20261113-130016_minifab_demand_cpsat ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "RANDOM_0", "warmup": 14, "budget": 0.0, "workers": 8, "seed": 0, "hint": "best-rule", "grad_run": "20261113-045139_minifab_demand_check", "grad_wall": 88.5, "lp": "HIGHS_LP", "cp_params": "", "lp_params": "solver=ipm\nrun_crossover=off"}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+pattern RANDOM_0 [63, 134, 89, 56] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+open state (reference sim): buffers {1: 1, 2: 0, 3: 1, 4: 0, 5: 1, 6: 0}, in flight [('A', 1, 3, 0, 2037), ('B', 5, 3, 0, 2055), ('E', 3, 1, 2, 2030)], E configured for S3, FG 4
+
+schedules, each scored by the reference sim, the tensor sim and the pinned CP-SAT model:
+  Commander (lbfs-mb3)               reference $ 18,009.36  tensor $ 18,009.36  CP-SAT pinned $ 18,009.36  agree
+  best rule fbfs-mb1-camp6-L7-N24    reference $ 19,061.49  tensor $ 19,061.49  CP-SAT pinned $ 19,061.49  agree
+  gradient seed0 (20261113-045139)   reference $ 17,158.40  tensor $ 17,158.40  CP-SAT pinned $ 17,158.40  agree
+  gradient seed1 (20261113-045139)   reference $ 16,770.80  tensor $ 16,770.80  CP-SAT pinned $ 16,770.80  agree
+  gradient seed2 (20261113-045139)   reference $ 16,634.02  tensor $ 16,634.02  CP-SAT pinned $ 16,634.02  agree
+  gradient seed3 (20261113-045139)   reference $ 17,624.97  tensor $ 17,624.97  CP-SAT pinned $ 17,624.97  agree
+  gradient seed4 (20261113-045139)   reference $ 17,166.89  tensor $ 17,166.89  CP-SAT pinned $ 17,166.89  agree
+  gradient seed5 (20261113-045139)   reference $ 17,822.35  tensor $ 17,822.35  CP-SAT pinned $ 17,822.35  agree
+  gradient seed6 (20261113-045139)   reference $ 16,846.00  tensor $ 16,846.00  CP-SAT pinned $ 16,846.00  agree
+  gradient seed7 (20261113-045139)   reference $ 17,175.41  tensor $ 17,175.41  CP-SAT pinned $ 17,175.41  agree
+  gradient seed8 (20261113-045139)   reference $ 16,304.67  tensor $ 16,304.67  CP-SAT pinned $ 16,304.67  agree
+  gradient seed9 (20261113-045139)   reference $ 17,544.78  tensor $ 17,544.78  CP-SAT pinned $ 17,544.78  agree
+
+CP-SAT model: {'variables': 185472, 'constraints': 179424} (built in 1.0s); 8 workers, budget 0s, hint: best-rule
+LP relaxation (HIGHS_LP): OPTIMAL, bound $19,316.45 in 349s
+
+  ceiling $19,365.00; LP bound $19,316.45; upper bound $19,316.45
+  Commander                             18,009.36    93.23%         6.77%
+  best rule fbfs-mb1-camp6-L7-N24       19,061.49    98.68%         1.32%
+  gradient, median of 10 seeds          17,162.64    88.85%        11.15%
+  gradient, best seed (seed5)           17,822.35    92.27%         7.73%
+>>> RANDOM_0 W=14: LP bound (HIGHS_LP) $19,316 vs ceiling $19,365; gradient best $17,822 = 92.3% of the upper bound, best rule 98.7%
+=== done in 398.8s ===

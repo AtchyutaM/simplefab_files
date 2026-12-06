@@ -1,0 +1,13 @@
+{
+  "calibrate": false,
+  "lr": 0.3,
+  "budget": 5.0,
+  "patterns": [
+    "PEAK_120"
+  ],
+  "warmup": 14,
+  "rows": 8,
+  "sigma0": 1.0,
+  "seed": 0,
+  "spread": "start"
+}

@@ -1,0 +1,10 @@
+=== run 20261113-123253_minifab_pinned_rescore ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"run": "20261112-151942_minifab_demand_cpsat", "pattern": "ALTERNATING_92", "warmup": 7}
+source run 20261112-151942_minifab_demand_cpsat: ALTERNATING_92 W=7, its incumbent objective $18,776.354333
+pinned model: OPTIMAL $18,776.394333  terms revenue 27,360.000000, production 7,932.000000, wip 442.259000, fg 209.346667, backorder 0.000000
+reference:    $18,776.394333  terms revenue 27,360.000000, production 7,932.000000, wip 0.000000, wip_step 442.259000, inventory 209.346667, backorder 0.000000
+pinned − reference $-0.00000000; pinned − incumbent $+0.040000
+pinned shipments equal min(cumulative demand, fg0 + cumulative completions) at every tick: True
+>>> 20261112-151942: pinned $18,776.3943 vs reference $18,776.3943 (equal); incumbent $18,776.3543, so the incumbent under-counted by $0.0400; shipments tight: True
+=== done in 1.7s ===

@@ -1,0 +1,54 @@
+{
+  "runs": {
+    "default": [
+      {
+        "wall_s": 91.2,
+        "cpu_s": 126.7,
+        "load": {
+          "load_mean": 3.96,
+          "load_max": 4.72,
+          "samples": 19,
+          "cpus": 18
+        }
+      },
+      {
+        "wall_s": 92.0,
+        "cpu_s": 127.0,
+        "load": {
+          "load_mean": 1.92,
+          "load_max": 2.44,
+          "samples": 19,
+          "cpus": 18
+        }
+      }
+    ],
+    "setup_grad": [
+      {
+        "wall_s": 105.2,
+        "cpu_s": 141.0,
+        "load": {
+          "load_mean": 3.12,
+          "load_max": 4.14,
+          "samples": 22,
+          "cpus": 18
+        }
+      },
+      {
+        "wall_s": 105.1,
+        "cpu_s": 140.7,
+        "load": {
+          "load_mean": 1.77,
+          "load_max": 1.99,
+          "samples": 21,
+          "cpus": 18
+        }
+      }
+    ]
+  },
+  "median_wall_s": {
+    "default": 91.6,
+    "setup_grad": 105.15
+  },
+  "ratio": 1.1479257641921399,
+  "P4": true
+}

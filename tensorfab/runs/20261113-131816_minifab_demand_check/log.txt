@@ -1,0 +1,11 @@
+=== run 20261113-131816_minifab_demand_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "RANDOM_0", "warmup": 14, "seeds": [0, 1, 2], "batch": 8, "steps": 300, "lr": 0.1, "clip": 1000.0, "init": "profile", "init_margin": 4.0}
+pattern RANDOM_0 [63, 134, 89, 56] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+best of 768 rules: fbfs-mb1-camp6-L7-N24 $19,061 (its tape in the reference sim: $19,061)
+init 'profile': fluid plan [93.3, 93.3, 89.0, 56.0] lots/week, E utilisation [0.972, 0.972, 0.927, 0.583] (mean-load init: 0.891)
+  seed 0: tensor $17,922, reference sim $17,922 (-1,140 vs best rule); revenue 27,360, production 8,232, wip 258, fg 39, backorder 909; refused requests in the reference 28,306; shipped 342
+  seed 1: tensor $17,865, reference sim $17,865 (-1,197 vs best rule); revenue 27,360, production 8,247, wip 308, fg 19, backorder 922; refused requests in the reference 28,447; shipped 342
+  seed 2: tensor $18,073, reference sim $18,073 (-988 vs best rule); revenue 27,360, production 8,151, wip 260, fg 50, backorder 826; refused requests in the reference 28,592; shipped 342
+>>> RANDOM_0: gradient (profile init) vs best rule fbfs-mb1-camp6-L7-N24 $19,061: -1,140, -1,197, -988 over seeds [0, 1, 2]; reference sim agrees: True
+=== done in 272.3s ===

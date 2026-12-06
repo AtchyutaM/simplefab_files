@@ -1,0 +1,89 @@
+=== run 20261113-131341_minifab_early_demand ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["SHAPE_PPLL", "RANDOM_0", "RANDOM_2", "RANDOM_1", "SHAPE_LPPL", "ALTERNATING_92", "PEAK_145"], "warmup": 14}
+
+SHAPE_PPLL (weekly demand [124, 124, 47, 47]): best rule fbfs-mb3-camp6-L0-N18 $16,656.86 (matches logged), g3 = seed 2 of 20261113-034822 $13,442.73 (matches logged)
+         week  demand  released   out  shipped  E busy  E setup  FG end  late end  late lot-ticks
+  rule      1     124        93    93       97   99.8%     1.2%       0         0               0
+  rule      2     124        93    87       87   98.4%     1.3%       0         0          10,314
+  rule      3      47        93   105      105  100.0%     1.1%       0         0          37,834
+  rule      4      47        48    51       51   53.0%     0.7%       0         0           1,902
+  g3        1     124        94    61       65   96.5%     6.1%       0         0               0
+  g3        2     124        90   102      102   95.6%     6.6%       0         0          25,968
+  g3        3      47        81    90       90   95.7%     8.1%       0         0          69,483
+  g3        4      47        68    86       85   90.2%     7.0%       1         0          16,505
+  cost terms, rule vs g3: revenue 27,200 vs 27,360, production 7,947 vs 8,037, wip 0 vs 0, wip_step 94 vs 282, inventory 0 vs 1, backorder 2,503 vs 5,598
+
+RANDOM_0 (weekly demand [63, 134, 89, 56]): best rule fbfs-mb1-camp6-L7-N24 $19,061.49 (matches logged), g3 = seed 0 of 20261113-045139 $17,158.40 (matches logged)
+         week  demand  released   out  shipped  E busy  E setup  FG end  late end  late lot-ticks
+  rule      1      63        94    82       63   99.8%     1.7%      23         0               0
+  rule      2     134        93   104      127  100.0%     1.2%       0         0               0
+  rule      3      89        93    92       92  100.0%     2.0%       0         0             269
+  rule      4      56        49    60       60   54.7%     0.6%       0         0              44
+  g3        1      63        94    60       63   91.6%     6.0%       1         0               0
+  g3        2     134        85    83       84   97.2%     6.8%       0         0               0
+  g3        3      89        80   107      107   94.3%     7.0%       0         0          22,439
+  g3        4      56        76    88       88   94.9%     7.6%       0         0          13,373
+  cost terms, rule vs g3: revenue 27,360 vs 27,360, production 7,995 vs 8,064, wip 0 vs 0, wip_step 185 vs 347, inventory 103 vs 0, backorder 16 vs 1,791
+
+RANDOM_2 (weekly demand [79, 125, 49, 89]): best rule fbfs-mb1-camp6-L3-N18 $18,992.28 (matches logged), g3 = seed 2 of 20261113-072543 $17,376.62 (matches logged)
+         week  demand  released   out  shipped  E busy  E setup  FG end  late end  late lot-ticks
+  rule      1      79        92    89       79   94.2%     1.3%      14         0               0
+  rule      2     125        88    87      101   98.4%     1.2%       0         0               0
+  rule      3      49        87    87       73   85.0%     1.1%      14         0           5,028
+  rule      4      89        62    75       89   76.4%     1.3%       0         0               0
+  g3        1      79        94    62       66   94.9%     6.4%       0         0               0
+  g3        2     125        76    96       96   95.5%     8.1%       0         0           1,314
+  g3        3      49        75    81       81   86.5%     5.7%       0         0          18,772
+  g3        4      89        78    88       88   87.4%     5.7%       0         0             619
+  cost terms, rule vs g3: revenue 27,360 vs 26,480, production 7,995 vs 7,776, wip 0 vs 0, wip_step 105 vs 292, inventory 16 vs 0, backorder 251 vs 1,035
+
+RANDOM_1 (weekly demand [87, 86, 126, 43]): best rule fbfs-mb1-camp6-L7-N18 $19,032.52 (matches logged), g3 = seed 0 of 20261113-062156 $17,759.80 (matches logged)
+         week  demand  released   out  shipped  E busy  E setup  FG end  late end  late lot-ticks
+  rule      1      87        93    90       87   98.8%     1.3%       7         0               0
+  rule      2      86        94    97       86   99.1%     1.7%      18         0               0
+  rule      3     126        93    93      111   99.6%     1.4%       0         0               0
+  rule      4      43        49    58       58   56.8%     0.9%       0         0           3,918
+  g3        1      87        92    76       80   96.5%     6.1%       0         0               0
+  g3        2      86        94    85       85   96.1%     6.2%       0         0             395
+  g3        3     126        80    89       89   95.7%     6.7%       0         0           1,105
+  g3        4      43        68    87       87   87.8%     6.1%       0         0          23,017
+  cost terms, rule vs g3: revenue 27,360 vs 27,280, production 7,995 vs 8,052, wip 0 vs 0, wip_step 108 vs 242, inventory 28 vs 0, backorder 196 vs 1,226
+
+SHAPE_LPPL (weekly demand [47, 124, 124, 47]): best rule fbfs-mb1-camp6-L14-N24 $18,824.36 (matches logged), g3 = seed 0 of 20261113-021909 $17,939.78 (matches logged)
+         week  demand  released   out  shipped  E busy  E setup  FG end  late end  late lot-ticks
+  rule      1      47        94    88       47   99.8%     1.4%      45         0               0
+  rule      2     124        93    94      124  100.0%     1.3%      15         0               0
+  rule      3     124        93    99      114  100.0%     1.4%       0         0               0
+  rule      4      47        49    57       57   53.9%     0.6%       0         0           1,169
+  g3        1      47        94    55       47   94.5%     5.2%      12         0               0
+  g3        2     124        93   113      124   96.8%     6.9%       1         0               0
+  g3        3     124        74    82       83   97.2%     8.3%       0         0               0
+  g3        4      47        69    85       85   83.6%     5.0%       0         0          17,489
+  cost terms, rule vs g3: revenue 27,360 vs 27,120, production 7,995 vs 7,962, wip 0 vs 0, wip_step 187 vs 285, inventory 295 vs 58, backorder 58 vs 874
+
+ALTERNATING_92 (weekly demand [47, 47, 124, 124]): best rule fbfs-mb2-camp6-L14 $18,074.99 (matches logged), g3 = seed 0 of 20261112-110121 $18,597.66 (matches logged)
+         week  demand  released   out  shipped  E busy  E setup  FG end  late end  late lot-ticks
+  rule      1      47        81    90       47   91.0%     0.3%      47         0               0
+  rule      2      47       105    61       47   96.6%     0.2%      61         0               0
+  rule      3     124        93   103      124  100.0%     0.2%      40         0               0
+  rule      4     124        50    84      124   62.4%     0.2%       0         0               0
+  g3        1      47        89    50       47   87.2%     4.7%       7         0               0
+  g3        2      47        97    53       47   93.5%     5.4%      13         0               0
+  g3        3     124        75   120      124   97.4%     8.1%       9         0               0
+  g3        4     124        75   115      124   96.2%     6.3%       0         0               0
+  cost terms, rule vs g3: revenue 27,360 vs 27,360, production 7,995 vs 8,055, wip 0 vs 0, wip_step 882 vs 622, inventory 408 vs 85, backorder 0 vs 0
+
+PEAK_145 (weekly demand [36, 36, 135, 135]): best rule fbfs-mb1-camp6-L14-N36 $17,766.70 (matches logged), g3 = seed 1 of 20261113-000148 $18,091.20 (matches logged)
+         week  demand  released   out  shipped  E busy  E setup  FG end  late end  late lot-ticks
+  rule      1      36        59    68       36   68.5%     0.7%      36         0               0
+  rule      2      36       106    75       36   96.6%     1.1%      75         0               0
+  rule      3     135        93    94      135  100.0%     1.5%      34         0               0
+  rule      4     135        71   101      135   88.4%     1.2%       0         0               0
+  g3        1      36        94    49       36   92.9%     6.6%      17         0               0
+  g3        2      36        93    57       36   92.2%     4.0%      38         0               0
+  g3        3     135        88   117      135   96.1%     6.2%      20         0               0
+  g3        4     135        59   118      135   93.1%     5.4%       3         0               0
+  cost terms, rule vs g3: revenue 27,360 vs 27,360, production 7,995 vs 8,079, wip 0 vs 0, wip_step 357 vs 788, inventory 1,241 vs 401, backorder 0 vs 0
+>>> weekly anatomy of best rule vs g3 on 7 patterns; replay mismatches 0
+=== done in 1.2s ===

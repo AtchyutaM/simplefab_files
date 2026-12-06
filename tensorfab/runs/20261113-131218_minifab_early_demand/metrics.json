@@ -1,0 +1,170 @@
+{
+  "patterns": {
+    "SHAPE_PPLL": {
+      "grad_run": "20261113-034822_minifab_demand_check",
+      "g3_seed": 2,
+      "best_rule": "fbfs-mb3-camp6-L0-N18",
+      "rule": {
+        "profit": 16656.856499999918,
+        "logged": 16656.856499999998,
+        "matches": true,
+        "costs": {
+          "revenue": 27200.0,
+          "production": 7947.0,
+          "wip": 0.0,
+          "wip_step": 93.64349999999891,
+          "inventory": 0.0,
+          "backorder": 2502.5000000000814
+        },
+        "weeks": [
+          {
+            "demand": 124,
+            "E_work_needed": 1.2916666666666667,
+            "releases": 93,
+            "outs": 93,
+            "shipped": 97,
+            "E_busy": 0.998015873015873,
+            "E_setup": 0.011904761904761904,
+            "E_setups": 12,
+            "AB_busy": 0.9250992063492064,
+            "CD_busy": 0.6589781746031746,
+            "fg_end": 0,
+            "backlog_end": 27,
+            "late_end": 0,
+            "late_lot_ticks": 0
+          },
+          {
+            "demand": 124,
+            "E_work_needed": 1.2916666666666667,
+            "releases": 93,
+            "outs": 87,
+            "shipped": 87,
+            "E_busy": 0.9841269841269841,
+            "E_setup": 0.012896825396825396,
+            "E_setups": 13,
+            "AB_busy": 0.9476686507936508,
+            "CD_busy": 0.6614583333333334,
+            "fg_end": 0,
+            "backlog_end": 64,
+            "late_end": 0,
+            "late_lot_ticks": 10314
+          },
+          {
+            "demand": 47,
+            "E_work_needed": 0.4895833333333333,
+            "releases": 93,
+            "outs": 105,
+            "shipped": 105,
+            "E_busy": 1.0,
+            "E_setup": 0.010912698412698412,
+            "E_setups": 11,
+            "AB_busy": 0.9255952380952381,
+            "CD_busy": 0.6341765873015873,
+            "fg_end": 0,
+            "backlog_end": 6,
+            "late_end": 0,
+            "late_lot_ticks": 37834
+          },
+          {
+            "demand": 47,
+            "E_work_needed": 0.4895833333333333,
+            "releases": 48,
+            "outs": 51,
+            "shipped": 51,
+            "E_busy": 0.5302579365079365,
+            "E_setup": 0.006944444444444444,
+            "E_setups": 7,
+            "AB_busy": 0.49181547619047616,
+            "CD_busy": 0.34499007936507936,
+            "fg_end": 0,
+            "backlog_end": 2,
+            "late_end": 0,
+            "late_lot_ticks": 1902
+          }
+        ],
+        "ab_batch": 3.0
+      },
+      "g3": {
+        "profit": 13442.727500000055,
+        "logged": 13442.727500000055,
+        "matches": true,
+        "costs": {
+          "revenue": 27360.0,
+          "production": 8037.0,
+          "wip": 0.0,
+          "wip_step": 281.7924999999986,
+          "inventory": 0.6800000000001063,
+          "backorder": 5597.799999999946
+        },
+        "weeks": [
+          {
+            "demand": 124,
+            "E_work_needed": 1.2916666666666667,
+            "releases": 94,
+            "outs": 61,
+            "shipped": 65,
+            "E_busy": 0.964781746031746,
+            "E_setup": 0.060515873015873016,
+            "E_setups": 61,
+            "AB_busy": 0.9935515873015873,
+            "CD_busy": 0.6736111111111112,
+            "fg_end": 0,
+            "backlog_end": 59,
+            "late_end": 0,
+            "late_lot_ticks": 0
+          },
+          {
+            "demand": 124,
+            "E_work_needed": 1.2916666666666667,
+            "releases": 90,
+            "outs": 102,
+            "shipped": 102,
+            "E_busy": 0.9563492063492064,
+            "E_setup": 0.06646825396825397,
+            "E_setups": 67,
+            "AB_busy": 0.9955357142857143,
+            "CD_busy": 0.576140873015873,
+            "fg_end": 0,
+            "backlog_end": 81,
+            "late_end": 0,
+            "late_lot_ticks": 25968
+          },
+          {
+            "demand": 47,
+            "E_work_needed": 0.4895833333333333,
+            "releases": 81,
+            "outs": 90,
+            "shipped": 90,
+            "E_busy": 0.9568452380952381,
+            "E_setup": 0.08134920634920635,
+            "E_setups": 82,
+            "AB_busy": 0.9962797619047619,
+            "CD_busy": 0.5481150793650794,
+            "fg_end": 0,
+            "backlog_end": 38,
+            "late_end": 0,
+            "late_lot_ticks": 69483
+          },
+          {
+            "demand": 47,
+            "E_work_needed": 0.4895833333333333,
+            "releases": 68,
+            "outs": 86,
+            "shipped": 85,
+            "E_busy": 0.9017857142857143,
+            "E_setup": 0.07043650793650794,
+            "E_setups": 71,
+            "AB_busy": 0.9908234126984127,
+            "CD_busy": 0.5225694444444444,
+            "fg_end": 1,
+            "backlog_end": 0,
+            "late_end": 0,
+            "late_lot_ticks": 16505
+          }
+        ],
+        "ab_batch": 2.50561797752809
+      }
+    }
+  },
+  "replay_mismatches": 0
+}

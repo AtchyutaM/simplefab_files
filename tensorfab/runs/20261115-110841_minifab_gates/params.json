@@ -1,0 +1,8 @@
+{
+  "quick": false,
+  "only": [
+    "differentiable sim",
+    "diff sim, setup_grad",
+    "diff sim, setup_price"
+  ]
+}

@@ -1,0 +1,13 @@
+=== run 20261115-115212_minifab_quota_retest ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["PEAK_120"], "warmup": 14, "n_pairs": 256, "sigma": 1.0, "seed": 0, "spread": "start", "n_scramble": 2, "scramble_moves": 20, "scramble_reach": 4}
+PEAK_120         q0 $18,871: 83 timing moves, 53 improve (best +21.8); M1 A 64% B 39% (bar 67%); scrambled $18,868/$18,789: M2 A 60%/68% B 64%/55% bar 55%/55%; 9s
+POOLED M1A: n 33, agree 63.6%, bar 66.7%, rho +0.18
+POOLED M1B: n 33, agree 39.4%, bar 66.7%, rho -0.26
+POOLED M2A: n 174, agree 64.4%, bar 54.6%, rho +0.32
+POOLED M2B: n 174, agree 59.2%, bar 54.6%, rho +0.16
+POOLED S0A: n 81, agree 63.0%, bar 65.4%, rho +0.20
+POOLED S0B: n 81, agree 43.2%, bar 65.4%, rho -0.07
+verdict {'C0': True, 'C0_failures': [], 'TA': True, 'TB': False, 'R1': False, 'R2': False, 'R3': False, 'R3_share': 0.6385542168674698, 'R3_improving': 53, 'R3_moves': 83}; load {'load_mean': 1.86, 'load_max': 1.87, 'samples': 2, 'cpus': 18}
+>>> fair re-test (timing moves, fixed total), 1 patterns: scrambled plans A 64.4% / B 59.2% vs bar 54.6%; at the rule's plan, picking the better move A 63.6% / B 39.4% vs bar 66.7%; 53 of 83 moves at the rule's plan improve; TA held, TB FAILED
+=== done in 8.5s ===

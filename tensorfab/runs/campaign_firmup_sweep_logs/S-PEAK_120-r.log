@@ -1,0 +1,400 @@
+=== run 20261112-224725_minifab_demand_cpsat ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "PEAK_120", "warmup": 14, "budget": 1800.0, "workers": 8, "seed": 0, "hint": "best-rule", "grad_run": "20261112-223233_minifab_demand_check", "grad_wall": 88.5, "lp": "HIGHS_LP", "cp_params": "", "lp_params": "solver=ipm"}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+pattern PEAK_120 [59, 59, 112, 112] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+open state (reference sim): buffers {1: 1, 2: 0, 3: 1, 4: 0, 5: 1, 6: 0}, in flight [('A', 1, 3, 0, 2037), ('B', 5, 3, 0, 2055), ('E', 3, 1, 2, 2030)], E configured for S3, FG 4
+
+schedules, each scored by the reference sim, the tensor sim and the pinned CP-SAT model:
+  Commander (lbfs-mb3)               reference $ 17,264.86  tensor $ 17,264.86  CP-SAT pinned $ 17,264.86  agree
+  best rule fbfs-mb1-L7-N18          reference $ 18,893.99  tensor $ 18,893.99  CP-SAT pinned $ 18,893.99  agree
+  gradient seed0 (20261112-223233)   reference $ 18,109.06  tensor $ 18,109.06  CP-SAT pinned $ 18,109.06  agree
+  gradient seed1 (20261112-223233)   reference $ 18,707.72  tensor $ 18,707.72  CP-SAT pinned $ 18,707.72  agree
+  gradient seed2 (20261112-223233)   reference $ 18,745.60  tensor $ 18,745.60  CP-SAT pinned $ 18,745.60  agree
+  gradient seed3 (20261112-223233)   reference $ 18,668.67  tensor $ 18,668.67  CP-SAT pinned $ 18,668.67  agree
+  gradient seed4 (20261112-223233)   reference $ 18,402.25  tensor $ 18,402.25  CP-SAT pinned $ 18,402.25  agree
+  gradient seed5 (20261112-223233)   reference $ 18,652.30  tensor $ 18,652.30  CP-SAT pinned $ 18,652.30  agree
+  gradient seed6 (20261112-223233)   reference $ 18,666.51  tensor $ 18,666.51  CP-SAT pinned $ 18,666.51  agree
+  gradient seed7 (20261112-223233)   reference $ 18,669.31  tensor $ 18,669.31  CP-SAT pinned $ 18,669.31  agree
+  gradient seed8 (20261112-223233)   reference $ 18,765.49  tensor $ 18,765.49  CP-SAT pinned $ 18,765.49  agree
+  gradient seed9 (20261112-223233)   reference $ 18,468.14  tensor $ 18,468.14  CP-SAT pinned $ 18,468.14  agree
+
+CP-SAT model: {'variables': 185472, 'constraints': 179424} (built in 1.0s); 8 workers, budget 1800s, hint: best-rule
+Running HiGHS 1.12.0 (git hash: 755a8e02): Copyright (c) 2025 HiGHS under MIT licence terms
+LP has 179424 rows; 185472 cols; 622543 nonzeros
+Coefficient ranges:
+  Matrix  [1e+00, 3e+00]
+  Cost    [2e+01, 2e+06]
+  Bound   [1e+00, 4e+02]
+  RHS     [1e+00, 3e+02]
+WARNING: Problem has some excessively large costs
+WARNING:    Consider scaling the objective by 1e-1, or setting the user_objective_scale option to -2
+Presolving model
+166766 rows, 182886 cols, 606388 nonzeros  0s
+139590 rows, 155710 cols, 646933 nonzeros  0s
+Dependent equations search running on 57976 equations with time limit of 18.00s
+Dependent equations search removed 0 rows and 0 nonzeros in 0.48s (limit = 18.00s)
+136309 rows, 152429 cols, 658763 nonzeros  0s
+Presolve reductions: rows 136309(-43115); columns 152429(-33043); nonzeros 658763(+36220) 
+Solving the presolved LP
+IPX model has 136309 rows, 152429 columns and 658763 nonzeros
+Input
+    Number of variables:                                152429
+    Number of free variables:                           0
+    Number of constraints:                              136309
+    Number of equality constraints:                     57976
+    Number of matrix entries:                           658763
+    Matrix range:                                       [1e+00, 3e+00]
+    RHS range:                                          [1e+00, 2e+02]
+    Objective range:                                    [2e+01, 2e+06]
+    Bounds range:                                       [1e+00, 4e+02]
+Preprocessing
+    Dualized model:                                     no
+    Number of dense columns:                            0
+    Range of scaling factors:                           [1.00e+00, 1.00e+00]
+    Scaled cost norm:                                   2.4004e+06
+    Scaled bounds norm:                                 382
+IPX version 1.0
+Interior point solve
+ Iter       primal obj         dual obj       pinf       dinf       gap     time
+   0   -1.66463589e+09  -2.70346441e+13   5.72e-01   5.27e-01  2.00e+00       0s
+   1   -1.94371643e+09  -1.18190624e+13   1.62e-01   4.68e-02  2.00e+00       0s
+   2    8.68482774e+08  -2.99422696e+12   7.36e-02   1.83e-03  2.00e+00       0s
+   3    2.93948830e+09  -1.01406353e+12   1.95e-02   1.13e-04  2.01e+00       0s
+   4    3.39578854e+09  -4.73599810e+11   5.12e-03   2.22e-05  2.03e+00       1s
+ Constructing starting basis...
+   5    1.90583639e+09  -3.36477649e+11   1.77e-03   9.29e-06  2.02e+00      16s
+   6    1.86726145e+09  -2.56875129e+11   7.95e-04   4.06e-06  2.03e+00      20s
+   7    1.48619438e+09  -1.04404367e+11   2.39e-04   1.43e-06  2.06e+00      24s
+    Start  factorization   5: nonzeros in basis =    338556                  24s
+   8    1.18136770e+09  -4.27555422e+10   9.37e-05   1.15e-07  2.11e+00      28s
+    Start  factorization  20: nonzeros in basis =    344024                  29s
+   9    3.85511714e+08  -2.21645800e+10   2.69e-05   4.58e-08  2.07e+00      31s
+  10   -6.56975043e+07  -1.19920142e+10   5.40e-06   1.03e-08  1.98e+00      33s
+  11   -3.46171726e+08  -5.46471263e+09   2.16e-06   3.83e-09  1.76e+00      33s
+  12   -4.16223127e+08  -4.21438313e+09   1.15e-06   2.60e-09  1.64e+00      34s
+  13   -4.94607756e+08  -2.69192405e+09   5.10e-07   1.44e-09  1.38e+00      35s
+    Start  factorization  37: nonzeros in basis =    348295                  35s
+  14   -5.11609278e+08  -2.23176000e+09   3.67e-07   1.02e-09  1.25e+00      35s
+  15   -5.16284705e+08  -1.93598782e+09   1.09e-07   7.80e-10  1.16e+00      36s
+  16   -5.49773774e+08  -1.17124628e+09   1.64e-08   2.66e-10  7.22e-01      37s
+  17   -5.54301110e+08  -9.74627818e+08   4.86e-09   1.25e-10  5.50e-01      38s
+  18   -5.64059706e+08  -7.42045221e+08   1.55e-09   4.65e-11  2.73e-01      38s
+  19   -5.67163618e+08  -7.12578177e+08   3.51e-10   2.93e-11  2.27e-01      39s
+    Start  factorization  43: nonzeros in basis =    352576                  40s
+  20   -5.72466215e+08  -6.56110449e+08   4.45e-11   1.29e-11  1.36e-01      41s
+  21   -5.72740867e+08  -6.42505774e+08   1.13e-11   7.46e-12  1.15e-01      43s
+  22   -5.77009719e+08  -5.98289458e+08   3.10e-12   1.81e-12  3.62e-02      43s
+    Start  factorization  48: nonzeros in basis =    361532                  46s
+  23   -5.77772908e+08  -5.91294414e+08   1.26e-12   6.38e-13  2.31e-02      49s
+  24   -5.78465454e+08  -5.90054050e+08   6.34e-13   5.43e-13  1.98e-02      51s
+    Start  factorization  53: nonzeros in basis =    368832                  51s
+  25   -5.79019650e+08  -5.85067843e+08   3.34e-13   2.52e-13  1.04e-02      53s
+  26   -5.79285947e+08  -5.83105370e+08   1.85e-13   1.34e-13  6.57e-03      56s
+  27   -5.79528223e+08  -5.82086136e+08   8.85e-14   8.55e-14  4.40e-03      59s
+    Start  factorization  56: nonzeros in basis =    371011                  61s
+  28   -5.79631560e+08  -5.81426040e+08   4.82e-14   5.45e-14  3.09e-03      64s
+  29   -5.79698603e+08  -5.80882010e+08   2.66e-14   3.09e-14  2.04e-03      69s
+    Start  factorization  59: nonzeros in basis =    372075                  69s
+  30   -5.79740575e+08  -5.80490107e+08   1.38e-14   1.42e-14  1.29e-03      74s
+    Start  factorization  60: nonzeros in basis =    372252                  74s
+  31   -5.79771097e+08  -5.80233408e+08   7.57e-15   5.58e-15  7.97e-04      79s
+    Start  factorization  61: nonzeros in basis =    373019                  80s
+  32   -5.79795844e+08  -5.80123325e+08   4.01e-15   3.03e-15  5.65e-04      86s
+    Start  factorization  63: nonzeros in basis =    373895                  87s
+  33   -5.79814032e+08  -5.80032263e+08   2.37e-15   3.11e-15  3.76e-04      94s
+    Start  factorization  65: nonzeros in basis =    374554                  95s
+  34   -5.79829467e+08  -5.79970313e+08   1.19e-15   2.90e-15  2.43e-04     103s
+    Start  factorization  66: nonzeros in basis =    375895                 103s
+  35   -5.79839768e+08  -5.79933198e+08   6.31e-16   3.01e-15  1.61e-04     110s
+    Start  factorization  68: nonzeros in basis =    377022                 112s
+  36   -5.79848763e+08  -5.79897966e+08   4.45e-16   3.06e-15  8.49e-05     121s
+    Start  factorization  71: nonzeros in basis =    379015                 122s
+    Start  factorization  76: nonzeros in basis =    382509                 127s
+  37   -5.79851331e+08  -5.79887121e+08   2.97e-16   3.01e-15  6.17e-05     137s
+    Start  factorization  78: nonzeros in basis =    383696                 138s
+    Start  factorization  83: nonzeros in basis =    386576                 143s
+    Start  factorization  88: nonzeros in basis =    389778                 148s
+    Finish factorization  93: fill factor =   1.49                          153s
+    Start  factorization  98: nonzeros in basis =    396795                 159s
+    Start  factorization 103: nonzeros in basis =    401229                 164s
+    Start  factorization 108: nonzeros in basis =    405491                 170s
+    Start  factorization 113: nonzeros in basis =    410664                 175s
+    Start  factorization 117: nonzeros in basis =    419748                 180s
+  38   -5.79855609e+08  -5.79875099e+08   1.29e-15   3.39e-15  3.36e-05     183s
+    Start  factorization 122: nonzeros in basis =    423346                 186s
+  39   -5.79856144e+08  -5.79871081e+08   9.00e-16   2.66e-15  2.58e-05     186s
+  40   -5.79857627e+08  -5.79866930e+08   3.12e-14   3.35e-15  1.60e-05     188s
+  41   -5.79858487e+08  -5.79864991e+08   1.39e-14   3.08e-15  1.12e-05     190s
+  42   -5.79858872e+08  -5.79863455e+08   7.50e-15   2.86e-15  7.90e-06     191s
+    Start  factorization 127: nonzeros in basis =    420985                 192s
+  43   -5.79859074e+08  -5.79862258e+08   3.86e-15   3.06e-15  5.49e-06     192s
+  44   -5.79859310e+08  -5.79861542e+08   4.90e-15   2.75e-15  3.85e-06     193s
+  45   -5.79859390e+08  -5.79861196e+08   3.12e-15   3.06e-15  3.12e-06     194s
+  46   -5.79859531e+08  -5.79860669e+08   1.34e-15   2.89e-15  1.96e-06     195s
+  47   -5.79859564e+08  -5.79860435e+08   7.42e-16   3.04e-15  1.50e-06     196s
+    Start  factorization 132: nonzeros in basis =    420151                 197s
+  48   -5.79859592e+08  -5.79860166e+08   4.45e-16   3.41e-15  9.90e-07     197s
+  49   -5.79859623e+08  -5.79860044e+08   6.34e-16   3.31e-15  7.26e-07     198s
+  50   -5.79859692e+08  -5.79859929e+08   2.76e-16   2.90e-15  4.09e-07     199s
+  51   -5.79859698e+08  -5.79859871e+08   2.97e-16   3.18e-15  2.99e-07     200s
+  52   -5.79859716e+08  -5.79859819e+08   2.54e-16   2.96e-15  1.78e-07     200s
+  53   -5.79859720e+08  -5.79859801e+08   2.52e-16   3.32e-15  1.40e-07     201s
+  54   -5.79859724e+08  -5.79859770e+08   2.54e-16   2.66e-15  7.90e-08     202s
+    Start  factorization 139: nonzeros in basis =    420059                 202s
+  55   -5.79859728e+08  -5.79859754e+08   2.53e-16   2.82e-15  4.59e-08     203s
+  56   -5.79859730e+08  -5.79859744e+08   2.53e-16   3.46e-15  2.52e-08     203s
+  57   -5.79859730e+08  -5.79859741e+08   2.93e-16   2.86e-15  1.92e-08     204s
+  58*  -5.79859731e+08  -5.79859736e+08   2.50e-16   3.39e-15  8.77e-09     205s
+  59*  -5.79859731e+08  -5.79859734e+08   2.28e-16   3.38e-15  5.59e-09     206s
+  60*  -5.79859731e+08  -5.79859732e+08   2.74e-16   3.52e-15  1.16e-09     206s
+  61*  -5.79859731e+08  -5.79859732e+08   1.49e-16   3.56e-15  3.11e-10     207s
+    Start  factorization 146: nonzeros in basis =    420391                 207s
+  62*  -5.79859731e+08  -5.79859731e+08   1.51e-16   3.58e-15  1.04e-10     208s
+  63*  -5.79859731e+08  -5.79859731e+08   2.51e-16   3.83e-15  3.33e-11     208s
+  64*  -5.79859731e+08  -5.79859731e+08   2.36e-16   3.40e-15  7.12e-12     209s
+  65*  -5.79859731e+08  -5.79859731e+08   1.55e-16   3.15e-15  7.82e-13     210s
+  66*  -5.79859731e+08  -5.79859731e+08   2.74e-16   2.81e-15  7.40e-14     210s
+  67*  -5.79859731e+08  -5.79859731e+08   1.63e-16   2.52e-15  5.76e-15     211s
+  68*  -5.79859731e+08  -5.79859731e+08   1.73e-16   1.82e-15  8.43e-15     212s
+  69*  -5.79859731e+08  -5.79859731e+08   2.75e-16   2.01e-15  7.20e-15     213s
+    Start  factorization 154: nonzeros in basis =    421763                 213s
+  70*  -5.79859731e+08  -5.79859731e+08   3.19e-16   2.17e-15  1.85e-14     213s
+  71*  -5.79859731e+08  -5.79859731e+08   3.18e-16   1.81e-15  1.36e-14     214s
+  72*  -5.79859731e+08  -5.79859731e+08   3.15e-16   1.77e-15  8.02e-15     214s
+Running crossover as requested
+    Primal residual before push phase:                  8.89e-07
+    Dual residual before push phase:                    1.92e-06
+    Number of dual pushes required:                     8718
+    Number of primal pushes required:                   21049
+    17169 primal pushes remaining (   2650 pivots)
+    14174 primal pushes remaining (   4956 pivots)
+    10354 primal pushes remaining (   6948 pivots)
+     1394 primal pushes remaining (   8861 pivots)
+Summary
+    Runtime:                                            238.04s
+    Status interior point solve:                        optimal
+    Status crossover:                                   imprecise
+    objective value:                                    -5.79859731e+08
+    interior solution primal residual (abs/rel):        5.86e-10 / 1.53e-12
+    interior solution dual residual (abs/rel):          4.25e-09 / 1.77e-15
+    interior solution objective gap (abs/rel):          -7.07e-04 / -1.22e-12
+    basic solution primal infeasibility:                2.17e-10
+    basic solution dual infeasibility:                  2.08e-02
+Ipx: IPM       optimal
+WARNING: Ipx: Crossover imprecise
+WARNING: Unwelcome IPX status of Unknown: basis is valid; solution is valid; run_crossover is "on"
+WARNING: IPM solution is imprecise, so clean up with simplex
+Using EKK dual simplex solver - serial
+  Iteration        Objective     Infeasibilities num(sum)
+          0    -5.7985973143e+08 Pr: 0(0); Du: 0(8.63979e-05) 239s
+        956    -5.7985973143e+08 Pr: 0(0); Du: 4766(0.00378983) 244s
+       2028    -5.7985973143e+08 Pr: 0(0); Du: 4994(0.00793669) 249s
+       3275    -5.7985973143e+08 Pr: 0(0); Du: 5863(0.0296668) 254s
+       4381    -5.7985973143e+08 Pr: 0(0); Du: 6455(1.1479) 259s
+       5340    -5.7985973143e+08 Pr: 0(0); Du: 5496(0.00696713) 265s
+       6293    -5.7985973143e+08 Pr: 0(0); Du: 6295(0.020592) 270s
+       7422    -5.7985973143e+08 Pr: 0(0); Du: 5787(0.00948607) 275s
+       8346    -5.7985973143e+08 Pr: 0(0); Du: 4828(0.00585128) 280s
+       9228    -5.7985973143e+08 Pr: 0(0); Du: 6315(0.0428204) 285s
+      10092    -5.7985973143e+08 Pr: 0(0); Du: 6491(0.173708) 290s
+      11084    -5.7985973143e+08 Pr: 0(0); Du: 4936(0.00774974) 295s
+      12183    -5.7985973143e+08 Pr: 0(0); Du: 5755(0.00507576) 300s
+      13423    -5.7985973143e+08 Pr: 0(0); Du: 4900(0.00298893) 305s
+      14474    -5.7985973143e+08 Pr: 0(0); Du: 5879(0.00875234) 311s
+      15808    -5.7985973143e+08 Pr: 0(0); Du: 6366(0.0143541) 316s
+      16860    -5.7985973143e+08 Pr: 0(0); Du: 4099(0.00265544) 321s
+      17966    -5.7985973143e+08 Pr: 0(0); Du: 5712(0.0121055) 326s
+      18941    -5.7985973143e+08 Pr: 0(0); Du: 5892(0.0225181) 331s
+      20190    -5.7985973143e+08 Pr: 0(0); Du: 6052(0.0252809) 336s
+      21312    -5.7985973143e+08 Pr: 0(0); Du: 3640(0.0208759) 342s
+      22403    -5.7985973143e+08 Pr: 0(0); Du: 6224(0.574026) 347s
+      23270    -5.7985973143e+08 Pr: 0(0); Du: 3342(0.00262351) 352s
+      24334    -5.7985973143e+08 Pr: 0(0); Du: 3642(0.00616812) 357s
+      25445    -5.7985973143e+08 Pr: 0(0); Du: 5856(0.0312965) 362s
+      26585    -5.7985973143e+08 Pr: 0(0); Du: 5736(0.0233578) 367s
+      27708    -5.7985973143e+08 Pr: 0(0); Du: 3683(0.00310627) 372s
+      28816    -5.7985973143e+08 Pr: 0(0); Du: 5828(0.0148261) 377s
+      30126    -5.7985973143e+08 Pr: 0(0); Du: 5248(0.00675339) 383s
+      31316    -5.7985973143e+08 Pr: 0(0); Du: 6351(0.0145672) 388s
+      32359    -5.7985973143e+08 Pr: 0(0); Du: 6046(0.015422) 393s
+      33319    -5.7985973143e+08 Pr: 0(0); Du: 6438(0.165953) 398s
+      34466    -5.7985973143e+08 Pr: 0(0); Du: 6237(0.0538013) 403s
+      35750    -5.7985973143e+08 Pr: 0(0); Du: 5857(0.0448491) 408s
+      36589    -5.7985973143e+08 Pr: 0(0); Du: 6148(0.0408054) 413s
+      37678    -5.7985973143e+08 Pr: 0(0); Du: 5708(0.0149225) 419s
+      38684    -5.7985973143e+08 Pr: 0(0); Du: 6120(0.0160703) 424s
+      39838    -5.7985973143e+08 Pr: 0(0); Du: 3865(0.00621903) 429s
+      40996    -5.7985973143e+08 Pr: 0(0); Du: 5758(0.0175116) 434s
+      42048    -5.7985973143e+08 Pr: 0(0); Du: 3765(0.0102444) 439s
+      43191    -5.7985973143e+08 Pr: 0(0); Du: 6028(0.0290003) 444s
+      44251    -5.7985973143e+08 Pr: 0(0); Du: 6196(0.0298416) 449s
+      45396    -5.7985973143e+08 Pr: 0(0); Du: 6383(0.125526) 454s
+      46333    -5.7985973143e+08 Pr: 0(0); Du: 5891(0.010208) 459s
+      47372    -5.7985973143e+08 Pr: 0(0); Du: 4567(0.0135359) 465s
+      48507    -5.7985973143e+08 Pr: 0(0); Du: 6571(0.0479533) 470s
+      49628    -5.7985973143e+08 Pr: 0(0); Du: 5906(0.0304744) 475s
+      50721    -5.7985973143e+08 Pr: 0(0); Du: 4540(0.0134171) 480s
+      51832    -5.7985973143e+08 Pr: 0(0); Du: 6515(0.889145) 485s
+      53000    -5.7985973143e+08 Pr: 0(0); Du: 3194(0.0115312) 490s
+      54371    -5.7985973143e+08 Pr: 0(0); Du: 6243(0.261343) 496s
+      55507    -5.7985973143e+08 Pr: 0(0); Du: 6218(0.0337037) 501s
+      56672    -5.7985973143e+08 Pr: 0(0); Du: 6149(0.0269559) 506s
+      57756    -5.7985973143e+08 Pr: 0(0); Du: 5068(0.00678059) 511s
+      58710    -5.7985973143e+08 Pr: 0(0); Du: 5619(0.00900553) 516s
+      59787    -5.7985973143e+08 Pr: 0(0); Du: 6296(0.0724832) 521s
+      60930    -5.7985973143e+08 Pr: 0(0); Du: 5530(0.0202378) 526s
+      61983    -5.7985973143e+08 Pr: 0(0); Du: 5417(0.00878087) 531s
+      63113    -5.7985973143e+08 Pr: 0(0); Du: 4802(0.00566583) 537s
+      64304    -5.7985973143e+08 Pr: 0(0); Du: 5950(0.0352385) 542s
+      65552    -5.7985973143e+08 Pr: 0(0); Du: 5587(0.018936) 547s
+      66676    -5.7985973143e+08 Pr: 0(0); Du: 5912(0.0158285) 552s
+      67865    -5.7985973143e+08 Pr: 0(0); Du: 5948(0.0144544) 557s
+      68942    -5.7985973143e+08 Pr: 0(0); Du: 5938(0.00877899) 562s
+      70036    -5.7985973143e+08 Pr: 0(0); Du: 5251(0.00505255) 567s
+      71090    -5.7985973143e+08 Pr: 0(0); Du: 5899(0.0360385) 572s
+      72231    -5.7985973143e+08 Pr: 0(0); Du: 6166(0.062746) 577s
+      73427    -5.7985973143e+08 Pr: 0(0); Du: 6205(0.0264348) 582s
+      74678    -5.7985973143e+08 Pr: 0(0); Du: 5713(0.0325978) 587s
+      75826    -5.7985973143e+08 Pr: 0(0); Du: 6331(0.339047) 593s
+      76877    -5.7985973143e+08 Pr: 0(0); Du: 5043(0.00766347) 598s
+      77892    -5.7985973143e+08 Pr: 0(0); Du: 6209(0.0515274) 603s
+      79021    -5.7985973143e+08 Pr: 0(0); Du: 5967(0.011795) 608s
+      80286    -5.7985973143e+08 Pr: 0(0); Du: 6227(0.113631) 613s
+      81561    -5.7985973143e+08 Pr: 0(0); Du: 4462(0.00651876) 618s
+      82624    -5.7985973143e+08 Pr: 0(0); Du: 4133(0.00953603) 623s
+      83751    -5.7985973143e+08 Pr: 0(0); Du: 4518(0.0166242) 629s
+      84957    -5.7985973143e+08 Pr: 0(0); Du: 5773(0.0606576) 634s
+      86215    -5.7985973143e+08 Pr: 0(0); Du: 5832(0.012874) 639s
+      87241    -5.7985973143e+08 Pr: 0(0); Du: 5906(0.0757241) 644s
+      88305    -5.7985973143e+08 Pr: 0(0); Du: 5026(0.00686314) 649s
+      89356    -5.7985973143e+08 Pr: 0(0); Du: 5835(0.169687) 655s
+      90306    -5.7985973143e+08 Pr: 0(0); Du: 6066(0.318222) 660s
+      91433    -5.7985973143e+08 Pr: 0(0); Du: 6178(0.0899544) 665s
+      92733    -5.7985973143e+08 Pr: 0(0); Du: 4950(0.0101576) 670s
+      93955    -5.7985973143e+08 Pr: 0(0); Du: 6115(0.0184996) 675s
+      95031    -5.7985973143e+08 Pr: 0(0); Du: 6145(0.119309) 680s
+      96099    -5.7985973143e+08 Pr: 0(0); Du: 5919(0.0193855) 686s
+      97183    -5.7985973143e+08 Pr: 0(0); Du: 5915(0.0821314) 691s
+      98264    -5.7985973143e+08 Pr: 0(0); Du: 5822(0.0182887) 696s
+      99326    -5.7985973143e+08 Pr: 0(0); Du: 6089(0.0730255) 701s
+     100310    -5.7985973143e+08 Pr: 0(0); Du: 4409(0.0204582) 706s
+     101390    -5.7985973143e+08 Pr: 0(0); Du: 3392(0.0175587) 711s
+     102552    -5.7985973143e+08 Pr: 0(0); Du: 2696(0.0179827) 716s
+     103682    -5.7985973143e+08 Pr: 0(0); Du: 5507(0.0204606) 721s
+     104884    -5.7985973143e+08 Pr: 0(0); Du: 3797(0.008992) 727s
+     106017    -5.7985973143e+08 Pr: 0(0); Du: 5682(0.0281636) 732s
+     107121    -5.7985973143e+08 Pr: 0(0); Du: 5979(0.0566851) 737s
+     108279    -5.7985973143e+08 Pr: 0(0); Du: 4608(0.0138525) 742s
+     109390    -5.7985973143e+08 Pr: 0(0); Du: 5394(0.0220001) 747s
+     110592    -5.7985973143e+08 Pr: 0(0); Du: 5500(0.00952071) 752s
+     111434    -5.7985973143e+08 Pr: 0(0); Du: 6310(0.558183) 757s
+     112389    -5.7985973143e+08 Pr: 0(0); Du: 5570(0.0185981) 762s
+     113411    -5.7985973143e+08 Pr: 0(0); Du: 3714(0.0043909) 767s
+     114519    -5.7985973143e+08 Pr: 0(0); Du: 5760(0.0163834) 773s
+     115736    -5.7985973143e+08 Pr: 0(0); Du: 5568(0.0225841) 778s
+     116824    -5.7985973143e+08 Pr: 0(0); Du: 6045(0.0636402) 783s
+     118187    -5.7985973143e+08 Pr: 0(0); Du: 6489(0.408063) 788s
+     119222    -5.7985973143e+08 Pr: 0(0); Du: 2969(0.0134972) 793s
+     120218    -5.7985973143e+08 Pr: 0(0); Du: 6111(0.013491) 798s
+     121457    -5.7985973143e+08 Pr: 0(0); Du: 5976(0.0122913) 803s
+     122564    -5.7985973143e+08 Pr: 0(0); Du: 5062(0.00993032) 808s
+     123771    -5.7985973143e+08 Pr: 0(0); Du: 5609(0.0126004) 814s
+     124928    -5.7985973143e+08 Pr: 0(0); Du: 4873(0.00577195) 819s
+     126049    -5.7985973143e+08 Pr: 0(0); Du: 5415(0.00682691) 824s
+     127135    -5.7985973143e+08 Pr: 0(0); Du: 6138(0.273497) 829s
+     128400    -5.7985973143e+08 Pr: 0(0); Du: 5880(0.0286047) 834s
+     129508    -5.7985973143e+08 Pr: 0(0); Du: 6013(0.263529) 839s
+     130346    -5.7985973143e+08 Pr: 0(0); Du: 5590(0.00887491) 844s
+     131454    -5.7985973143e+08 Pr: 0(0); Du: 3634(0.0145514) 850s
+     132426    -5.7985973143e+08 Pr: 0(0); Du: 5846(0.0601148) 855s
+     133567    -5.7985973143e+08 Pr: 0(0); Du: 5712(0.0191391) 860s
+     134773    -5.7985973143e+08 Pr: 0(0); Du: 5805(0.356388) 865s
+     135844    -5.7985973143e+08 Pr: 0(0); Du: 5767(0.0219463) 870s
+     136918    -5.7985973143e+08 Pr: 0(0); Du: 5821(0.0422029) 875s
+     138042    -5.7985973143e+08 Pr: 0(0); Du: 4521(0.00763032) 880s
+     138983    -5.7985973143e+08 Pr: 0(0); Du: 3527(0.00803635) 885s
+     140038    -5.7985973143e+08 Pr: 0(0); Du: 6000(0.0520021) 890s
+     141191    -5.7985973143e+08 Pr: 0(0); Du: 4941(0.0133873) 896s
+     142270    -5.7985973143e+08 Pr: 0(0); Du: 4842(0.0293718) 901s
+     143373    -5.7985973143e+08 Pr: 0(0); Du: 5004(0.0168213) 906s
+     144485    -5.7985973143e+08 Pr: 0(0); Du: 5879(0.0810032) 911s
+     145647    -5.7985973143e+08 Pr: 0(0); Du: 5596(0.0151048) 917s
+     146900    -5.7985973143e+08 Pr: 0(0); Du: 5841(0.0403273) 922s
+     148115    -5.7985973143e+08 Pr: 0(0); Du: 5691(0.0338739) 927s
+     149339    -5.7985973143e+08 Pr: 0(0); Du: 3093(0.00759356) 932s
+     150475    -5.7985973143e+08 Pr: 0(0); Du: 5992(0.0277979) 938s
+     151428    -5.7985973143e+08 Pr: 0(0); Du: 3597(0.0147797) 943s
+     152791    -5.7985973143e+08 Pr: 0(0); Du: 5918(0.0404196) 948s
+     153916    -5.7985973143e+08 Pr: 0(0); Du: 6067(1.28289) 953s
+     154857    -5.7985973143e+08 Pr: 0(0); Du: 5544(0.0148392) 958s
+     156089    -5.7985973143e+08 Pr: 0(0); Du: 5279(0.029558) 963s
+     157091    -5.7985973143e+08 Pr: 0(0); Du: 5824(0.0259936) 968s
+     158297    -5.7985973143e+08 Pr: 0(0); Du: 6169(0.10137) 973s
+     159295    -5.7985973143e+08 Pr: 0(0); Du: 6053(0.0242082) 979s
+     160554    -5.7985973143e+08 Pr: 0(0); Du: 5487(0.0164996) 984s
+     161626    -5.7985973143e+08 Pr: 0(0); Du: 5773(0.0393409) 989s
+     162805    -5.7985973143e+08 Pr: 0(0); Du: 5145(0.0146644) 994s
+     163864    -5.7985973143e+08 Pr: 0(0); Du: 4995(0.0203581) 999s
+     165063    -5.7985973143e+08 Pr: 0(0); Du: 5625(0.0308258) 1004s
+     175545    -5.7985973143e+08 Pr: 0(0); Du: 5617(0.0857002) 1054s
+     186518    -5.7985973143e+08 Pr: 0(0); Du: 5843(0.0653616) 1104s
+     197377    -5.7985973143e+08 Pr: 0(0); Du: 5980(0.104342) 1154s
+     207950    -5.7985973143e+08 Pr: 0(0); Du: 5503(0.0302385) 1204s
+     218044    -5.7985973143e+08 Pr: 0(0); Du: 4134(0.0135851) 1254s
+     229257    -5.7985973143e+08 Pr: 0(0); Du: 6108(0.0604853) 1304s
+     239645    -5.7985973143e+08 Pr: 0(0); Du: 5605(0.0662335) 1354s
+     249723    -5.7985973143e+08 Pr: 0(0); Du: 4415(0.0111563) 1404s
+     260622    -5.7985973143e+08 Pr: 0(0); Du: 5538(0.0432901) 1455s
+     271515    -5.7985973143e+08 Pr: 0(0); Du: 5568(0.0128363) 1505s
+     282743    -5.7985973143e+08 Pr: 0(0); Du: 6008(0.0619078) 1555s
+     293330    -5.7985973143e+08 Pr: 0(0); Du: 5840(0.0391414) 1605s
+     304035    -5.7985973143e+08 Pr: 0(0); Du: 5755(0.100323) 1655s
+     314581    -5.7985973143e+08 Pr: 0(0); Du: 5633(0.0546583) 1705s
+     325016    -5.7985973143e+08 Pr: 0(0); Du: 4548(0.0172219) 1755s
+     334479    -5.7985973143e+08 Pr: 0(0); Du: -1(inf) 1800s
+     334479    -5.7985973143e+08 Pr: 0(0); Du: -1(inf) 1800s
+Model status        : Time limit reached
+Simplex   iterations: 334479
+IPM       iterations: 72
+Crossover iterations: 11282
+Objective value     : -5.7985973143e+08
+HiGHS run time      :       1800.01
+No solution exists. MPSolverInterface::result_status_ = MPSOLVER_UNKNOWN_STATUS
+LP relaxation (HIGHS_LP): 99, bound $-0.00 in 1800s
+CPU time 14341s over 1800s wall
+machine load during the solve: mean 9.1, max 10.82 (360 samples, 18 CPUs; 8 workers)
+status FEASIBLE, wall 1800s of 1800s
+  CP-SAT incumbent: model $18,944.21, reference $18,944.21, tensor $18,944.21, refused 0: agree
+
+  dual bound $20,127.29 (log's last bound line $20,127.29)
+  ceiling (ship all, unavoidable production) $19,365.00; the tighter of the two is the certified upper bound: $19,365.00
+
+                                           profit  of bound  gap to bound
+  Commander                             17,264.86    89.15%        10.85%
+  best rule fbfs-mb1-L7-N18             18,893.99    97.57%         2.43%
+  gradient, median of 10 seeds          18,667.59    96.40%         3.60%
+  gradient, best seed (seed8)           18,765.49    96.90%         3.10%
+  CP-SAT incumbent at 30s               18,895.29    97.57%         2.43%
+  CP-SAT incumbent at 88s               18,904.25    97.62%         2.38%
+  CP-SAT incumbent at 300s              18,922.80    97.72%         2.28%
+  CP-SAT incumbent at 1800s             18,944.21    97.83%         2.17%
+
+  CP-SAT incumbent first beats the gradient's best seed at 6s; its median at 6s (one gradient run: 88s on 1 process; CP-SAT: 8 workers)
+  CP-SAT window terms: revenue 27,360.00, production 7,995.00, wip 94.02, fg 326.77, backorder 0.00
+  reference terms:     revenue 27,360.00, production 7,995.00, wip_step 94.02, inventory 326.77, backorder 0.00
+>>> PEAK_120 W=14, 1800s, hint best-rule: CP-SAT $18,944 (bound $20,127, gap 5.88%); gradient best $18,765 (96.9% of bound), best rule $18,894 (97.6%); CP-SAT beats gradient best at 6s; sims agree True
+=== done in 3651.1s ===

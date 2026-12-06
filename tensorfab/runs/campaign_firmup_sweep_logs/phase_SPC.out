@@ -1,0 +1,6 @@
+[11:12:54] campaign: 21 steps (phase SPC)
+[11:12:54] SP-sig: gate: does the price's setup-count gradient point the right way? (est. 2 min; load 2.64)
+  -> FAILED exit 1, run 20261115-111255_minifab_setup_price_check
+     SP1 FAILED: the price's setup-count gradient predicts the sign of E's setup change on 58.8% of 10,959 flips (bar 59.0%); last step held fixed: 58.6%
+  SP-sig is a gate and failed: the phase stops here
+[11:13:05] campaign finished: 1 step(s) failed or skipped

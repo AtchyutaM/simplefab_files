@@ -1,0 +1,19 @@
+{
+  "calibrate": true,
+  "lrs": [
+    0.1,
+    0.3,
+    1.0
+  ],
+  "patterns": [
+    "ALTERNATING_92",
+    "PEAK_120",
+    "RANDOM_1"
+  ],
+  "warmup": 10,
+  "budget": 60.0,
+  "rows": 8,
+  "sigma0": 1.0,
+  "seed": 0,
+  "spread": "start"
+}

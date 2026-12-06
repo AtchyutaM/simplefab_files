@@ -25,16 +25,61 @@ runs one job at a time, so its jobs row sums to 0 or 1 and the gate is exact.
 --------------------------------------------------------------------------------
 Where the gradient does not flow
 --------------------------------------------------------------------------------
-* E's setup state. A job's completion slot is `setup[m, last, k] + occ[m, k]`,
-  and `last` (the last completed step) is discrete. Each option's slot is
-  computed from the current `last`, so a start's tangent lands where that option
-  really would complete, setup included. But `last` itself is held fixed: the
-  gradient does not see that switching E's step changes the setups of LATER jobs.
-  Tier 1 has setup time and no setup cost, so unlike the two-product line no cost
-  term carries that signal either.
+* E's setup state (default). A job's completion slot is `setup[m, last, k] +
+  occ[m, k]`, and `last` (the last completed step) is discrete. Each option's
+  slot is computed from the current `last`, so a start's tangent lands where that
+  option really would complete, setup included. But `last` itself is held fixed:
+  the gradient does not see that switching E's step changes the setups of LATER
+  jobs (it sees the setup into a switch, not the one back out of it). Tier 1 has
+  setup time and no setup cost, so unlike the two-product line no cost term
+  carries that signal either.
+  `Relax(setup_grad=True)` (off by default) closes this gap; see below.
 * Preventive maintenance is a rule, not a decision. It is decided on hard state;
   its occupancy enters gate (c), so a PM job blocks starts in both passes.
 
+--------------------------------------------------------------------------------
+Relax(setup_grad=True): a differentiable last step
+--------------------------------------------------------------------------------
+On every machine whose setup table is not all zero (Mini-Fab: E only), the state
+also carries `last_soft[B, Ms, K+1]`, the one-hot of the last STARTED step. Such
+a machine runs one job at a time, so whenever it is free to start, the last step
+started is the last step completed, `last`. At each start phase:
+
+  blend    eff = onehot(last) + (last_soft - stop_grad(last_soft))
+           slot_soft[k, l] = sum_j eff[j] 1[l == setup[j, k] + occ[k]]
+           slot = hard slot + (slot_soft - stop_grad(slot_soft))
+  update   J_k = jobs of step k started, = choice x stop_grad(gates)
+           last_soft <- (1 - sum_k J_k) last_soft + sum_k J_k e_{k+1}
+
+The forward pass is unchanged to the bit (the hard slot; `eff` is the exact last
+step). In the backward pass a started job's completion slot, and so its lots and
+its hold on the machine, is a blend over the previous step, and the previous step
+carries the tangent of the score that chose it; so a choice's tangent reaches the
+setups it causes on later jobs. The update takes its tangent from the choice only
+(the gates are stop-gradiented): a first version updated `last_soft` from the job
+completions, and the gradient blew up (|g| 6e5 -> 4e11 on ALTERNATING_92), because
+a tentative start's completion made the next same-step job shorter, which freed
+the machine for more tentative starts — positive feedback. Taking the tangent from
+the scores alone leaves no loop. Machines with no setups are left out (their blend
+would be the hard slot anyway). When off, `last_soft` has Ms = 0 and the
+computation is the default one.
+
+--------------------------------------------------------------------------------
+Relax(setup_price=X): a training-only price per setup
+--------------------------------------------------------------------------------
+The gradient climbs  profit - X * setup_soft  instead of profit. `setup_soft[B]`
+counts the setups on machines with setups (E), one per job started on a step
+other than the previous one:
+
+  setup_soft += sum_k jobs_k * sum_j eff[j] 1[setup[j, k] > 0]
+
+where `eff` is the previous step as above (`last_soft` is tracked whenever the
+price is set, with or without setup_grad's slot blend). In the forward pass it is
+exactly the setup count; in the backward pass a switch is charged twice, as it
+costs: once through the choice that switches (jobs_k), once through the choice
+that set the previous step (last_soft), so the setup back out is priced too. The
+count never enters the dynamics or `profit()`: every score is unchanged, and
+`value_and_grad` still returns the true profit; only the gradient sees the price.
 --------------------------------------------------------------------------------
 Demand mode (SimpleFab's ledger)
 --------------------------------------------------------------------------------
@@ -83,6 +128,9 @@ class Relax:
     mode: str = "st"       # "hard" (exact, zero gradient) | "st" (straight-through)
     tau_a: float = 1.0     # softmax temperature of the option choice (score units)
     tau_q: float = 1.0     # sigmoid temperature of the lots-waiting gate (lots)
+    setup_grad: bool = False   # carry a differentiable last step on machines with setups
+    setup_price: float = 0.0   # TRAINING ONLY: the gradient climbs profit - setup_price x setups (both setups of a
+                               # switch priced, via the last step); profit() and every score are unchanged
 
     def __post_init__(self) -> None:
         if self.mode not in ("hard", "st"):
@@ -118,6 +166,9 @@ class DState(NamedTuple):
     sum_fg: jnp.ndarray         # [B]
     sum_late: jnp.ndarray       # [B]
     sum_b: jnp.ndarray          # [B, S] lot-ticks waiting in each buffer
+    last_soft: jnp.ndarray      # [B, Ms, K+1] one-hot of the last STARTED step on machines
+                                #   with setups (Relax.setup_grad or setup_price; Ms = 0 when off)
+    setup_soft: jnp.ndarray     # [B] setups on those machines, counted differentiably (Relax.setup_price)
 
 
 class DTrace(NamedTuple):
@@ -187,6 +238,20 @@ class DiffMiniFab:
         st = stages_from_spec(spec)
         self._stage_masks = [jnp.asarray(st == k, dtype=dtype) for k in range(int(st.max()) + 1)]
 
+        # Relax.setup_grad: machines whose setups depend on the previous step, and each
+        # one's completion slot for (previous step j, new step k) as a one-hot over l
+        has_setup = spec.setup.reshape(M, -1).any(axis=1)
+        track = relax.setup_grad or relax.setup_price != 0.0
+        sg = np.nonzero(has_setup)[0] if track else np.zeros(0, dtype=np.int64)
+        self._sg_m = sg                                                    # static indices
+        tab = np.zeros((len(sg), K + 1, K, L), dtype=np.float32)
+        for i, m in enumerate(sg):
+            for j in range(K + 1):
+                for k in range(K):
+                    tab[i, j, k, spec.setup[m, j, k] + spec.occ[m, k]] = 1
+        self._slot_tab = jnp.asarray(tab, dtype=dtype)                     # [Ms, K+1, K, L]
+        self._setup_ind = jnp.asarray(spec.setup[sg] > 0, dtype=dtype)     # [Ms, K+1, K] 1 = needs a setup
+
         self._vg = jax.jit(self._value_and_grad, static_argnames=("remat",))
         self._fwd = jax.jit(self._forward, static_argnames=("trace", "remat"))
 
@@ -212,7 +277,12 @@ class DiffMiniFab:
             fg=jnp.full((batch,), float(self.spec.init_fg if self.spec.demand_on else 0), dtype=dt),
             backlog=zf, cum_ship=zf, sum_fg=zf, sum_late=zf,
             sum_b=jnp.zeros((batch, S), dtype=dt),
+            last_soft=self._last_onehot(zmi), setup_soft=zf,
         )
+
+    def _last_onehot(self, last: jnp.ndarray) -> jnp.ndarray:
+        """[B, M] int last -> [B, Ms, K+1] one-hot on the setup-gradient machines."""
+        return jax.nn.one_hot(last[:, self._sg_m], self.K + 1, dtype=self.dtype)
 
     def from_exact(self, s: FabState) -> DState:
         """An exact-sim state (after its register shift) as a differentiable one,
@@ -231,7 +301,16 @@ class DiffMiniFab:
             pm_violations=s.pm_violations.astype(dt), n_invalid=s.n_invalid.astype(dt),
             fg=s.fg.astype(dt), backlog=s.backlog.astype(dt), cum_ship=s.cum_ship.astype(dt),
             sum_fg=s.sum_fg.astype(dt), sum_late=s.sum_late.astype(dt), sum_b=s.sum_b.astype(dt),
+            last_soft=self._last_onehot(self._last_started(s)),
+            setup_soft=jnp.zeros(s.outs.shape, dtype=dt),
         )
+
+    def _last_started(self, s: FabState) -> jnp.ndarray:
+        """[B, M] last STARTED slot + 1: the in-flight job's slot on a busy machine,
+        else `last`. Exact on machines that run one job at a time (where it is used)."""
+        inflight = s.reg.sum(axis=(-2, -1)) > 0                            # [B, M, K]
+        k = (inflight.astype(jnp.int32) * self._kidx).sum(axis=-1)
+        return jnp.where(inflight.any(axis=-1), k, s.last.astype(jnp.int32))
 
     def occupied(self, s: DState) -> jnp.ndarray:
         """[B, M] jobs + PM in progress: exactly 0 or 1 in the forward pass."""
@@ -312,15 +391,20 @@ class DiffMiniFab:
     # ------------------------------------------------------------------
     # phase 5: starts, vectorised over machines in two stages
     # ------------------------------------------------------------------
-    def start(self, s: DState, logit: jnp.ndarray) -> DState:
-        choice = self.gate_option(logit)                                   # [B, M, O]
+    def start(self, s: DState, logit: Optional[jnp.ndarray], choice: Optional[jnp.ndarray] = None,
+              lots_gate: bool = True) -> DState:
+        """Starts. `choice` [B, M, O] replaces the scores' softmax when a policy decides (release.DiffQuota); a
+        policy that only picks feasible options passes lots_gate=False, as its choice already carries the lots test
+        (forward: identical, every chosen option has its lots; backward: the policy's own relaxation)."""
+        if choice is None:
+            choice = self.gate_option(logit)                               # [B, M, O]
         free = self.gate_free(s)[..., None]                                # [B, M, 1]
         b = s.b
         start_o = jnp.zeros_like(choice)
         ok_own = jnp.zeros_like(choice)
         for mask in self._stage_masks:                                     # [M]
             have = jnp.einsum("bs,mos->bmo", b, self._opt_step_oh)
-            ok = free * self.gate_lots(have) * mask[None, :, None]
+            ok = free * (self.gate_lots(have) if lots_gate else 1.0) * mask[None, :, None]
             st = choice * ok
             b = b - jnp.einsum("bmo,mo,mos->bs", st, self._opt_lots, self._opt_step_oh)
             start_o = start_o + st
@@ -331,7 +415,22 @@ class DiffMiniFab:
         last_oh = (self._last_idx[None, None, :] == s.last[..., None]).astype(jnp.int32)
         su = jnp.einsum("bmj,mjk->bmk", last_oh, self._setup)              # [B, M, K]
         slot_oh = (self._slots == (su + self._occ)[..., None]).astype(self.dtype)
+        last_soft, setup_soft = s.last_soft, s.setup_soft
+        if len(self._sg_m):                    # the previous step, differentiably (setup_grad / setup_price)
+            sg = self._sg_m
+            eff = (straight_through(self._last_onehot(s.last), s.last_soft) if self.relax.mode == "st"
+                   else self._last_onehot(s.last))                         # forward: the exact last step
+            if self.relax.setup_grad and self.relax.mode == "st":   # slot blended over the previous step
+                soft = jnp.einsum("bij,ijkl->bikl", eff, self._slot_tab)       # [B, Ms, K, L]
+                slot_oh = slot_oh.at[:, sg].set(straight_through(slot_oh[:, sg], soft))
+            if self.relax.setup_price != 0.0:  # count setups: started job x needs a setup given the last step
+                need = jnp.einsum("bij,ijk->bik", eff, self._setup_ind)        # [B, Ms, K]
+                setup_soft = s.setup_soft + (jobs_k[:, sg] * need).sum(axis=(1, 2))
+            J = jnp.einsum("bmo,mok->bmk", choice * lax.stop_gradient(ok_own), self._opt_slot_oh)[:, sg]
+            last_soft = ((1.0 - J.sum(axis=-1, keepdims=True)) * s.last_soft
+                         + jnp.concatenate([jnp.zeros_like(J[..., :1]), J], axis=-1))
         return s._replace(
+            last_soft=last_soft, setup_soft=setup_soft,
             b=b,
             reg=s.reg + lots_k[..., None] * slot_oh,
             jobs=s.jobs + (jobs_k[..., None] * slot_oh).sum(axis=2),
@@ -423,8 +522,9 @@ class DiffMiniFab:
 
     def _value_and_grad(self, theta, rel, s0, t0, remat: bool = False):
         def total(th):
-            p, _, _ = self._forward(th, rel, s0, t0, trace=False, remat=remat)
-            return p.sum(), p
+            p, fin, _ = self._forward(th, rel, s0, t0, trace=False, remat=remat)
+            obj = p - self.relax.setup_price * fin.setup_soft if self.relax.setup_price != 0.0 else p
+            return obj.sum(), p                # the gradient sees the price; the value returned is true profit
         (_, p), g = jax.value_and_grad(total, has_aux=True)(theta)
         return p, g
 

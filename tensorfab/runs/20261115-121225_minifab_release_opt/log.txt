@@ -1,0 +1,17 @@
+=== run 20261115-121225_minifab_release_opt ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"calibrate": false, "lr": 1.0, "budget": 120.0, "patterns": ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL", "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"], "warmup": 14, "rows": 8, "sigma0": 1.0, "seed": 0, "spread": "start"}
+ALTERNATING_92   rule $18,075, its plan $18,075; RA $19,033 (378 steps), LS $18,085 (1 moves, converged); old g3 $18,598, CP-SAT $18,342, LP $19,245
+PEAK_100         rule $19,254, its plan $19,169; RA $19,269 (387 steps), LS $19,258 (8 moves, converged); old g3 $18,949, CP-SAT $19,278, LP $19,365
+PEAK_110         rule $19,168, its plan $19,121; RA $19,161 (379 steps), LS $19,210 (53 moves, converged); old g3 $18,836, CP-SAT $19,198, LP $19,359
+PEAK_120         rule $18,894, its plan $18,871; RA $19,091 (386 steps), LS $19,070 (87 moves, converged); old g3 $18,746, CP-SAT $18,944, LP $19,329
+PEAK_145         rule $17,767, its plan $17,841; RA $18,781 (379 steps), LS $17,976 (51 moves, converged); old g3 $18,091, CP-SAT $18,062, LP $19,119
+SHAPE_LPLP       rule $18,916, its plan $18,914; RA $19,182 (377 steps), LS $19,011 (32 moves, converged); old g3 $18,771, CP-SAT $19,001, LP $19,319
+SHAPE_LPPL       rule $18,824, its plan $18,807; RA $18,925 (378 steps), LS $18,922 (49 moves, converged); old g3 $17,940, CP-SAT $18,853, LP $19,228
+SHAPE_PPLL       rule $16,657, its plan $16,553; RA $16,553 (377 steps), LS $16,711 (19 moves, converged); old g3 $13,443, CP-SAT $16,794, LP $17,486
+RANDOM_0         rule $19,061, its plan $18,981; RA $19,024 (376 steps), LS $19,147 (66 moves, converged); old g3 $17,158, CP-SAT $19,100, LP $19,316
+RANDOM_1         rule $19,033, its plan $19,003; RA $19,003 (376 steps), LS $19,103 (68 moves, converged); old g3 $17,760, CP-SAT $19,053, LP $19,279
+RANDOM_2         rule $18,992, its plan $18,939; RA $18,993 (376 steps), LS $19,055 (47 moves, converged); old g3 $17,377, CP-SAT $19,013, LP $19,304
+verdict {'O0': True, 'O0_failures': [], 'O1': True, 'O1_count': 11, 'O2': True, 'O2_count': 6, 'O3': False, 'O3_count': 7, 'O4': True, 'O4_count': 11, 'O5': True, 'O5_count': 9, 'O6_median_gain': 85.7043333333313, 'O6': True}; load {'load_mean': 2.15, 'load_max': 2.9, 'samples': 309, 'cpus': 18}
+>>> release plan, 11 patterns, 120 s each: slope A ≥ local search on 6; beats the rule: A 7, LS 11; best of the two beats the old g3 on 11, CP-SAT on 9; median gain over the rule +$86; O0 held
+=== done in 1542.1s ===

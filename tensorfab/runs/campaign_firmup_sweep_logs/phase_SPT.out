@@ -1,0 +1,2 @@
+phase SPT: calibration totals {0.0: None, 2.0: None, 4.0: None, 8.0: None, 16.0: None}; gate ok False; chosen price None
+phase SPT: nothing to run (calibration not complete, gate failed, or $0 chosen)

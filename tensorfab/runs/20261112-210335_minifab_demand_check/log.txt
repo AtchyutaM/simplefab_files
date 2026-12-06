@@ -1,0 +1,17 @@
+=== run 20261112-210335_minifab_demand_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "PEAK_110", "warmup": 14, "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "batch": 8, "steps": 300, "lr": 0.1, "clip": 1000.0}
+pattern PEAK_110 [68, 68, 103, 103] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+best of 768 rules: fbfs-mb1-camp6-L3-N24 $19,168 (its tape in the reference sim: $19,168)
+  seed 0: tensor $18,836, reference sim $18,836 (-332 vs best rule); revenue 27,280, production 7,998, wip 414, fg 32, backorder 0; refused requests in the reference 28,815; shipped 341
+  seed 1: tensor $18,804, reference sim $18,804 (-364 vs best rule); revenue 27,280, production 8,085, wip 350, fg 41, backorder 0; refused requests in the reference 28,496; shipped 341
+  seed 2: tensor $18,195, reference sim $18,195 (-974 vs best rule); revenue 26,320, production 7,728, wip 389, fg 4, backorder 4; refused requests in the reference 29,009; shipped 329
+  seed 3: tensor $18,610, reference sim $18,610 (-558 vs best rule); revenue 26,880, production 7,863, wip 368, fg 8, backorder 30; refused requests in the reference 29,025; shipped 336
+  seed 4: tensor $18,712, reference sim $18,712 (-456 vs best rule); revenue 27,360, production 8,094, wip 524, fg 1, backorder 30; refused requests in the reference 28,848; shipped 342
+  seed 5: tensor $18,326, reference sim $18,326 (-842 vs best rule); revenue 26,240, production 7,695, wip 197, fg 22, backorder 0; refused requests in the reference 28,748; shipped 328
+  seed 6: tensor $18,718, reference sim $18,718 (-450 vs best rule); revenue 27,200, production 7,998, wip 451, fg 17, backorder 16; refused requests in the reference 28,511; shipped 340
+  seed 7: tensor $18,772, reference sim $18,772 (-396 vs best rule); revenue 27,280, production 8,085, wip 372, fg 50, backorder 0; refused requests in the reference 28,708; shipped 341
+  seed 8: tensor $18,863, reference sim $18,863 (-305 vs best rule); revenue 27,280, production 7,989, wip 330, fg 98, backorder 0; refused requests in the reference 28,888; shipped 341
+  seed 9: tensor $18,033, reference sim $18,033 (-1,135 vs best rule); revenue 25,920, production 7,581, wip 285, fg 6, backorder 15; refused requests in the reference 29,051; shipped 324
+>>> PEAK_110: cold gradient vs best rule fbfs-mb1-camp6-L3-N24 $19,168: -332, -364, -974, -558, -456, -842, -450, -396, -305, -1,135 over seeds [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; reference sim agrees: True
+=== done in 888.5s ===

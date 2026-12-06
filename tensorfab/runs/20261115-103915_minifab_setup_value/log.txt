@@ -1,0 +1,16 @@
+=== run 20261115-103915_minifab_setup_value ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL", "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"], "warmup": 14}
+ALTERNATING_92   rule fbfs-mb2-camp6-L14 (matches): 9 setups, removing them +$-0 ($-0.05/setup), +1 tick each −$-1 ($-0.24 per 2 ticks); g3 seed 0 (matches): 247 setups, removing them +$-874 ($-3.54/setup)
+PEAK_100         rule fbfs-mb2-L3-N15 (matches): 59 setups, removing them +$-130 ($-2.20/setup), +1 tick each −$2 ($0.05 per 2 ticks); g3 seed 2 (matches): 301 setups, removing them +$-80 ($-0.27/setup)
+PEAK_110         rule fbfs-mb1-camp6-L3-N24 (matches): 41 setups, removing them +$17 ($0.41/setup), +1 tick each −$241 ($11.76 per 2 ticks); g3 seed 0 (matches): 251 setups, removing them +$-35 ($-0.14/setup)
+PEAK_120         rule fbfs-mb1-L7-N18 (matches): 51 setups, removing them +$-38 ($-0.75/setup), +1 tick each −$511 ($20.06 per 2 ticks); g3 seed 2 (matches): 267 setups, removing them +$-188 ($-0.70/setup)
+PEAK_145         rule fbfs-mb1-camp6-L14-N36 (matches): 45 setups, removing them +$-32 ($-0.70/setup), +1 tick each −$17 ($0.76 per 2 ticks); g3 seed 1 (matches): 223 setups, removing them +$-197 ($-0.88/setup)
+SHAPE_LPLP       rule fbfs-mb2-camp6-L7-N15 (matches): 53 setups, removing them +$-7 ($-0.13/setup), +1 tick each −$83 ($3.14 per 2 ticks); g3 seed 1 (matches): 279 setups, removing them +$-110 ($-0.40/setup)
+SHAPE_LPPL       rule fbfs-mb1-camp6-L14-N24 (matches): 47 setups, removing them +$-17 ($-0.36/setup), +1 tick each −$91 ($3.86 per 2 ticks); g3 seed 0 (matches): 256 setups, removing them +$130 ($0.51/setup)
+SHAPE_PPLL       rule fbfs-mb3-camp6-L0-N18 (matches): 43 setups, removing them +$40 ($0.93/setup), +1 tick each −$82 ($3.81 per 2 ticks); g3 seed 2 (matches): 281 setups, removing them +$108 ($0.38/setup)
+RANDOM_0         rule fbfs-mb1-camp6-L7-N24 (matches): 55 setups, removing them +$1 ($0.02/setup), +1 tick each −$88 ($3.21 per 2 ticks); g3 seed 0 (matches): 277 setups, removing them +$73 ($0.26/setup)
+RANDOM_1         rule fbfs-mb1-camp6-L7-N18 (matches): 53 setups, removing them +$40 ($0.75/setup), +1 tick each −$93 ($3.51 per 2 ticks); g3 seed 0 (matches): 253 setups, removing them +$43 ($0.17/setup)
+RANDOM_2         rule fbfs-mb1-camp6-L3-N18 (matches): 49 setups, removing them +$-45 ($-0.93/setup), +1 tick each −$176 ($7.19 per 2 ticks); g3 seed 2 (matches): 261 setups, removing them +$-875 ($-3.35/setup)
+>>> one E setup costs (median over 11 patterns): rule $-0.13 average, $3.51 marginal; g3 $-0.27 average; replay mismatches 0
+=== done in 13.7s ===

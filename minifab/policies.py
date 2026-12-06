@@ -122,6 +122,30 @@ class DispatchPolicy:
         return actions
 
 
+class QuotaPolicy(DispatchPolicy):
+    """A dispatch rule whose release gate is a release PLAN (demand mode): by tick t it may have started at most
+    `allowed[t - t0]` lots at step 1, counting only its own step-1 starts from tick t0 on. `allowed` is an integer
+    table over the window (tensorfab.minifab.release.allowed_table builds it from lots per shift). Priority, batching
+    and E campaigns are the base rule's. Matches tensorfab.minifab.policies.QuotaRule exactly."""
+
+    def __init__(self, cfg: Dict[str, Any], allowed, t0: int, priority: str = "fbfs", min_batch: int = 1,
+                 e_campaign: Optional[int] = None):
+        super().__init__(cfg, priority=priority, min_batch=min_batch, e_campaign=e_campaign)
+        self.allowed = [int(x) for x in allowed]
+        self.t0 = int(t0)
+        self.released = 0
+
+    def allowance(self, state: Dict[str, Any]) -> int:
+        i = min(max(state["Time"] - self.t0, 0), len(self.allowed) - 1)
+        return max(0, self.allowed[i] - self.released)
+
+    def decide(self, state: Dict[str, Any]) -> Dict[str, Optional[Tuple[int, int]]]:
+        actions = super().decide(state)
+        first = min(state["buffers"])
+        self.released += sum(a[1] for a in actions.values() if a is not None and a[0] == first)
+        return actions
+
+
 class Commander(DispatchPolicy):
     """The built-in default, mirroring the role of `Commander` in simplefab/sim.py:
     LBFS pull with full batches on A and B, and no E campaigns.

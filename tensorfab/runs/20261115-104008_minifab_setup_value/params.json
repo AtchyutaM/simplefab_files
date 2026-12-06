@@ -1,0 +1,16 @@
+{
+  "patterns": [
+    "ALTERNATING_92",
+    "PEAK_100",
+    "PEAK_110",
+    "PEAK_120",
+    "PEAK_145",
+    "SHAPE_LPLP",
+    "SHAPE_LPPL",
+    "SHAPE_PPLL",
+    "RANDOM_0",
+    "RANDOM_1",
+    "RANDOM_2"
+  ],
+  "warmup": 14
+}

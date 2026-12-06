@@ -1,0 +1,24 @@
+{
+  "source": "20261112-151942_minifab_demand_cpsat",
+  "incumbent": 18776.354333333333,
+  "pinned": 18776.394333333334,
+  "pinned_status": "OPTIMAL",
+  "reference": 18776.39433333334,
+  "pinned_terms": {
+    "revenue": 27360.0,
+    "production": 7932.0,
+    "wip": 442.259,
+    "fg": 209.34666666666666,
+    "backorder": 0.0
+  },
+  "reference_terms": {
+    "revenue": 27360.0,
+    "production": 7932.0,
+    "wip": 0.0,
+    "wip_step": 442.25899999999723,
+    "inventory": 209.3466666666636,
+    "backorder": 0.0
+  },
+  "shipments_tight": true,
+  "pinned_equals_reference": true
+}

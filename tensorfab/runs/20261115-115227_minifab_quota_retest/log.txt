@@ -1,0 +1,23 @@
+=== run 20261115-115227_minifab_quota_retest ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL", "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"], "warmup": 14, "n_pairs": 256, "sigma": 1.0, "seed": 0, "spread": "start", "n_scramble": 2, "scramble_moves": 20, "scramble_reach": 4}
+ALTERNATING_92   q0 $18,075: 47 timing moves, 23 improve (best +10.4); M1 A 95% B 40% (bar 100%); scrambled $18,079/$17,941: M2 A 45%/68% B 45%/56% bar 70%/56%; 8s
+PEAK_100         q0 $19,169: 87 timing moves, 20 improve (best +75.5); M1 A 41% B 56% (bar 59%); scrambled $19,232/$19,249: M2 A 64%/56% B 56%/50% bar 64%/84%; 8s
+PEAK_110         q0 $19,121: 65 timing moves, 19 improve (best +41.6); M1 A 53% B 41% (bar 76%); scrambled $19,101/$19,102: M2 A 64%/65% B 49%/61% bar 56%/56%; 8s
+PEAK_120         q0 $18,871: 83 timing moves, 53 improve (best +21.8); M1 A 64% B 39% (bar 67%); scrambled $18,868/$18,789: M2 A 60%/68% B 64%/55% bar 55%/55%; 8s
+PEAK_145         q0 $17,841: 65 timing moves, 21 improve (best +11.7); M1 A 53% B 79% (bar 53%); scrambled $17,798/$17,868: M2 A 68%/68% B 53%/54% bar 53%/57%; 8s
+SHAPE_LPLP       q0 $18,914: 85 timing moves, 28 improve (best +10.1); M1 A 62% B 47% (bar 62%); scrambled $18,847/$18,676: M2 A 53%/65% B 58%/53% bar 58%/53%; 8s
+SHAPE_LPPL       q0 $18,807: 77 timing moves, 28 improve (best +21.8); M1 A 33% B 59% (bar 67%); scrambled $18,766/$18,783: M2 A 53%/64% B 53%/61% bar 62%/61%; 8s
+SHAPE_PPLL       q0 $16,553: 75 timing moves, 19 improve (best +98.6); M1 A 73% B 62% (bar 62%); scrambled $15,935/$16,122: M2 A 67%/69% B 44%/62% bar 52%/62%; 8s
+RANDOM_0         q0 $18,981: 79 timing moves, 40 improve (best +48.9); M1 A 59% B 48% (bar 69%); scrambled $18,816/$18,988: M2 A 53%/51% B 44%/61% bar 62%/59%; 7s
+RANDOM_1         q0 $19,003: 83 timing moves, 23 improve (best +11.2); M1 A 52% B 48% (bar 61%); scrambled $18,978/$19,017: M2 A 42%/49% B 57%/63% bar 54%/52%; 8s
+RANDOM_2         q0 $18,939: 79 timing moves, 45 improve (best +46.8); M1 A 72% B 44% (bar 76%); scrambled $18,920/$18,953: M2 A 62%/57% B 57%/41% bar 52%/52%; 8s
+POOLED M1A: n 295, agree 58.6%, bar 63.1%, rho +0.21
+POOLED M1B: n 295, agree 50.8%, bar 63.1%, rho +0.01
+POOLED M2A: n 1415, agree 59.2%, bar 51.1%, rho +0.20
+POOLED M2B: n 1415, agree 54.8%, bar 51.1%, rho +0.07
+POOLED S0A: n 668, agree 53.4%, bar 52.2%, rho +0.09
+POOLED S0B: n 668, agree 49.9%, bar 52.2%, rho +0.00
+verdict {'C0': True, 'C0_failures': [], 'TA': True, 'TB': False, 'R1': False, 'R2': False, 'R3': False, 'R3_share': 0.38666666666666666, 'R3_improving': 319, 'R3_moves': 825}; load {'load_mean': 4.37, 'load_max': 4.97, 'samples': 18, 'cpus': 18}
+>>> fair re-test (timing moves, fixed total), 11 patterns: scrambled plans A 59.2% / B 54.8% vs bar 51.1%; at the rule's plan, picking the better move A 58.6% / B 50.8% vs bar 63.1%; 319 of 825 moves at the rule's plan improve; TA held, TB FAILED
+=== done in 85.5s ===

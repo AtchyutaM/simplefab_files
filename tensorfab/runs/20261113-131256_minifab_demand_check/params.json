@@ -1,0 +1,13 @@
+{
+  "pattern": "SHAPE_PPLL",
+  "warmup": 14,
+  "seeds": [
+    0
+  ],
+  "batch": 8,
+  "steps": 2,
+  "lr": 0.1,
+  "clip": 1000.0,
+  "init": "profile",
+  "init_margin": 4.0
+}

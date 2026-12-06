@@ -1,0 +1,31 @@
+{
+  "pattern": "SHAPE_LPLP",
+  "warmup": 14,
+  "lp": {
+    "status": "OPTIMAL",
+    "bound": 19319.19460027153,
+    "wall": 203.97747887508012,
+    "solver": "HIGHS_LP",
+    "params": "solver=ipm\nrun_crossover=off",
+    "variables": 185472,
+    "constraints": 179424
+  },
+  "ceiling": 19365.0,
+  "upper_bound": 19319.19460027153,
+  "commander": 17553.27400000001,
+  "best_rule": "fbfs-mb2-camp6-L7-N15",
+  "best_rule_profit": 18916.11616666666,
+  "gradient": [
+    17943.532666666673,
+    17964.854833333335,
+    17976.582499999997,
+    18156.158666666674,
+    18163.302166666665,
+    18261.826833333333,
+    18498.29016666667,
+    18549.635500000004,
+    18596.82483333334,
+    18770.589
+  ],
+  "all_three_sims_agree": true
+}

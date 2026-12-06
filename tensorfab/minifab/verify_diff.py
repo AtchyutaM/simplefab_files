@@ -19,13 +19,29 @@ reference by transitivity.
       batch size) and gives padding options exactly zero. A relaxation that only
       learned "run something" would pass D1-D3 and still be useless.
   D6  planted errors in the differentiable tick are caught by D1.
+  D7  demand mode: D1-D4 again from the warmed fab, and every cost term sends
+      gradient to the decisions.
+  D8  (--setup-grad only) the differentiable last step: forward identical to the
+      default relaxation, to the bit, in every state field they share; the
+      gradient differs from the default's (the new term is live) and is finite;
+      on a line with no setups it equals the default's exactly.
+  D9  (--setup-price X only) the training-only setup price: forward identical to
+      the default relaxation in every shared state field and the profit; the
+      differentiable setup count equals E's exact setup count in the window; the
+      value returned with the gradient is the true profit; the gradient is finite
+      and differs from the default's.
+
+With --setup-grad every gate runs on `Relax(setup_grad=True)`, and D1 also checks
+that the carried `last_soft` is exactly the one-hot of the exact `last`.
 
 Diagnostic, not a gate:
   D5  single-decision flips: does the gradient predict the sign of the exact
       profit change? Straight-through is a surrogate, so this measures how
       informative it is, not whether it is right.
 
-    python -m tensorfab.minifab.verify_diff          # ~2 min on CPU
+    python -m tensorfab.minifab.verify_diff                  # ~2 min on CPU
+    python -m tensorfab.minifab.verify_diff --setup-grad     # the same gates on the new relaxation, plus D8
+    python -m tensorfab.minifab.verify_diff --setup-price 4  # the same gates with the training-only price, plus D9
 """
 
 from __future__ import annotations
@@ -51,6 +67,12 @@ from tensorfab.minifab.tensor_sim import TensorMiniFab, profit_breakdown  # noqa
 
 PASSED: List[bool] = []
 WIP_LIMIT = 2 ** 24          # float32 holds integers exactly up to here
+SETUP_GRAD = False           # --setup-grad: run every gate on Relax(setup_grad=True)
+SETUP_PRICE = 0.0            # --setup-price X: run every gate on Relax(setup_price=X)
+
+
+def R(mode: str) -> Relax:
+    return Relax(mode=mode, setup_grad=SETUP_GRAD, setup_price=SETUP_PRICE)
 
 
 def report(ok: bool, label: str, detail: str = "") -> bool:
@@ -148,6 +170,12 @@ def mismatches(spec: MiniFabSpec, dfab: DiffMiniFab, opts: np.ndarray, rel: np.n
                       "setups", "pm_jobs", "pm_violations", "n_invalid", "fg", "backlog",
                       "cum_ship", "sum_fg", "sum_late", "sum_b"):
                 finals[k] = (ex[k][j], dx[k][j])
+            if len(dfab._sg_m):                # the carried last STARTED step == the exact one, one-hot
+                inflight = ex["reg"][j].sum(axis=(-2, -1)) > 0                    # [M, K]
+                started = np.where(inflight.any(axis=-1), (inflight * np.arange(1, spec.n_slots + 1)).sum(axis=-1),
+                                   ex["last"][j])
+                finals["last_soft (one-hot of the last started step)"] = (
+                    np.eye(spec.n_slots + 1)[started[dfab._sg_m]], dx["last_soft"][j])
             for name, (a, b) in finals.items():
                 if not np.array_equal(np.asarray(a, np.float64), np.asarray(b, np.float64)):
                     bad = f"final {name} differs"
@@ -174,7 +202,7 @@ def gate_d1(shifts: int, n: int, seed: int) -> None:
     for label, kw in CONFIGS:
         cfg = make_minifab_config(horizon_shifts=shifts, **kw)
         sp = spec_from_config(cfg)
-        dfab = DiffMiniFab(sp, Relax(mode="hard"))
+        dfab = DiffMiniFab(sp, R("hard"))
         opts = random_options(sp, sp.H, n, rng)
         rel = random_releases(sp.H, n, sp.shift_ticks, rng)
         bad = [m for m in mismatches(sp, dfab, opts, rel) if m]
@@ -214,7 +242,7 @@ def gate_d2(shifts: int, seed: int) -> None:
         cfg = make_minifab_config(horizon_shifts=shifts, release_rate_per_shift=6.36, pm=pm,
                                   wip_holding_per_lot_tick=0.1)
         sp = spec_from_config(cfg)
-        hard, st = DiffMiniFab(sp, Relax(mode="hard")), DiffMiniFab(sp, Relax(mode="st"))
+        hard, st = DiffMiniFab(sp, R("hard")), DiffMiniFab(sp, R("st"))
         keys = jax.random.split(jax.random.PRNGKey(seed), 3)
         thetas = [random_theta(sp, 8, sp.H, k, b) for k, b in zip(keys, (0.0, 1.0, 2.5))]
         worst = None
@@ -237,11 +265,11 @@ def gate_d3_d4(shifts: int, seed: int) -> Dict[str, Any]:
     print(f"\nD3  gradients: zero through the true dynamics, finite through the surrogate ({shifts} shifts)")
     cfg, sp = default_setup(shifts)
     th = random_theta(sp, 8, sp.H, jax.random.PRNGKey(seed + 1), 1.0)
-    _, gh = DiffMiniFab(sp, Relax(mode="hard")).value_and_grad(th)
+    _, gh = DiffMiniFab(sp, R("hard")).value_and_grad(th)
     gh = np.asarray(gh)
     report(np.all(gh == 0.0), "hard-mode gradient is exactly zero", f"max |g| = {np.abs(gh).max():.1e}")
 
-    _, g = DiffMiniFab(sp, Relax(mode="st")).value_and_grad(th)
+    _, g = DiffMiniFab(sp, R("st")).value_and_grad(th)
     g = np.asarray(g)
     finite = bool(np.all(np.isfinite(g)))
     norm = float(np.sqrt((g.astype(np.float64) ** 2).sum()))
@@ -273,7 +301,7 @@ def gate_d3_d4(shifts: int, seed: int) -> Dict[str, Any]:
 def diag_d5(shifts: int, seed: int, n: int = 4096) -> float:
     print(f"\nD5  diagnostic: does the gradient predict single-decision flips? ({n} flips, {shifts} shifts)")
     cfg, sp = default_setup(shifts)
-    dfab = DiffMiniFab(sp, Relax(mode="st"))
+    dfab = DiffMiniFab(sp, R("st"))
     fab = TensorMiniFab(sp)
     th = random_theta(sp, 1, sp.H, jax.random.PRNGKey(seed + 2), 1.0)
     _, g = dfab.value_and_grad(th)
@@ -358,7 +386,7 @@ def gate_d6(shifts: int, n: int, seed: int) -> None:
         sp = spec_from_config(cfg)
         opts = random_options(sp, sp.H, n, rng)
         rel = random_releases(sp.H, n, sp.shift_ticks, rng)
-        hit = any(mismatches(sp, cls(sp, Relax(mode="hard")), opts, rel))
+        hit = any(mismatches(sp, cls(sp, R("hard")), opts, rel))
         caught += hit
         print(f"    {'caught' if hit else 'MISSED'}: {label}")
 
@@ -375,7 +403,7 @@ def gate_d6(shifts: int, n: int, seed: int) -> None:
         rel = random_releases(sp.H, n, sp.shift_ticks, rng)
         fab_ok = TensorMiniFab(sp)          # yardstick from the true spec
         ex_final, ex_tr = fab_ok.rollout_tape(jnp.asarray(opts), jnp.asarray(rel), trace=True)
-        d = DiffMiniFab(bad, Relax(mode="hard"))
+        d = DiffMiniFab(bad, R("hard"))
         _, d_final, d_tr = d.rollout(d.encode(opts, 3.0), jnp.asarray(rel), trace=True)
         hit = not (np.array_equal(np.asarray(ex_tr.b), np.asarray(d_tr.b))
                    and np.array_equal(np.asarray(ex_final.sum_wip), np.asarray(d_final.sum_wip)))
@@ -402,7 +430,7 @@ def gate_d7(seed: int) -> None:
             sp = spec_from_config(cfg)
             opts = random_options(sp, H, 12, rng)
             rel = (rng.random((H, 12)) < 0.05).astype(np.int32) * rng.integers(1, 5, (H, 12)).astype(np.int32)
-            bad += [m for m in mismatches(sp, DiffMiniFab(sp, Relax(mode="hard")), opts, rel) if m]
+            bad += [m for m in mismatches(sp, DiffMiniFab(sp, R("hard")), opts, rel) if m]
             n += 12
     report(not bad, "hard forward == exact: random tapes, random demand/window/FG/prices",
            f"{n - len(bad)}/{n} identical" + (f"; {bad[0]}" if bad else ""))
@@ -420,7 +448,7 @@ def gate_d7(seed: int) -> None:
         opts = np.stack(tapes, axis=1)
         rel = np.repeat(np.asarray(sp.releases)[pb.t_s:, None], len(names), axis=1)
         s_open = pb.open_state(len(names))
-        dfab = DiffMiniFab(sp, Relax(mode="hard"))
+        dfab = DiffMiniFab(sp, R("hard"))
         bad += [m for m in mismatches(sp, dfab, opts, rel, s0=s_open, t0=pb.t_s) if m]
         n += len(names)
         fin = pb.run_tape(s_open, opts)
@@ -437,7 +465,7 @@ def gate_d7(seed: int) -> None:
     sp = pb.spec
     Hw = sp.H - pb.t_s
     s0 = None
-    hard, st = DiffMiniFab(sp, Relax(mode="hard")), DiffMiniFab(sp, Relax(mode="st"))
+    hard, st = DiffMiniFab(sp, R("hard")), DiffMiniFab(sp, R("st"))
     s0 = st.from_exact(pb.open_state(8))
     th = random_theta(sp, 8, Hw, jax.random.PRNGKey(seed + 3), 1.5)
     ph, fh, _ = hard.rollout(th, s0=s0, t0=pb.t_s)
@@ -469,19 +497,97 @@ def gate_d7(seed: int) -> None:
            ", ".join(f"{k} {v:.3g}" for k, v in zip(DiffMiniFab.TERMS, norms)))
 
 
+def gate_d8(seed: int) -> None:
+    from minifab.config import make_demand_config
+    from tensorfab.minifab.demand import Problem
+    print("\nD8  setup_grad: forward identical to the default, gradient live and finite, a no-op without setups")
+    pb = Problem(make_demand_config("ALTERNATING_92", warmup_shifts=3))
+    sp = pb.spec
+    Hw = sp.H - pb.t_s
+    off, on = DiffMiniFab(sp, Relax(mode="st")), DiffMiniFab(sp, Relax(mode="st", setup_grad=True))
+    report(list(on._sg_m) == [sp.machines.index("E")], "the setup-gradient machines are exactly those with setups",
+           f"{[sp.machines[m] for m in on._sg_m]}")
+    s_off, s_on = off.from_exact(pb.open_state(8)), on.from_exact(pb.open_state(8))
+    th = random_theta(sp, 8, Hw, jax.random.PRNGKey(seed + 4), 1.5)
+    p0, f0, t0 = off.rollout(th, s0=s_off, t0=pb.t_s, trace=True)
+    p1, f1, t1 = on.rollout(th, s0=s_on, t0=pb.t_s, trace=True)
+    shared = [k for k in DState._fields if k != "last_soft"]
+    same = (all(np.array_equal(np.asarray(getattr(f0, k)), np.asarray(getattr(f1, k))) for k in shared)
+            and all(np.array_equal(np.asarray(a), np.asarray(b)) for a, b in zip(t0, t1))
+            and np.array_equal(np.asarray(p0), np.asarray(p1)))
+    report(same, "forward: every shared state field, the trace and the profit identical to the default, to the bit",
+           "8 random score tapes over the demand window")
+    _, g0 = off.value_and_grad(th, s0=s_off, t0=pb.t_s)
+    _, g1 = on.value_and_grad(th, s0=s_on, t0=pb.t_s)
+    g0, g1 = np.asarray(g0, np.float64), np.asarray(g1, np.float64)
+    rel = float(np.linalg.norm(g1 - g0) / max(np.linalg.norm(g0), 1e-30))
+    report(bool(np.all(np.isfinite(g1))) and rel > 1e-6, "gradient: finite, and different from the default's",
+           f"|g_on - g_off| / |g_off| = {rel:.3g}; |g_off| {np.linalg.norm(g0):.3g}, |g_on| {np.linalg.norm(g1):.3g}")
+
+    cfg = make_minifab_config(horizon_shifts=10, pm=False, setups=False, cold_start_setup=False)
+    sp2 = spec_from_config(cfg)
+    a, b = DiffMiniFab(sp2, Relax(mode="st")), DiffMiniFab(sp2, Relax(mode="st", setup_grad=True))
+    th2 = random_theta(sp2, 4, sp2.H, jax.random.PRNGKey(seed + 5), 1.0)
+    _, ga = a.value_and_grad(th2)
+    _, gb = b.value_and_grad(th2)
+    report(len(b._sg_m) == 0 and np.array_equal(np.asarray(ga), np.asarray(gb)),
+           "no setups: setup_grad leaves no machine and the gradient is identical", f"machines {list(b._sg_m)}")
+
+
+def gate_d9(seed: int, price: float) -> None:
+    from minifab.config import make_demand_config
+    from tensorfab.minifab.demand import Problem
+    print(f"\nD9  setup_price={price:g}: forward unchanged, exact setup count, true profit returned, gradient live")
+    pb = Problem(make_demand_config("ALTERNATING_92", warmup_shifts=3))
+    sp = pb.spec
+    Hw = sp.H - pb.t_s
+    E = sp.machines.index("E")
+    off, on = DiffMiniFab(sp, Relax(mode="st")), DiffMiniFab(sp, Relax(mode="st", setup_price=price))
+    s_off, s_on = off.from_exact(pb.open_state(8)), on.from_exact(pb.open_state(8))
+    th = random_theta(sp, 8, Hw, jax.random.PRNGKey(seed + 6), 1.5)
+    p0, f0, t0 = off.rollout(th, s0=s_off, t0=pb.t_s, trace=True)
+    p1, f1, t1 = on.rollout(th, s0=s_on, t0=pb.t_s, trace=True)
+    shared = [k for k in DState._fields if k not in ("last_soft", "setup_soft")]
+    same = (all(np.array_equal(np.asarray(getattr(f0, k)), np.asarray(getattr(f1, k))) for k in shared)
+            and all(np.array_equal(np.asarray(a), np.asarray(b)) for a, b in zip(t0, t1))
+            and np.array_equal(np.asarray(p0), np.asarray(p1)))
+    report(same, "forward: every shared state field, the trace and the profit identical to the default, to the bit",
+           "8 random score tapes over the demand window")
+    exact = np.asarray(f1.setups)[:, E] - np.asarray(s_on.setups)[:, E]
+    report(np.array_equal(np.asarray(f1.setup_soft), exact), "the differentiable setup count equals E's setup count",
+           f"window setups per row {exact.astype(int).tolist()}")
+    v0, g0 = off.value_and_grad(th, s0=s_off, t0=pb.t_s)
+    v1, g1 = on.value_and_grad(th, s0=s_on, t0=pb.t_s)
+    g0, g1 = np.asarray(g0, np.float64), np.asarray(g1, np.float64)
+    rel = float(np.linalg.norm(g1 - g0) / max(np.linalg.norm(g0), 1e-30))
+    report(np.array_equal(np.asarray(v0), np.asarray(v1)), "the value returned with the gradient is the true profit",
+           "identical to the default's")
+    report(bool(np.all(np.isfinite(g1))) and rel > 1e-6, "gradient: finite, and different from the default's",
+           f"|g_on - g_off| / |g_off| = {rel:.3g}")
+
+
 def main() -> int:
+    global SETUP_GRAD, SETUP_PRICE
     ap = argparse.ArgumentParser()
     ap.add_argument("--shifts", type=int, default=20, help="horizon of the D1 tapes")
     ap.add_argument("--tapes", type=int, default=24)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--setup-grad", action="store_true", help="run every gate on Relax(setup_grad=True), plus D8")
+    ap.add_argument("--setup-price", type=float, default=0.0, help="run every gate with this training-only price, plus D9")
     args = ap.parse_args()
+    SETUP_GRAD, SETUP_PRICE = args.setup_grad, args.setup_price
     print(device.describe())
+    print(f"relaxation: setup_grad={SETUP_GRAD}, setup_price={SETUP_PRICE:g}")
     gate_d1(args.shifts, args.tapes, args.seed)
     gate_d2(10, args.seed)
     gate_d3_d4(10, args.seed)
     diag_d5(10, args.seed)
     gate_d6(5, 12, args.seed)
     gate_d7(args.seed)
+    if SETUP_GRAD:
+        gate_d8(args.seed)
+    if SETUP_PRICE:
+        gate_d9(args.seed, SETUP_PRICE)
     n_ok = sum(PASSED)
     print(f"\n{n_ok}/{len(PASSED)} gates passed")
     return 0 if n_ok == len(PASSED) else 1

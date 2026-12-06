@@ -164,6 +164,197 @@ def build_steps() -> List[Dict[str, Any]]:
 STEPS = build_steps()
 
 # --------------------------------------------------------------------------------------
+# follow-ups, pre-registered 2026-11-13 after phase S (vault plan §2.11.2, item 3a). Not part of the campaign
+# as first registered: they run only when named with --phase, and the register reports them separately.
+# --------------------------------------------------------------------------------------
+# Phase B: the LP bound again on the six patterns where phase S's LP gave no answer. Diagnosis (logs of the S-*-r
+# steps): the interior point converged in ~215 s (relative gap ~5e-11), crossover came out "imprecise", and the simplex
+# clean-up after it made no progress for the remaining ~1,500 s, so a longer limit alone is unlikely to help. Phase B
+# skips crossover. HiGHS still checks the optimality conditions of the post-solved point and reports OPTIMAL only if
+# they hold within its tolerances (on a maximisation it does not, so lp_bound's minimisation form matters). Two
+# patterns whose phase S LP solved with crossover are re-run the same way as controls.
+LP_NOX = {"lp": "HIGHS_LP", "lp_params": "solver=ipm\nrun_crossover=off"}
+L_CONTROLS = ["RANDOM_1", "SHAPE_LPLP"]
+L_FAILED = ["PEAK_100", "PEAK_110", "PEAK_120", "SHAPE_LPPL", "RANDOM_0", "RANDOM_2"]
+EST["lp_nox"] = 420
+
+
+def build_followups() -> List[Dict[str, Any]]:
+    S: List[Dict[str, Any]] = []
+    for P in L_CONTROLS + L_FAILED:
+        a = {"pattern": P, "warmup": SWEEP_W, "budget": 0.0, "workers": CPSAT["workers"], "seed": 0,
+             "hint": "best-rule", "grad_run": "@" + f"S-{P}-g", **LP_NOX}
+        S.append({"id": f"B-{P}", "phase": "B", "module": "demand_cpsat", "args": a, "est": EST["lp_nox"],
+                  "what": f"LP bound only, interior point without crossover, {P}"
+                          + (" (control: its phase S LP solved with crossover)" if P in L_CONTROLS else "")})
+    return S
+
+
+# Phase EA: why the cold gradient misses early demand. On the five front-loaded patterns (front-load > 0) the gradient's
+# best of seeds 0-2 loses $885-$3,214 to the best rule, mostly on backorder cost. Step EA-diag replays both week by
+# week (diagnostic). Then two arms change only the initial scores, everything else as phase S (seeds 0-2, batch 8,
+# 300 Adam steps, lr 0.1, clip 1,000, W = 14): 'profile' (idle score per week from the fluid plan's load instead of the
+# window's mean; demand_check.init_profile) and 'rule' (warm start from the best rule's tape). ALTERNATING_92 and
+# PEAK_145, where the cold gradient wins, are the controls.
+EA_FRONT = ["SHAPE_PPLL", "RANDOM_0", "RANDOM_2", "RANDOM_1", "SHAPE_LPPL"]
+EA_CONTROL = ["ALTERNATING_92", "PEAK_145"]
+EA_SEEDS = [0, 1, 2]
+EA_MARGIN = 4.0
+# Amended before any EA run (same day): the warm start uses lr 0.01, not phase S's 0.1. Stage A's post-hoc runs
+# (20261108-094906, -095317) found rule-start runs at lr 0.1 collapse within ~8 steps (Adam moves every score by ~lr per
+# step, so all decisions leaning the same way flip together) while lr <= 0.01 polishes the rule; the plan's item also
+# said "at low learning rate". The profile arm keeps lr 0.1, so for it only the start changes.
+EA_WARM_LR = 0.01
+EST["grad3"] = 330
+
+
+def build_ea() -> List[Dict[str, Any]]:
+    S: List[Dict[str, Any]] = [{"id": "EA-diag", "phase": "EA", "module": "early_demand",
+                                "args": {"patterns": EA_FRONT + EA_CONTROL, "warmup": SWEEP_W}, "est": 120,
+                                "what": "diagnostic: weekly anatomy of the best rule and the cold g3, reference sim"}]
+    for init, extra, what in (("profile", {}, "initial idle scores from the weekly load profile"),
+                              ("rule", {"lr": EA_WARM_LR, "init_margin": EA_MARGIN},
+                               f"warm start from the best rule, lr {EA_WARM_LR}")):
+        for P in EA_FRONT + EA_CONTROL:
+            a = {"pattern": P, "warmup": SWEEP_W, **GRAD, "seeds": EA_SEEDS, "init": init}
+            a.update(extra)
+            S.append({"id": f"EA-{P}-{init[0]}", "phase": "EA", "module": "demand_check", "args": a,
+                      "est": EST["grad3"], "what": f"gradient, seeds 0–2, {what}, {P}"})
+    return S
+
+
+FOLLOWUP_STEPS = build_followups() + build_ea()
+FOLLOWUP_PHASES = ("B", "EA")
+FOLLOWUP_PRED = {"B0": {"tol": 0.01}, "EA2": {"min_wins": 4, "min_closed": 0.5}, "EA3": {"max_loss": 100.0},
+                 "EA4": {"min_gain": 100.0, "min_count": 5}, "EA5": {"min_count": 4}}
+FOLLOWUP_PRED_TEXT = [
+    ("B0", "Control: on RANDOM_1 and SHAPE_LPLP the bound without crossover equals phase S's bound with crossover "
+           "within $0.01.", 0.9),
+    ("B1", "All six re-runs end OPTIMAL (HiGHS's own optimality check passes) within the 1,800 s limit.", 0.75),
+    ("B2", "Validity: on all eight, best schedule found ≤ LP bound ≤ ceiling (to $0.000001).", 0.95),
+    ("EA0", "Plumbing: every phase EA schedule agrees between the tensor and reference sims; the diagnostic's replays "
+            "reproduce the logged profits; every warm start's step-0 best is ≥ the best rule's profit − $0.01.", 0.9),
+    ("EA1", "Diagnostic: on each of the 5 front-loaded patterns, at the end of week 2 the cold g3 has more late lots "
+            "than the best rule, and E's busy share over weeks 1–2 is lower for g3 than for the rule.", 0.6),
+    ("EA2", "Profile init, front-loaded patterns: its g3 beats the cold g3 on ≥ 4 of 5, and the median share of the "
+            "cold g3's gap to the best rule that it closes is ≥ 50%.", 0.3),
+    ("EA3", "Profile init, controls: on ALTERNATING_92 and PEAK_145 its g3 is no more than $100 below the cold g3.",
+     0.6),
+    ("EA4", "Warm start from the rule: its g3 beats the best rule by ≥ $100 on ≥ 5 of the 7 patterns.", 0.5),
+    ("EA5", "Warm start from the rule: its g3 beats CP-SAT from the rule (the 1,800 s seed-0 draw of phase F/S) on "
+            "≥ 4 of the 7 patterns.", 0.35),
+]
+FOLLOWUP_DECISIONS = [
+    ("B", "If B0 and B2 hold, phase B's bounds stand in for the missing phase S bounds, labelled, and S1, S2 and S5 are "
+          "re-scored on them; S0 stays as registered (the LP did not solve in phase S). If B0 or B2 fails, phase B's "
+          "numbers are reported as interior-point estimates only and the phase S verdicts stand unchanged."),
+    ("EA", "If EA2 holds, the early-demand loss is chiefly an initialisation effect: the profile init becomes the "
+           "gradient's candidate default and a sweep re-run with it is proposed (registered separately)."),
+    ("EA", "If EA2 fails and EA4 holds, the cold gradient does not find early-ramp schedules but improves on rule "
+           "schedules: the method claim is restated as the hybrid rule → gradient, reported against rule → CP-SAT "
+           "with wall-clock times."),
+    ("EA", "If EA2 and EA4 both fail, the cause stays open and only the diagnostic is reported."),
+    ("EA", "If EA1 fails, the profile arm is reported as a test of the registered hypothesis only, with no mechanism "
+           "claim either way."),
+    ("B", "Disclosure: before registering, the failed PEAK_100 log was read; its interior-point objective implies "
+          "about $19,364.81. No other failed log was read for a value, and no prediction is made about the values."),
+]
+
+# Phase SP: a TRAINING-ONLY price per E setup (user go-ahead 2026-11-15). The gradient climbs profit - price x E's
+# setups (diffsim Relax.setup_price; both setups of a switch priced through the carried last step); every schedule is
+# still scored on true profit. Pre-registered 2026-11-15 before any SP run (plan §2.11.2 item 7). SP-sig first checks
+# that the price's setup-count gradient points the right way (a gate: the phase stops if it fails). Calibration (SPC):
+# prices $0/2/4/8/16 on 4 patterns at W = 10, an opening state the test does not use, seeds 0-2. The chosen price is
+# the one with the highest total over the 4 cases of the best-of-3 profit (ties within $1 go to the lower price); if
+# that is $0, the phase stops. Test (SPT): the chosen price on the 11 campaign patterns at W = 14, seeds 0-2, compared
+# with the campaign's logged g3 (the same seeds, price $0) and the best rule.
+SP_PRICES = [0.0, 2.0, 4.0, 8.0, 16.0]
+SP_CAL = ["ALTERNATING_92", "PEAK_120", "SHAPE_PPLL", "RANDOM_1"]
+SP_CAL_W = 10
+SP_SEEDS = [0, 1, 2]
+SP_TIE = 1.0
+EST["grad3_sp"] = 320
+
+
+def build_spc() -> List[Dict[str, Any]]:
+    S: List[Dict[str, Any]] = [{"id": "SP-sig", "phase": "SPC", "module": "setup_price_check", "args": {}, "est": 120,
+                                "gate": True, "what": "gate: does the price's setup-count gradient point the right way?"}]
+    for P in SP_CAL:
+        for x in SP_PRICES:
+            a = {"pattern": P, "warmup": SP_CAL_W, **GRAD, "seeds": SP_SEEDS, "setup_price": x}
+            S.append({"id": f"SPC-{P}-{x:g}", "phase": "SPC", "module": "demand_check", "args": a,
+                      "est": EST["grad3_sp"], "what": f"calibration: gradient seeds 0–2, price ${x:g}/setup, {P}, "
+                                                      f"W = {SP_CAL_W}"})
+    return S
+
+
+SP_STEPS = build_spc()
+
+
+def sp_choice(L: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """The calibration's chosen price, from the SPC runs (None until all are done)."""
+    L = load_ledger() if L is None else L
+    tot: Dict[float, Optional[float]] = {}
+    for x in SP_PRICES:
+        t: Optional[float] = 0.0
+        for P in SP_CAL:
+            rec = L["steps"].get(f"SPC-{P}-{x:g}", {})
+            if rec.get("exit") != 0 or not rec.get("run"):
+                t = None
+                break
+            m = json.loads((RUNS_DIR / rec["run"] / "metrics.json").read_text())
+            t += max(sd["profit"] for sd in m["seeds"])
+        tot[x] = t
+    sig = L["steps"].get("SP-sig", {})
+    ready = all(v is not None for v in tot.values()) and sig.get("exit") == 0
+    chosen = None
+    if ready:
+        best = max(tot.values())
+        chosen = min(x for x, v in tot.items() if v >= best - SP_TIE)
+    return {"totals": tot, "ready": ready, "chosen": chosen, "gate_ok": sig.get("exit") == 0}
+
+
+def build_spt(L: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    c = sp_choice(L)
+    if not c["ready"] or not c["chosen"]:
+        return []
+    x = c["chosen"]
+    return [{"id": f"SPT-{P}", "phase": "SPT", "module": "demand_check",
+             "args": {"pattern": P, "warmup": SWEEP_W, **GRAD, "seeds": SP_SEEDS, "setup_price": x},
+             "est": EST["grad3_sp"], "what": f"test: gradient seeds 0–2, price ${x:g}/setup, {P}, W = {SWEEP_W}"}
+            for P in ALL_SWEEP]
+
+
+SP_PRED = {"SP1": {"min_agree": 0.75}, "SP3": {"max_ratio": 0.5, "min_count": 9}, "SP4": {"min_count": 7},
+           "SP5": {"min_count": 4}, "SP6": {"min_closed": 0.5}, "SP7": {"max_loss": 100.0}}
+SP_PRED_TEXT = [
+    ("SP0", "Plumbing: the $0 arm on ALTERNATING_92 at W = 10 reproduces the campaign's F-g10 seeds 0–2 to $0.01; every "
+            "SP schedule agrees between the tensor and reference sims.", 0.9),
+    ("SP1", "Gate (SP-sig): on phase SG's E flips that change E's setup count, the sign of the price's setup-count "
+            "gradient agrees with the exact change on ≥ 75% and above the majority-sign bar. Fails → the phase stops.",
+     0.8),
+    ("SP2", "The calibration chooses $4 or $8.", 0.5),
+    ("SP3", "Test: g3's E setup count is at most half the default g3's on ≥ 9 of 11 patterns.", 0.7),
+    ("SP4", "Test: g3 beats the default g3 (campaign, same seeds) on ≥ 7 of 11 patterns.", 0.55),
+    ("SP5", "Test: g3 beats the best rule on ≥ 4 of 11 patterns (the default g3: 2).", 0.3),
+    ("SP6", "Test: on the 5 front-loaded patterns the median share of the default g3's gap to the best rule that the "
+            "priced g3 closes is ≥ 50%.", 0.25),
+    ("SP7", "Test: on ALTERNATING_92 and PEAK_145 the priced g3 is no more than $100 below the default g3.", 0.6),
+]
+SP_DECISIONS = [
+    "SP1 fails → stop before calibration: the price's gradient does not steer setups the right way.",
+    "The calibration chooses $0 → stop: no price helps on the calibration cases; no test.",
+    "SP4 fails → the price does not reliably improve the gradient; report, no further runs.",
+    "SP4 holds and SP5 fails → it helps but does not change the picture against the rules; report, and propose the "
+    "rule-dispatch + gradient-release split (registered separately).",
+    "SP5 holds → propose seeds 0–9 and CP-SAT comparisons at the chosen price (registered separately).",
+    "Disclosure: before registering, the gates' D5 diagnostic with a $4 price was seen (random scores, release-mode "
+    "line, 167 flips that move profit: 69% sign agreement vs the default's 66%, bar 56%), and the smoke runs of "
+    "phase SG. No optimisation with a price has been run.",
+]
+
+
+# --------------------------------------------------------------------------------------
 # pre-registered predictions (thresholds used by experiment_register to give verdicts)
 # --------------------------------------------------------------------------------------
 PRED = {
@@ -204,6 +395,8 @@ PRED_TEXT = [
            "1,800 s.", 0.45),
     ("S6", "On every pattern where g3 beats the best rule, gradient → CP-SAT is the best schedule found.", 0.8),
     ("S7", "Front-loaded SHAPE_PPLL: the best rule beats g3.", 0.55),
+    ("S8", "On every pattern that phase SX flags, the sign of g3 − CP-SAT from the rule is the same against the median "
+           "of its three 1,800 s draws as against the seed-0 draw alone.", 0.7),
 ]
 DECISIONS = [
     ("F", "If the median of the three 1,800 s draws beats g3 at an opening state, \"the gradient beats CP-SAT at 30 "
@@ -222,6 +415,11 @@ DECISIONS = [
           "instance-specific."),
     ("S", "If S1 fails (the gradient beats a rule that is ≥ 99% of the LP bound), the \"rules' build-ahead blind "
           "spot\" reading is revised."),
+    ("SX", "Phase SX (extra CP-SAT draws for phase S, pre-registered 2026-11-12 before phase S): δ = the largest spread of the three "
+          "1,800 s draws at any opening state in phase F. On every new sweep pattern where |g3 − the seed-0 draw| < δ, run "
+          "two more draws (seeds 1, 2; 1,800 s from the best rule, 8 workers, alone). S5 and the S decision rules are "
+          "scored as pre-registered, on the seed-0 draw; on flagged patterns they are also scored against the median of "
+          "the three draws, and if any verdict differs the write-up reports both."),
 ]
 
 
@@ -282,10 +480,73 @@ def wait_idle() -> Dict[str, Any]:
             "busy_start": os.getloadavg()[0] > IDLE_LOAD}
 
 
+EXTRA = {"seeds": (1, 2), "budget": 1800.0}      # phase SX: the extra draws on patterns where one draw cannot decide
+
+
+def _incumbent(run: Optional[str]) -> Optional[float]:
+    p = RUNS_DIR / run / "metrics.json" if run else None
+    return json.loads(p.read_text()).get("incumbent") if p and p.exists() else None
+
+
+def _seed_profits(run: Optional[str]) -> Optional[Dict[int, float]]:
+    p = RUNS_DIR / run / "metrics.json" if run else None
+    if not (p and p.exists()):
+        return None
+    return {s["seed"]: s["profit"] for s in json.loads(p.read_text())["seeds"]}
+
+
+def extra_plan(L: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Phase SX, computed from phase F and phase S results: δ (the largest spread of phase F's three draws at any
+    opening state) and the sweep patterns where |g3 − seed-0 draw| < δ. None/empty until the inputs exist."""
+    L = L or load_ledger()
+    run = lambda sid: (L["steps"].get(sid, {}).get("run") if L["steps"].get(sid, {}).get("exit") == 0 else None)
+    spreads = {}
+    for W in FIRMUP_WARMUPS:
+        d = [_incumbent(EXISTING["rule_s0"][W])] + [_incumbent(run(f"F-r{W}-s{s}")) for s in FIRMUP_NEW_SEEDS]
+        if all(x is not None for x in d):
+            spreads[W] = max(d) - min(d)
+    delta = max(spreads.values()) if len(spreads) == len(FIRMUP_WARMUPS) else None
+    rows, steps = [], []
+    for P in SWEEP:
+        g, c0 = _seed_profits(run(f"S-{P}-g")), _incumbent(run(f"S-{P}-r"))
+        if delta is None or g is None or c0 is None:
+            rows.append({"pattern": P, "ready": False})
+            continue
+        g3 = max(g[s] for s in (0, 1, 2))
+        flag = abs(g3 - c0) < delta
+        rows.append({"pattern": P, "ready": True, "g3": g3, "draw0": c0, "diff": g3 - c0, "flag": flag})
+        if flag:
+            for sd in EXTRA["seeds"]:
+                steps.append({"id": f"SX-{P}-s{sd}", "phase": "SX", "module": "demand_cpsat",
+                              "args": _cp_args(P, SWEEP_W, EXTRA["budget"], sd, "best-rule", f"S-{P}-g"),
+                              "est": EST["rule"], "what": f"extra CP-SAT draw from the best rule, 1,800 s, seed {sd}, {P}"})
+    return {"spreads": spreads, "delta": delta, "rows": rows, "steps": steps}
+
+
 def execute(phase: Optional[str]) -> int:
     L = load_ledger()
     STEP_LOGS.mkdir(parents=True, exist_ok=True)
-    todo = [s for s in STEPS if phase is None or s["phase"] == phase]
+    if phase == "SX":
+        xp = extra_plan(L)
+        if xp["delta"] is None or not all(r["ready"] for r in xp["rows"]):
+            print("phase SX needs phase F's three draws at every opening state and every phase S pattern; not ready")
+            return 1
+        print(f"phase SX: δ = ${xp['delta']:,.2f}; flagged: "
+              + (", ".join(r["pattern"] for r in xp["rows"] if r["flag"]) or "none"), flush=True)
+        todo = xp["steps"]
+    elif phase in FOLLOWUP_PHASES:
+        todo = [s for s in FOLLOWUP_STEPS if s["phase"] == phase]
+    elif phase == "SPC":
+        todo = SP_STEPS
+    elif phase == "SPT":
+        c = sp_choice(L)
+        print(f"phase SPT: calibration totals {c['totals']}; gate ok {c['gate_ok']}; chosen price {c['chosen']}", flush=True)
+        todo = build_spt(L)
+        if not todo:
+            print("phase SPT: nothing to run (calibration not complete, gate failed, or $0 chosen)", flush=True)
+            return 0
+    else:
+        todo = [s for s in STEPS if phase is None or s["phase"] == phase]
     print(f"[{datetime.now():%H:%M:%S}] campaign: {len(todo)} steps" + (f" (phase {phase})" if phase else ""), flush=True)
     bad = 0
     for st in todo:
@@ -323,6 +584,9 @@ def execute(phase: Optional[str]) -> int:
         bad += not ok
         print(f"  -> {'ok' if ok else 'FAILED'} exit {rc}, run {run}" + ("  ** DISTURBED **" if disturbed else "")
               + f"\n     {headline_of(run)}", flush=True)
+        if not ok and st.get("gate"):
+            print(f"  {st['id']} is a gate and failed: the phase stops here", flush=True)
+            break
     print(f"[{datetime.now():%H:%M:%S}] campaign finished: {bad} step(s) failed or skipped", flush=True)
     return 1 if bad else 0
 
@@ -493,7 +757,7 @@ def main() -> int:
     g.add_argument("--list", action="store_true")
     g.add_argument("--prereg", action="store_true")
     g.add_argument("--execute", action="store_true")
-    ap.add_argument("--phase", choices=("F", "S"))
+    ap.add_argument("--phase", choices=("F", "S", "SX") + FOLLOWUP_PHASES + ("SPC", "SPT"))
     a = ap.parse_args()
     if a.check:
         return check()
@@ -502,7 +766,9 @@ def main() -> int:
         return 0
     if a.list:
         L = load_ledger()
-        for s in STEPS:
+        lst = (FOLLOWUP_STEPS if a.phase in FOLLOWUP_PHASES else SP_STEPS if a.phase == "SPC"
+               else build_spt(L) if a.phase == "SPT" else STEPS)
+        for s in lst:
             if a.phase and s["phase"] != a.phase:
                 continue
             rec = L["steps"].get(s["id"], {})

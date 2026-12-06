@@ -1,0 +1,6 @@
+{
+  "patterns": [
+    "SHAPE_PPLL"
+  ],
+  "warmup": 14
+}

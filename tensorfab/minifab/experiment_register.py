@@ -22,7 +22,7 @@ import sys
 from datetime import datetime
 from itertools import combinations
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -54,8 +54,26 @@ XRUNS = {
     "cost_check": ["20261111-151124_minifab_gradst", "20261111-151130_minifab_gradst"],
 }
 CHECK_RUN = "20261112-110433_minifab_campaign_check"
+RESCORE_RUN = "20261113-123253_minifab_pinned_rescore"     # follow-up: F-h7's incumbent re-scored with every start pinned
+COSTS_RUN = "20261113-214231_minifab_pattern_costs"        # §5.13: the best rule's cost terms on every campaign case
+TIMING_RUN = "20261113-215012_minifab_rule_timing"         # §5.13: wall/CPU time of the 768-rule search and one rule
+EA_FLAT_RUN = "20261113-215057_minifab_early_demand"       # §5.11 post-hoc: the EA diagnostic on the 4 flat patterns
+SG_GATES_RUN = "20261115-101403_minifab_gates"             # §5.14: differentiable gates, default and setup_grad
+SG_CHECK_RUN = "20261115-101651_minifab_setup_grad_check"  # §5.14: the registered sign test (K1, K2, P1-P3)
+SG_TIMING_RUN = "20261115-101858_minifab_setup_grad_timing"  # §5.14: per-seed time, default vs setup_grad (P4)
+SG_VALUE_RUN = "20261115-104008_minifab_setup_value"      # §5.14 follow-up: dollar cost of one E setup
+SP_GATES_RUN = "20261115-110841_minifab_gates"             # phase SP: differentiable gates incl. setup_price
+SP_POSTHOC_RUN = "20261115-111357_minifab_setup_price_check"  # phase SP, post-hoc: gate SP1 split by change size
+RQ_GATES_RUN = "20261115-113306_minifab_gates"             # phase RQ step 1: differentiable + release-quota gates
+RQ_FULL_GATES_RUN = "20261115-113448_minifab_gates"        # phase RQ step 1: every suite after the rule refactor
+RQ_CHECK_RUN: Optional[str] = "20261115-114423_minifab_quota_check"  # phase RQ step 2: the slope check
+RQ_RETEST_RUN: Optional[str] = "20261115-115227_minifab_quota_retest"  # phase RQ 8a: the fair re-test (timing moves)
+RO_CAL_RUN: Optional[str] = "20261115-120302_minifab_release_opt"                            # phase RO: step-size calibration (W = 10)
+RO_TEST_RUN: Optional[str] = "20261115-121225_minifab_release_opt"                           # phase RO: the 11-pattern optimisation test
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
+    "20261112-014452_minifab_gates": "superseded by `20261113-085627` (gates re-run after the campaign); it counted one "
+                                     "Q6 window twice (CP-SAT 114/114)",
     "20261108-092306_minifab_gradst": "20-step trial of stage A at 6.36 only, before the full run",
     "20261108-175453_minifab_horizon_probe": "crashed: its single-lot check used full batches",
     "20261108-175502_minifab_horizon_probe": "same numbers as `20261108-180035`, which logs more window rows",
@@ -72,6 +90,22 @@ NOT_RESULTS = {
     "20261112-105608_minifab_demand_cpsat": "campaign smoke test, SHAPE_PPLL (5 s: no schedule yet)",
     "20261112-105651_minifab_demand_cpsat": "campaign smoke test, PEAK_145 (60 s: schedule found, scorers agree)",
     "20261112-105808_minifab_demand_cpsat": "campaign smoke test, SHAPE_PPLL (60 s: schedule found, scorers agree)",
+    "20261113-131218_minifab_early_demand": "phase EA smoke test of the diagnostic, SHAPE_PPLL only (after registration, before EA-diag; "
+                     "the same deterministic computation EA-diag repeats)",
+    "20261113-131256_minifab_demand_check": "phase EA smoke test, profile init, SHAPE_PPLL (2 Adam steps)",
+    "20261113-131314_minifab_demand_check": "phase EA smoke test, warm start, SHAPE_PPLL (2 Adam steps; step-0 best "
+                                            "equals the rule)",
+    "20261113-214224_minifab_pattern_costs": "crashed before any replay (a wrong constant name); re-run as "
+                                             "`20261113-214231`",
+    "20261115-101636_minifab_setup_grad_check": "phase SG smoke test of the sign test, PEAK_100 only, 64 control and "
+                                                "16 busy-tick flips (after registration; plumbing)",
+    "20261115-103915_minifab_setup_value": "superseded by `20261115-104008` (same numbers; that run also logs the cost "
+                                           "terms and refused requests)",
+    "20261115-111209_minifab_demand_check": "phase SP smoke test, PEAK_100, $4 training price (2 Adam steps; plumbing)",
+    "20261115-115212_minifab_quota_retest": "phase RQ re-test smoke test, PEAK_120 only (after registration; plumbing)",
+    "20261115-120241_minifab_release_opt": "phase RO smoke test, PEAK_120, 5 s per method (after registration; plumbing)",
+    "20261113-085627_minifab_gates": "superseded by `20261115-113448` (every suite re-run after the rule refactor; now 7 "
+                                     "suites, 312 checks)",
 }
 
 
@@ -148,8 +182,36 @@ def wu_refs(text: str) -> str:
     return re.sub(r"§(4\.\d)", r"[[Demand problem write-up]] §\1", text)
 
 
-def verdict(ok: Optional[bool]) -> str:
+UNTESTABLE = "untestable"      # a prediction whose registered measurement is missing (e.g. an LP with no answer)
+VACUOUS = "vacuous"            # a prediction about a set that turned out empty
+
+
+def verdict(ok: Any) -> str:
+    if isinstance(ok, str):
+        return {UNTESTABLE: "**not testable as registered**", VACUOUS: "not tested (nothing to test)"}[ok]
     return "pending" if ok is None else ("Held" if ok else "**WRONG**")
+
+
+def rho_range(x: List[float], fixed: List[Optional[float]],
+              intervals: List[Optional[Tuple[float, float]]]) -> Tuple[float, float]:
+    """Smallest and largest Spearman ρ(x, y) over every y with y[i] = fixed[i] where it is known and y[i] anywhere in
+    intervals[i] where it is not. ρ depends on ranks only, so each unknown is tried at its interval's ends and just
+    either side of every known value and interval end inside it."""
+    import itertools
+    pts = sorted({v for v in fixed if v is not None} | {b for iv in intervals if iv for b in iv})
+    cand = []
+    for v, iv in zip(fixed, intervals):
+        if v is not None:
+            cand.append([v])
+            continue
+        a, b = iv
+        c = {a, b}
+        for p in pts:
+            if a <= p <= b:
+                c.update({max(a, p - 1e-9), min(b, p + 1e-9)})
+        cand.append(sorted(c))
+    rs = [spearman(x, list(y)) for y in itertools.product(*cand)]
+    return min(rs), max(rs)
 
 
 def card(cid: str, title: str, status: str, question: str, changed: List[str], fixed: List[str],
@@ -361,6 +423,16 @@ SUITE_WHAT = {
     "differentiable sim": "hard forward equals the exact sim tick for tick; straight-through forward equals hard "
                           "bit for bit; hard gradient exactly zero, straight-through finite and non-zero; every "
                           "option and every cost term receives gradient; planted errors caught",
+    "diff sim, setup_grad": "the same gates on `Relax(setup_grad=True)` (the differentiable last step on E), plus: "
+                            "the carried last step equals the exact one; forward identical to the default relaxation "
+                            "bit for bit; gradient finite and different from the default's; a no-op without setups",
+    "diff sim, setup_price": "the same gates with the training-only setup price ($4), plus: forward identical to "
+                             "the default bit for bit; the differentiable setup count equals E's; the value returned "
+                             "is the true profit; gradient finite and different from the default's",
+    "release quota": "the release-plan rule (phase RQ): an unlimited plan equals the base rule; tensor equals "
+                     "reference on the rule's own, zero and random plans; the differentiable rule's forward equals the "
+                     "tensor rule tick for tick, hard and straight-through; plan gradient zero in hard mode, finite "
+                     "otherwise; a planted one-lot error caught",
     "CP-SAT window model": "pinned to any schedule the reference executed, the model reproduces its profit and every "
                            "cost term to 1e-6 $; round trips refuse nothing; input mutations caught; the LP converter; "
                            "windows opening mid-run with outstanding demand; a rolling run equals the pinned full model",
@@ -382,8 +454,8 @@ def card_G1() -> str:
         "",
         table(["Suite", "Module", "Passed", "Wall (s)", "What it checks"], rows) + f"\n\n{WU.GATE_NOTE}",
         ["Every number in this register comes from schedules that these suites cover."],
-        ["The suites have not been re-run since the sweep patterns were added to `minifab/config.py` (2026-11-12, "
-         "data entries only, no change to any code path); re-run after the campaign."],
+        ["Nothing outside the fixed cases: the suites check that the implementations agree, not that a schedule is "
+         "good. Re-run after the campaign (2026-11-13), with the sweep patterns in `minifab/config.py`."],
         [f"{r_(r)} (`python -m tensorfab.minifab.gates`)"])
 
 
@@ -976,7 +1048,10 @@ def firmup_tables(F) -> str:
     return "\n\n".join(out)
 
 
-def sweep_data() -> Dict[str, Dict[str, Any]]:
+def sweep_data(use_b: bool = True) -> Dict[str, Dict[str, Any]]:
+    """Per-pattern results of phase S. e["lp_S"] is phase S's own LP (None where it gave no answer). e["lp"] is the
+    bound used for shares: phase S's, or, where that is missing and phase B passed B0 and B2 (its pre-registered
+    condition), phase B's re-run of the same LP, marked e["lp_src"] = "B"."""
     R = ledger_runs()
     out = {}
     for P in C.ALL_SWEEP:
@@ -999,13 +1074,58 @@ def sweep_data() -> Dict[str, Dict[str, Any]]:
                      agree_r=bool(mr.get("all_three_sims_agree")))
             lp = (ml or {}).get("lp")
             e["lp"] = lp["bound"] if lp and lp.get("status") == "OPTIMAL" else None
+            e["lp_S"] = e["lp"]
+            e["lp_fail"] = (f"no answer ({lp.get('status')}) in {lp.get('wall', 0):,.0f} s"
+                            if lp and lp.get("status") != "OPTIMAL" else None)
+            # Where the LP gave no answer the share is taken on the ceiling instead. LP ≤ ceiling (checked on every
+            # pattern where both exist), so a share on the ceiling is a lower bound on the share on the LP.
             e["ub"] = min(x for x in (e["lp"], e["ceiling"]) if x is not None)
             log = (RUNS_DIR / rr / "log.txt").read_text().splitlines()
             e["open_line"] = next((ln for ln in log if ln.startswith("open state (reference sim)")), "")
         if mh:
             e["cp_grad"] = mh["incumbent"]
             e["agree_h"] = bool(mh.get("all_three_sims_agree"))
+        found = [e.get(k) for k in ("rule", "g10", "cp_rule", "cp_grad")]
+        if all(v is not None for v in found):
+            e["best_found"] = max(found)       # a feasible schedule, so a lower bound on the optimum and on the LP
         out[P] = e
+    if use_b:
+        B = phase_b(out)
+        if B["use"]:
+            for P, b in B["res"].items():
+                e = out.get(P)
+                if e is not None and e.get("lp_S") is None and b["bound"] is not None:
+                    e["lp"], e["lp_src"] = b["bound"], "B"
+                    e["ub"] = min(e["lp"], e["ceiling"])
+    return out
+
+
+def phase_b(S) -> Dict[str, Any]:
+    """Phase B (follow-up): the LP again, interior point without crossover, on phase S's failures plus two controls."""
+    R = ledger_runs()
+    res = {}
+    for P in C.L_CONTROLS + C.L_FAILED:
+        run = R.get(f"B-{P}")
+        lp = (metrics(run) or {}).get("lp")
+        res[P] = {"run": run, "status": lp.get("status") if lp else None, "wall": lp.get("wall") if lp else None,
+                  "bound": lp["bound"] if lp and lp.get("status") == "OPTIMAL" else None}
+    done = all(r["run"] for r in res.values()) and all("best_found" in S.get(P, {}) for P in res)
+    out = {"res": res, "done": done, "B0": None, "B1": None, "B2": None, "use": False, "d0": "", "d1": "", "d2": ""}
+    if not done:
+        return out
+    tol = C.FOLLOWUP_PRED["B0"]["tol"]
+    ctrl = [(P, res[P]["bound"], S[P]["lp_S"]) for P in C.L_CONTROLS]
+    out["B0"] = all(b is not None and s0 is not None and abs(b - s0) <= tol for _, b, s0 in ctrl)
+    out["d0"] = ", ".join(f"{P}: {money(b, 2)} vs {money(s0, 2)} with crossover ({'n/a' if b is None or s0 is None else f'{b - s0:+.4f}'})"
+                          for P, b, s0 in ctrl)
+    out["B1"] = all(res[P]["status"] == "OPTIMAL" and res[P]["wall"] <= 1800 for P in C.L_FAILED)
+    out["d1"] = ", ".join(f"{P} {res[P]['status']} in {res[P]['wall']:,.0f} s" for P in C.L_FAILED)
+    have = [P for P in res if res[P]["bound"] is not None]
+    chk = {P: S[P]["best_found"] <= res[P]["bound"] + 1e-6 and res[P]["bound"] <= S[P]["ceiling"] + 1e-6 for P in have}
+    out["B2"] = all(chk.values()) and len(have) == len(res)
+    out["d2"] = (", ".join(f"{P} {'yes' if v else 'NO'}" for P, v in chk.items())
+                 + ("" if len(have) == len(res) else f"; no bound to check on {', '.join(P for P in res if P not in have)}"))
+    out["use"] = bool(out["B0"]) and all(chk.values())
     return out
 
 
@@ -1025,26 +1145,70 @@ def sweep_verdicts(S) -> List[List[str]]:
         new = [r for k, e in S.items() if k != "ALTERNATING_92" for r in e["runs"][1:]]
         alone = all(metrics(r)["wall"] >= C.PRED["F0"]["min_budget_share"] * params(r)["budget"]
                     and metrics(r)["load"]["load_mean"] <= params(r)["workers"] + C.PRED["F0"]["load_slack"] for r in new)
-        lp_ok = all(e["lp"] is not None for e in S.values())
+        lp_ok = all(e["lp_S"] is not None for e in S.values())
+        missing_S = [k for k, e in S.items() if e["lp_S"] is None]
+        missing = [k for k, e in S.items() if e["lp"] is None]
+        from_b = [k for k, e in S.items() if e.get("lp_src") == "B"]
+        # Shares on the ceiling stand in for shares on the LP only as a one-sided bound, which needs LP ≤ ceiling.
+        lp_le_ceiling = all(e["lp"] <= e["ceiling"] + 1e-6 for e in S.values() if e["lp"] is not None)
         add("S0", same and agree and alone and lp_ok, f"one opening state {'yes' if same else 'NO'}; scorers agree "
             f"{'yes' if agree else 'NO'}; alone with full budget {'yes' if alone else 'NO'}; LP optimal everywhere "
-            f"{'yes' if lp_ok else 'NO'}")
+            + ("yes" if lp_ok else f"NO, no answer within the time limit on {len(missing_S)} of {len(S)} patterns ("
+               + ", ".join(missing_S) + ")" + (f"; phase B later supplied {len(from_b)} of them (§5.10), which does "
+                                              "not change S0" if from_b else "")))
+        miss_note = (f"; the LP gave no answer on {', '.join(missing)}, where the share is taken on the ceiling, a lower "
+                     f"bound on the share of the LP (LP ≤ ceiling on every pattern where both exist: "
+                     f"{'yes' if lp_le_ceiling else 'NO'})") if missing else ""
+        if from_b:
+            miss_note += (f"; the LP on {', '.join(from_b)} is phase B's re-run of the same LP (interior point without "
+                          "crossover, §5.10), used because phase B passed its pre-registered checks")
+
         near = [k for k, e in S.items() if e["rule"] / e["ub"] >= P["S1"]["rule_share_min"]]
-        add("S1", (all(S[k]["g3"] < S[k]["rule"] for k in near) if near else None),
-            ", ".join(f"{k}: rule {pct(S[k]['rule'] / S[k]['ub'])} of bound, g3 {signed(S[k]['g3'] - S[k]['rule'])}"
-                      for k in near) or "no pattern has a rule at ≥ 99% of the LP bound: not testable")
+        ok1 = (all(S[k]["g3"] < S[k]["rule"] for k in near) if near else None)
+        # A pattern without its LP can only gain share, so it may belong in `near`; it can break S1 only if g3 ≥ rule there.
+        could1 = [k for k in missing if k not in near]
+        robust1 = lp_le_ceiling and all(S[k]["g3"] < S[k]["rule"] for k in could1)
+        det1 = (", ".join(f"{k}: rule {pct(S[k]['rule'] / S[k]['ub'])} of the bound, g3 {signed(S[k]['g3'] - S[k]['rule'])}"
+                          for k in near) or "no pattern has a rule at ≥ 99% of the LP bound")
+        if missing or from_b:
+            det1 += miss_note + ("" if not missing else ("; the verdict cannot change: g3 is below the best rule on every pattern without its LP"
+                                 if robust1 else "; the patterns without their LP could change the verdict"))
+        add("S1", ok1 if (ok1 is False or robust1) else UNTESTABLE, det1)
+
         nf = [k for k, e in S.items() if e["stats"]["front_load"] == 0]
         ba = [S[k]["stats"]["build_ahead"] for k in nf]
         rho2 = spearman(ba, [S[k]["rule"] / S[k]["ub"] for k in nf])
         rho3 = spearman(ba, [S[k]["g3"] - S[k]["rule"] for k in nf])
-        add("S2", rho2 <= P["S2"]["rho_max"], f"ρ = {rho2:.2f} over {len(nf)} patterns")
+        miss2 = [k for k in nf if S[k]["lp"] is None]
+        if not miss2:
+            b2 = [k for k in nf if S[k].get("lp_src") == "B"]
+            add("S2", rho2 <= P["S2"]["rho_max"], f"ρ = {rho2:.2f} over {len(nf)} patterns"
+                + (f" (the LP on {', '.join(b2)} from phase B, §5.10)" if b2 else ""))
+        else:
+            lo, hi = rho_range(ba, [None if S[k]["lp"] is None else S[k]["rule"] / S[k]["lp"] for k in nf],
+                               [(S[k]["rule"] / S[k]["ceiling"], S[k]["rule"] / S[k]["best_found"])
+                                if S[k]["lp"] is None else None for k in nf])
+            add("S2", UNTESTABLE,
+                f"it needs the best rule's share of the LP bound on all {len(nf)} patterns, and the LP gave no answer on "
+                f"{', '.join(miss2)}. Labelled substitutes: with the ceiling in place of the missing LPs ρ = {rho2:.2f}; "
+                f"over every LP value still possible there (between the best schedule found and the ceiling) "
+                f"ρ ranges from {lo:.2f} to {hi:.2f}, against the registered bar ρ ≤ {P['S2']['rho_max']}")
         add("S3", rho3 >= P["S3"]["rho_min"], f"ρ = {rho3:.2f} over {len(nf)} patterns")
         big = [k for k, e in S.items() if e["stats"]["build_ahead"] >= P["S4"]["build_min"]]
         add("S4", all(S[k]["g3"] > S[k]["rule"] for k in big),
             ", ".join(f"{k} {signed(S[k]['g3'] - S[k]['rule'])}" for k in big))
+
         weak = [k for k, e in S.items() if e["rule"] / e["ub"] < P["S5"]["rule_share_below"]]
-        add("S5", all(S[k]["g3"] > S[k]["cp_rule"] for k in weak),
-            ", ".join(f"{k} g3 {signed(S[k]['g3'] - S[k]['cp_rule'])} vs CP-SAT" for k in weak))
+        ok5 = all(S[k]["g3"] > S[k]["cp_rule"] for k in weak)
+        # A pattern without its LP can only gain share, so it may leave `weak` but none can join it: a "held" cannot
+        # turn wrong, and a "wrong" stands if it fails on a pattern whose LP is known.
+        sure_fail5 = [k for k in weak if S[k]["lp"] is not None and not S[k]["g3"] > S[k]["cp_rule"]]
+        robust5 = lp_le_ceiling and (ok5 or bool(sure_fail5))
+        det5 = ", ".join(f"{k} g3 {signed(S[k]['g3'] - S[k]['cp_rule'])} vs CP-SAT"
+                         + (" (share on the ceiling)" if S[k]["lp"] is None else "") for k in weak)
+        if missing or from_b:
+            det5 += miss_note + ("" if not missing else ("; the verdict cannot change" if robust5 else "; the missing LPs could change the verdict"))
+        add("S5", ok5 if robust5 else UNTESTABLE, det5)
         win = [k for k, e in S.items() if e["g3"] > e["rule"]]
         add("S6", all(S[k]["cp_grad"] >= max(S[k]["cp_rule"], S[k]["g10"], S[k]["rule"]) for k in win),
             ", ".join(f"{k} {'yes' if S[k]['cp_grad'] >= max(S[k]['cp_rule'], S[k]['g10'], S[k]['rule']) else 'NO'}"
@@ -1057,6 +1221,63 @@ def sweep_verdicts(S) -> List[List[str]]:
     return rows
 
 
+def decisions_applied(F, S) -> List[str]:
+    """Each pre-registered decision rule, evaluated on the runs (or 'pending' until its data are in)."""
+    out = []
+    ready_F = all(len(e.get("draws", {})) == 1 + len(C.FIRMUP_NEW_SEEDS) and "seeds" in e for e in F.values())
+    if ready_F:
+        med = {W: float(np.median(list(e["draws"].values()))) for W, e in F.items()}
+        pi = {W: float(np.mean([s > d for s in e["seeds"].values() for d in e["draws"].values()])) for W, e in F.items()}
+        lost = [W for W in F if med[W] > F[W]["g3"]]
+        out.append("*F, median draw vs g3:* " + (f"the median draw beats g3 at W = {', '.join(map(str, lost))}: the "
+                                                  "claim is withdrawn there" if lost else
+                                                  "the median draw beats g3 at no opening state: not triggered"))
+        low = [W for W in F if pi[W] < 0.5]
+        out.append("*F, π:* " + (f"π < 0.5 at W = {', '.join(map(str, low))}" if low else "π ≥ 0.5 at every opening state")
+                   + (": the claim is stated for the best of 3 restarts" if len(low) >= 2 else ": not triggered"))
+        e = F.get(C.LONG_W, {})
+        if "long" in e:
+            c = e["long"]["curve"]
+            t = {k: first_above(c, e[k]) for k in ("g3", "g10", "gmed")}
+            fmt = lambda x: f"{x:,.0f} s" if x is not None else f"more than {C.CPSAT['long_budget'] / 3600:.0f} h"
+            out.append(f"*F, time to match:* CP-SAT from the best rule at W = {C.LONG_W} passes g3 at {fmt(t['g3'])}, "
+                       f"the median seed at {fmt(t['gmed'])}, g10 at {fmt(t['g10'])}")
+        kill = [W for W in F if med[W] > F[W]["g10"]]
+        out.append("*F, kill:* " + (f"the median draw beats g10 at W = {', '.join(map(str, kill))}"
+                                    + (": \"the gradient beats CP-SAT\" is withdrawn" if len(kill) >= 2 else ": not triggered")
+                                    if kill else "the median draw beats g10 at no opening state: not triggered"))
+    else:
+        out.append("*F:* pending")
+    rows = {r[0]: r[3] for r in sweep_verdicts(S)}
+    if all(k in S and "best_found" in S[k] for k in S):
+        s3 = rows.get("S3", "")
+        out.append("*S, mechanism:* " + ("S3 held, so the claim becomes \"the gradient's advantage over demand-gated rules "
+                                         "grows with the build-ahead the demand forces\" (over the patterns with no "
+                                         "front-load, the set S3 was registered on)" if s3.startswith("Held")
+                                         else "S3 did not hold: the sweep is reported pattern by pattern, with no "
+                                              "mechanism claim"))
+        weak = [k for k, e in S.items() if e["rule"] / e["ub"] < C.PRED["S5"]["rule_share_below"]]
+        sure = [k for k in weak if S[k]["lp"] is not None]
+        lose = [k for k in weak if S[k]["g3"] < S[k]["cp_rule"]]
+        # Patterns without their LP can only leave `weak`; report the count both ways when that could matter.
+        trig = len(lose) > len(weak) / 2
+        trig_sure = len([k for k in lose if k in sure]) > len(sure) / 2
+        out.append(f"*S, instance-specific:* g3 loses to CP-SAT from the rule on {len(lose)} of the {len(weak)} patterns "
+                   f"where the best rule is below 97% of the bound ({', '.join(weak) or 'none'}"
+                   + (f"; {len(sure)} of them with their LP" if len(sure) < len(weak) else "") + "): "
+                   + ("more than half, so \"the gradient beats CP-SAT\" is restricted to ALTERNATING_92 and called "
+                      "instance-specific" if trig else "not more than half: not triggered")
+                   + ("" if trig == trig_sure else " (counting only patterns with their LP the outcome differs)"))
+        s1 = rows.get("S1", "")
+        out.append("*S, blind spot:* " + ("S1 failed, so the \"rules' build-ahead blind spot\" reading is revised"
+                                          if "WRONG" in s1 else
+                                          "S1 is not testable as registered, so this rule cannot be applied"
+                                          if "not testable" in s1 else "S1 held: not triggered"))
+    else:
+        out.append("*S:* pending")
+    return out
+
+
 def sweep_table(S) -> str:
     rows = []
     for k, e in S.items():
@@ -1065,23 +1286,532 @@ def sweep_table(S) -> str:
             rows.append([f"`{k}`", f"{st['build_ahead']:.0f}", f"{st['front_load']:.0f}"] + ["pending"] * 8)
             continue
         ub = e.get("ub")
-        sh = (lambda x: "pending" if x is None else f"{money(x)} ({pct(x / ub)})" if ub else money(x))
+        mark = "†" if e.get("lp") is None and e.get("lp_fail") else ("‡" if e.get("lp_src") == "B" else "")
+        sh = (lambda x: "pending" if x is None else f"{money(x)} ({pct(x / ub)}{mark})" if ub else money(x))
         vals = [e.get(k) for k in ("g10", "cp_rule", "cp_grad", "rule")]
         best = max(vals) if all(v is not None for v in vals) else None
+        lpcell = (money(e["lp"]) + ("‡" if e.get("lp_src") == "B" else "") if e.get("lp") is not None
+                  else f"{e['lp_fail']}†" if e.get("lp_fail") else "pending")
         rows.append([f"`{k}`", f"{st['build_ahead']:.0f}", f"{st['front_load']:.0f}",
-                     money(e["lp"]) if e.get("lp") is not None else "pending", money(e["commander"]) if "commander" in e else "pending", sh(e.get("rule")), sh(e.get("g3")), sh(e.get("g10")),
+                     lpcell, money(e["commander"]) if "commander" in e else "pending", sh(e.get("rule")), sh(e.get("g3")), sh(e.get("g10")),
                      sh(e.get("cp_rule")), sh(e.get("cp_grad")), sh(best) if best is not None else "pending"])
+    note = ("\n\nPercentages are shares of the LP bound. † The LP (HiGHS interior point, "
+            f"{C.LP['lp_params']}) gave no answer within its time limit, so the share is taken on the ceiling "
+            f"({money(next(iter(S.values()))['ceiling'])}) instead, a lower bound on the share of the LP."
+            if any(e.get("lp") is None and e.get("lp_fail") for e in S.values()) else "\n\nPercentages are shares of the LP bound.")
+    if any(e.get("lp_src") == "B" for e in S.values()):
+        note += (f" ‡ Phase S's LP ({C.LP['lp_params']}) gave no answer within its time limit on this pattern; the bound is "
+                 "phase B's re-run of the same LP without crossover (§5.10), used because phase B passed its "
+                 "pre-registered checks (B0 controls, B2 validity).")
     return table(["Pattern", "Build-ahead", "Front-load", "LP bound", "Commander", "Best rule", "g3", "g10",
-                  "CP-SAT from rule, 1,800 s", "CP-SAT from gradient, 600 s", "Best found"], rows)
+                  "CP-SAT from rule, 1,800 s", "CP-SAT from gradient, 600 s", "Best found"], rows) + note
+
+
+def x_section(L) -> Tuple[str, List[List[str]]]:
+    """Phase SX: δ from phase F, the flagged sweep patterns, their extra draws, and the X1 verdict."""
+    xp = C.extra_plan(L)
+    texts = {k: (t, p) for k, t, p in C.PRED_TEXT}
+    rule = [t for ph, t in C.DECISIONS if ph == "SX"][0]
+    if xp["delta"] is None:
+        head = "δ: pending (needs phase F's three draws at every opening state)."
+    else:
+        head = (f"δ = {money(xp['delta'])}, the largest of the phase F spreads ("
+                + ", ".join(f"W = {W} {money(v)}" for W, v in sorted(xp["spreads"].items())) + ").")
+    rows, signs = [], {}
+    R = ledger_runs()
+    for r in xp["rows"]:
+        P = r["pattern"]
+        if not r["ready"]:
+            rows.append([f"`{P}`", "pending", "pending", "pending", "pending", "—", "—"])
+            continue
+        extra = [metrics(R.get(f"SX-{P}-s{sd}")) for sd in C.EXTRA["seeds"]] if r["flag"] else []
+        got = [m["incumbent"] for m in extra if m]
+        med = float(np.median([r["draw0"]] + got)) if r["flag"] and len(got) == len(C.EXTRA["seeds"]) else None
+        if med is not None:
+            signs[P] = (r["diff"] > 0) == (r["g3"] - med > 0)
+        rows.append([f"`{P}`", money(r["g3"]), money(r["draw0"]), signed(r["diff"]), "yes" if r["flag"] else "no",
+                     (" / ".join(money(x) for x in got) or "pending") if r["flag"] else "—",
+                     (f"{money(med)} (g3 {signed(r['g3'] - med)})" if med is not None else "pending") if r["flag"] else "—"])
+    flagged = [r["pattern"] for r in xp["rows"] if r.get("flag")]
+    ready = xp["delta"] is not None and all(r["ready"] for r in xp["rows"])
+    if not ready:
+        ok, det = None, ""
+    elif not flagged:
+        ok, det = VACUOUS, "no pattern flagged (on every pattern g3 and the seed-0 draw differ by at least δ), so phase SX ran no draws"
+    elif len(signs) < len(flagged):
+        ok, det = None, f"{len(signs)} of {len(flagged)} flagged patterns have their extra draws"
+    else:
+        ok = all(signs.values())
+        det = ", ".join(f"{P} {'same' if v else 'FLIPPED'}" for P, v in signs.items())
+    t, pr = texts["S8"]
+    vrow = [["S8", t, f"{pr:.2f}", verdict(ok) + (f": {det}" if det else "")]]
+    md = (f"{rule}\n\n{head}\n\n" + table(["Pattern", "g3", "Seed-0 draw", "g3 − draw", "Flagged (g3 − draw within ±δ)",
+                                               "Extra draws (seeds 1 / 2)", "Median of three"], rows))
+    return md, vrow
+
+
+def shell_arg(v: str) -> str:
+    """A shell-quoted argument; one with a newline in ANSI-C form ($'a\\nb'), so it stays on one line and still runs."""
+    import shlex
+    if "\n" in v:
+        return "$'" + v.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n") + "'"
+    return shlex.quote(v)
+
+
+def followup_command(st: Dict[str, Any], L) -> str:
+    a = C.argv_of(st["args"], L if L["steps"] else None) or []
+    return "python -m tensorfab.minifab." + st["module"] + " " + " ".join(shell_arg(x) for x in a)
+
+
+def phase_ea(S) -> Dict[str, Any]:
+    """Phase EA (follow-up): the diagnostic and the two initialisation arms, with the EA verdicts.
+    arms[P]["prof"] / ["warm"] hold the profile-init and warm-start runs (g3 = best of seeds 0-2)."""
+    R = ledger_runs()
+    PR = C.FOLLOWUP_PRED
+    pats = C.EA_FRONT + C.EA_CONTROL
+    diag_run = R.get("EA-diag")
+    diag = metrics(diag_run)
+    arms: Dict[str, Dict[str, Any]] = {}
+    for P in pats:
+        e = S[P]
+        a = {"rule": e.get("rule"), "best_rule": e.get("best_rule"), "cold": e.get("g3"), "cp_rule": e.get("cp_rule"),
+             "front": e["stats"]["front_load"]}
+        for key, init in (("prof", "profile"), ("warm", "rule")):
+            run = R.get(f"EA-{P}-{init[0]}")
+            m = metrics(run)
+            if not m:
+                continue
+            seeds = [x for x in m["seeds"] if x["seed"] in C.EA_SEEDS]
+            a[key] = {"run": run, "g3": max(x["profit"] for x in seeds), "agree": bool(m.get("reference_agrees")),
+                      "same_rule": m["best_rule"] == e.get("best_rule") and abs(m["best_rule_profit"] - e["rule"]) < 1e-6,
+                      "step0": min(x.get("step0_best", float("nan")) for x in seeds),
+                      "grad_wall": sum(x["grad_wall_s"] for x in seeds)}
+        arms[P] = a
+    out: Dict[str, Any] = {"diag_run": diag_run, "diag": diag, "arms": arms, "v": {}}
+    full = lambda key: all(key in arms[P] for P in pats)
+    yn = lambda b: "yes" if b else "NO"
+    if diag and full("prof") and full("warm"):
+        agree = all(arms[P][k]["agree"] for P in pats for k in ("prof", "warm"))
+        same = all(arms[P][k]["same_rule"] for P in pats for k in ("prof", "warm"))
+        floor = all(arms[P]["warm"]["step0"] >= arms[P]["rule"] - 0.01 for P in pats)
+        out["v"]["EA0"] = (diag.get("replay_mismatches") == 0 and agree and same and floor,
+                           f"diagnostic replay mismatches {diag.get('replay_mismatches')}; tensor and reference agree on "
+                           f"every arm run: {yn(agree)}; every arm re-picked the same best rule: {yn(same)}; every warm "
+                           f"start's step-0 best ≥ the rule − $0.01: {yn(floor)}")
+    if diag:
+        dp = diag["patterns"]
+        det, ok = [], True
+        for P in C.EA_FRONT:
+            r, g = dp[P]["rule"]["weeks"], dp[P]["g3"]["weeks"]
+            busy_r, busy_g = (r[0]["E_busy"] + r[1]["E_busy"]) / 2, (g[0]["E_busy"] + g[1]["E_busy"]) / 2
+            ok = ok and g[1]["late_end"] > r[1]["late_end"] and busy_g < busy_r
+            det.append(f"{P}: late lots at end of week 2 g3 {g[1]['late_end']} vs rule {r[1]['late_end']}, "
+                       f"E busy wk 1–2 g3 {pct(busy_g)} vs rule {pct(busy_r)}")
+        out["v"]["EA1"] = (ok, "; ".join(det))
+    if full("prof"):
+        wins = [P for P in C.EA_FRONT if arms[P]["prof"]["g3"] > arms[P]["cold"]]
+        closed = {P: (arms[P]["prof"]["g3"] - arms[P]["cold"]) / (arms[P]["rule"] - arms[P]["cold"]) for P in C.EA_FRONT}
+        med = float(np.median(list(closed.values())))
+        out["v"]["EA2"] = (len(wins) >= PR["EA2"]["min_wins"] and med >= PR["EA2"]["min_closed"],
+                           f"beats the cold g3 on {len(wins)} of {len(C.EA_FRONT)}; share of the gap to the rule closed: "
+                           + ", ".join(f"{P} {pct(v, 0)}" for P, v in closed.items()) + f"; median {pct(med, 0)}")
+        out["v"]["EA3"] = (all(arms[P]["prof"]["g3"] >= arms[P]["cold"] - PR["EA3"]["max_loss"] for P in C.EA_CONTROL),
+                           ", ".join(f"{P} {signed(arms[P]['prof']['g3'] - arms[P]['cold'])} vs cold" for P in C.EA_CONTROL))
+    if full("warm"):
+        gain = {P: arms[P]["warm"]["g3"] - arms[P]["rule"] for P in pats}
+        n4 = sum(v >= PR["EA4"]["min_gain"] for v in gain.values())
+        out["v"]["EA4"] = (n4 >= PR["EA4"]["min_count"], f"{n4} of {len(pats)}: "
+                           + ", ".join(f"{P} {signed(v)}" for P, v in gain.items()))
+        vs = {P: arms[P]["warm"]["g3"] - arms[P]["cp_rule"] for P in pats}
+        n5 = sum(v > 0 for v in vs.values())
+        out["v"]["EA5"] = (n5 >= PR["EA5"]["min_count"], f"{n5} of {len(pats)}: "
+                           + ", ".join(f"{P} {signed(v)} vs CP-SAT" for P, v in vs.items()))
+    return out
+
+
+def flat_note() -> str:
+    """Post-hoc, run after phase EA: the same diagnostic on the 4 patterns with no front-load that phase EA left out."""
+    fm = metrics(EA_FLAT_RUN)
+    if not fm:
+        return "The 4 no-front-load patterns: pending."
+    dp = fm["patterns"]
+    pats = list(dp)
+    su = lambda w: sum(x["E_setup"] for x in w) / len(w)
+    bz = lambda w: sum(x["E_busy"] for x in w) / len(w)
+    fin = lambda w: sum(x["outs"] for x in w)
+    rng = lambda xs, f: f"{f(min(xs))}–{f(max(xs))}"
+    p1 = lambda x: pct(x, 1)
+    s_up = sum(su(dp[P]["g3"]["weeks"]) > su(dp[P]["rule"]["weeks"]) for P in pats)
+    wip = {P: (dp[P]["rule"]["costs"]["wip_step"], dp[P]["g3"]["costs"]["wip_step"]) for P in pats}
+    dfin = [fin(dp[P]["g3"]["weeks"]) - fin(dp[P]["rule"]["weeks"]) for P in pats]
+    return (f"Extended after phase EA to the {len(pats)} patterns with no front-load ({', '.join(pats)}; run "
+            f"{r_(EA_FLAT_RUN)}, same script, replays matched: {'yes' if fm['replay_mismatches'] == 0 else 'NO'}): the "
+            f"set-up share is again higher for g3 on {s_up} of {len(pats)} (g3 "
+            f"{rng([su(dp[P]['g3']['weeks']) for P in pats], p1)}, rule {rng([su(dp[P]['rule']['weeks']) for P in pats], p1)}); "
+            f"E is busier under g3 (g3 {rng([bz(dp[P]['g3']['weeks']) for P in pats], p1)}, rule "
+            f"{rng([bz(dp[P]['rule']['weeks']) for P in pats], p1)}) yet g3 finishes {min(dfin):+d} to {max(dfin):+d} lots "
+            f"against the rule over the 4 weeks, and its lots wait longer (WIP cost "
+            + ", ".join(f"{P} {money(r)} rule vs {money(g)} g3" for P, (r, g) in wip.items()) + ").")
+
+
+def ea_after_the_fact(E) -> Tuple[str, str]:
+    """Phase EA: the design weaknesses found after the runs, and the post-hoc observations, both computed from the
+    logged diagnostic and arm runs (nothing typed by hand)."""
+    if not E["diag"] or not all("warm" in a for a in E["arms"].values()):
+        return "pending", "pending"
+    dp = E["diag"]["patterns"]
+    pats = C.EA_FRONT + C.EA_CONTROL
+    wk = lambda P, who: dp[P][who]["weeks"]
+    zero = sum(wk(P, w)[1]["late_end"] == 0 for P in pats for w in ("rule", "g3"))
+    busy = sum((wk(P, "g3")[0]["E_busy"] + wk(P, "g3")[1]["E_busy"]) < (wk(P, "rule")[0]["E_busy"] + wk(P, "rule")[1]["E_busy"])
+               for P in C.EA_FRONT)
+    n_steps, lr = C.GRAD["steps"], C.EA_WARM_LR
+    flat = [P for P in pats if abs(E["arms"][P]["warm"]["g3"] - E["arms"][P]["rule"]) < 0.5]
+    weak = bullets([
+        f"EA1's first measure could not separate the schedules. Demand arrives at the start of each week and is late one "
+        f"week later, so at the end of week 2 only week 1's lots still unshipped count as late, and both schedules had "
+        f"shipped week 1's demand by then: {zero} of {2 * len(pats)} cells are 0. The SHAPE_PPLL smoke test showed 0 / 0 "
+        f"before EA-diag ran; the measure was kept as registered. The second measure (E busier for the rule in weeks 1–2) "
+        f"held on {busy} of {len(C.EA_FRONT)}.",
+        f"The warm start was too stiff to move far. Adam moves a score by at most about lr per step, so {n_steps} steps "
+        f"at lr {lr} move a score by about {n_steps * lr:g}, while the rule's option starts {C.EA_MARGIN:g} above the "
+        f"others (before the N(0,1) noise): a row can switch an option only if the gradient pushes the same way for most "
+        f"of the run. On {len(flat)} of {len(pats)} patterns ({', '.join(flat)}) no evaluated iterate beat the rule. EA4 "
+        f"and EA5 test this one setting, not warm starts in general; lr 0.1 collapsed in stage A and nothing in between "
+        f"was tried."])
+    setup = lambda P, w: sum(x["E_setup"] for x in wk(P, w)) / len(wk(P, w))
+    fin = lambda P, w: wk(P, w)[0]["outs"] + wk(P, w)[1]["outs"]
+    llt = lambda P, w: sum(x["late_lot_ticks"] for x in wk(P, w))
+    s_up = [P for P in pats if setup(P, "g3") > setup(P, "rule")]
+    f_lo = [P for P in pats if fin(P, "g3") < fin(P, "rule")]
+    l_hi = [P for P in C.EA_FRONT if llt(P, "g3") > llt(P, "rule")]
+    rng = lambda xs: f"{pct(min(xs), 1)}–{pct(max(xs), 1)}"
+    gaps = [fin(P, "rule") - fin(P, "g3") for P in pats]
+    rel = [sum(wk(P, "g3")[k]["releases"] - wk(P, "rule")[k]["releases"] for k in (0, 1)) for P in pats]
+    inv = {P: (dp[P]["rule"]["costs"]["inventory"], dp[P]["g3"]["costs"]["inventory"]) for P in C.EA_CONTROL}
+    post = bullets([
+        f"E's set-up share over the 4 weeks is higher for the cold g3 than for the best rule on {len(s_up)} of "
+        f"{len(pats)} patterns, controls included (g3 {rng([setup(P, 'g3') for P in pats])}, rule "
+        f"{rng([setup(P, 'rule') for P in pats])}). This fits a known property of the differentiable sim: its backward "
+        f"pass holds each machine's last recipe fixed (`diffsim.py`), so the gradient does not see the set-ups a switch "
+        f"causes later. Not tested here.",
+        f"The cold g3 finishes fewer lots in weeks 1–2 than the rule on {len(f_lo)} of {len(pats)} patterns (by "
+        f"{min(gaps)}–{max(gaps)} lots), while its weeks 1–2 releases differ from the rule's by {min(rel):+d} to "
+        f"{max(rel):+d} lots. On the front-loaded patterns that shows up "
+        f"as late lot-ticks (higher for g3 on {len(l_hi)} of {len(C.EA_FRONT)}), which the backorder cost charges; on the "
+        f"controls demand comes later, and finishing later saves holding cost instead ("
+        + ", ".join(f"{P} inventory {money(r)} rule vs {money(g)} g3" for P, (r, g) in inv.items()) + ").",
+        flat_note(),
+        "Together, this is consistent with the cold gradient's schedules being slower at E (more set-ups) rather than "
+        "released at the wrong time, which costs little where the fab has slack before demand and a lot where it does "
+        "not. The profile init changes only the idle "
+        "scores, not the recipe choices, which is consistent with it closing only part of the gap (EA2). A set-up-aware "
+        "gradient, or rule-chosen recipes with gradient-chosen timing, would test this; neither is registered."])
+    return weak, post
+
+
+def followups_section(S) -> str:
+    L = C.load_ledger()
+    texts = {k: (t, pr) for k, t, pr in C.FOLLOWUP_PRED_TEXT}
+    vrow = lambda k, ok, det: [k, texts[k][0], f"{texts[k][1]:.2f}", verdict(ok) + (f": {det}" if det else "")]
+    # re-score
+    rm = metrics(RESCORE_RUN)
+    rs = ("pending" if not rm else
+          f"Run {r_(RESCORE_RUN)} (`pinned_rescore.py`, user go-ahead 2026-11-13). F-h7's incumbent "
+          f"({r_(rm['source'])}) had objective {money(rm['incumbent'], 6)}. With every start pinned the model solves to "
+          f"{rm['pinned_status']} at {money(rm['pinned'], 6)}; the reference replay gives {money(rm['reference'], 6)} "
+          f"({'equal' if rm['pinned_equals_reference'] else '**different**'}); shipments equal min(cumulative demand, "
+          f"opening stock + cumulative completions) at every tick: {'yes' if rm['shipments_tight'] else 'NO'}. So the "
+          f"{money(rm['pinned'] - rm['incumbent'], 2)} was slack in a non-optimal incumbent (it shipped later than it "
+          "could), not a modelling error. F0 stays wrong as registered, because its check compares the incumbent's own "
+          "objective.")
+    # phase B
+    B = phase_b(sweep_data(use_b=False))
+    S0 = sweep_data(use_b=False)
+    brow = []
+    for P, b in B["res"].items():
+        e = S0.get(P, {})
+        sS = ("OPTIMAL " + money(e["lp_S"], 2)) if e.get("lp_S") is not None else (e.get("lp_fail") or "pending")
+        brow.append([f"`{P}`" + (" (control)" if P in C.L_CONTROLS else ""), sS,
+                     b["status"] or "pending", money(b["bound"], 2) if b["bound"] is not None else "—",
+                     f"{b['wall']:,.0f} s" if b["wall"] is not None else "—",
+                     money(e.get("best_found")) if e.get("best_found") is not None else "—",
+                     r_(b["run"]) if b["run"] else "pending"])
+    bv = [vrow("B0", B["B0"], B["d0"]), vrow("B1", B["B1"], B["d1"]), vrow("B2", B["B2"], B["d2"])]
+    before = {r[0]: r[3] for r in sweep_verdicts(sweep_data(use_b=False))}
+    after = {r[0]: r[3] for r in sweep_verdicts(S)}
+    trail = [[k, before.get(k, "pending"), after.get(k, "pending")] for k in ("S0", "S1", "S2", "S5")]
+    b_dec = ("pending" if not B["done"] else
+             ("B0 and B2 held, so phase B's bounds stand in for the missing phase S bounds (marked ‡ in §5.6) and S1, S2 "
+              "and S5 are re-scored on them; S0 stays as registered." if B["use"] else
+              "B0 or B2 failed, so phase B's numbers are reported as interior-point estimates only and the phase S "
+              "verdicts stand unchanged."))
+    # phase EA
+    E = phase_ea(sweep_data())
+    ev = [vrow(k, E["v"].get(k, (None, ""))[0], E["v"].get(k, (None, ""))[1]) for k in
+          ("EA0", "EA1", "EA2", "EA3", "EA4", "EA5")]
+    drow = []
+    if E["diag"]:
+        for P in C.EA_FRONT + C.EA_CONTROL:
+            d = E["diag"]["patterns"][P]
+            r, g = d["rule"]["weeks"], d["g3"]["weeks"]
+            pair = lambda f: " / ".join(f(w) for w in (r, g))
+            drow.append([f"`{P}`", str(d["rule"]["weeks"][0]["demand"]) + "–" + str(d["rule"]["weeks"][1]["demand"]),
+                         pair(lambda w: f"{w[0]['releases'] + w[1]['releases']}"),
+                         pair(lambda w: f"{w[0]['outs'] + w[1]['outs']}"),
+                         pair(lambda w: pct((w[0]['E_busy'] + w[1]['E_busy']) / 2, 0)),
+                         pair(lambda w: pct((w[0]['E_setup'] + w[1]['E_setup']) / 2, 1)),
+                         pair(lambda w: f"{w[1]['late_end']}"),
+                         pair(lambda w: f"{sum(x['late_lot_ticks'] for x in w):,}")])
+    arow = []
+    for P, a in E["arms"].items():
+        pr, wr = a.get("prof"), a.get("warm")
+        arow.append([f"`{P}`", f"{a['front']:.0f}", money(a["rule"]), money(a["cold"]) + f" ({signed(a['cold'] - a['rule'])})",
+                     (money(pr["g3"]) + f" ({signed(pr['g3'] - a['cold'])} vs cold)") if pr else "pending",
+                     (money(wr["g3"]) + f" ({signed(wr['g3'] - a['rule'])} vs rule)") if wr else "pending",
+                     money(a["cp_rule"]),
+                     " / ".join(f"{x['grad_wall']:,.0f} s" for x in (pr, wr) if x) or "pending"])
+    PR = C.FOLLOWUP_PRED
+    dec = []
+    v = {k: E["v"].get(k, (None, ""))[0] for k in ("EA1", "EA2", "EA4")}
+    if v["EA2"] is None or v["EA4"] is None:
+        dec.append("pending (the arms have not all run)")
+    elif v["EA2"]:
+        dec.append("EA2 held: the early-demand loss is chiefly an initialisation effect; a sweep re-run with the profile "
+                   "init is proposed (to be registered separately).")
+    elif v["EA4"]:
+        dec.append("EA2 failed and EA4 held: the cold gradient does not find early-ramp schedules but improves on rule "
+                   "schedules; the method claim is restated as the hybrid rule → gradient, against rule → CP-SAT with "
+                   "wall times.")
+    else:
+        dec.append("EA2 and EA4 both failed: the cause stays open; only the diagnostic is reported.")
+    if v["EA1"] is False:
+        dec.append("EA1 failed: no mechanism claim from the profile arm, whichever way it went.")
+    weak, post = ea_after_the_fact(E)
+    steps = [[st["id"], st["what"], f"{st['est'] / 60:.0f} min", step_status(L, st["id"])] for st in C.FOLLOWUP_STEPS]
+    cmds = "\n".join(f"{st['id']:<20} {followup_command(st, L)}" for st in C.FOLLOWUP_STEPS)
+    return f"""### 5.9 Follow-up: F-h7's $0.04 (the F0 disagreement)
+
+{rs}
+
+### 5.10 Follow-up phase B: the LP bound where phase S's LP gave no answer (pre-registered 2026-11-13)
+
+**Why and what changed.** Phase S's LP ({C.LP['lp_params']}) gave no answer on {len(C.L_FAILED)} patterns. Its logs show
+the interior point converging in a few minutes; crossover then came out "imprecise" and the simplex clean-up after it
+stalled until the time limit. Phase B re-solves the same LP with the interior point and **no crossover**
+({' and '.join(f'`{x}`' for x in C.LP_NOX['lp_params'].split(chr(10)))}, one option per line as HiGHS's option string
+requires; HiGHS still checks the optimality conditions and reports OPTIMAL
+only if they hold), LP only, each run alone, and re-runs two patterns whose phase S LP did solve as controls.
+**Held fixed:** the model, the opening state (W = {C.SWEEP_W}), HiGHS 1.12, the 1,800 s limit.
+
+{table(['', 'Prediction', 'My probability', 'Verdict'], bv)}
+
+**Decision rules**
+{bullets([f"*{ph}.* {t}" for ph, t in C.FOLLOWUP_DECISIONS if ph == 'B'])}
+
+**Applied:** {b_dec}
+
+{table(['Pattern', 'Phase S LP', 'Phase B status', 'Phase B bound', 'Wall', 'Best schedule found', 'Run'], brow)}
+
+Verdicts before and after phase B (S0 is always scored on phase S's own LPs):
+
+{table(['', 'On phase S LPs only', 'With phase B bounds where phase S had none'], trail)}
+
+### 5.11 Follow-up phase EA: why the gradient misses early demand (pre-registered 2026-11-13)
+
+**Question.** On the {len(C.EA_FRONT)} front-loaded patterns the cold gradient's g3 loses to the best rule, mostly on
+backorder cost. Where does it lose, and is it the starting point?
+**Changed:** only the initial scores. *profile*: the idle score set week by week from the fluid plan's load
+(`demand_check.init_profile`, upper utilisation clip 0.99) instead of the window's mean load; *rule*: a warm start from
+the best rule's tape (score {C.EA_MARGIN:g} on its option, N(0,1) noise on 7 of the 8 batch rows, row 0 exactly the
+rule, so the result cannot fall below the rule), at lr {C.EA_WARM_LR} (amended before any EA run: at lr 0.1 rule-start
+runs collapsed within ~8 steps in stage A's post-hoc runs). **Held fixed:** seeds {', '.join(map(str, C.EA_SEEDS))}, batch
+{C.GRAD['batch']}, {C.GRAD['steps']} Adam steps, lr {C.GRAD['lr']} (profile arm), clip {C.GRAD['clip']:,.0f}, W = {C.SWEEP_W}; the cold
+g3, the best rule and CP-SAT from the rule are phase F/S's runs. Controls: {', '.join(C.EA_CONTROL)}, where the cold
+gradient wins.
+
+{table(['', 'Prediction', 'My probability', 'Verdict'], ev)}
+
+**Decision rules**
+{bullets([f"*{ph}.* {t}" for ph, t in C.FOLLOWUP_DECISIONS if ph == 'EA'])}
+
+**Applied:** {' '.join(dec)}
+
+Diagnostic ({r_(E['diag_run']) if E['diag_run'] else 'pending'}; reference sim; each cell is *best rule / cold g3*;
+weeks 1–2 unless stated):
+
+{table(['Pattern', 'Demand wk 1–2', 'Released', 'Finished', 'E busy', 'E set-up', 'Late lots, end wk 2', 'Late lot-ticks, 4 wk'], drow) if drow else 'pending'}
+
+Arms (g3 = best of seeds 0–2; wall = gradient seconds summed over the 3 seeds, profile / rule):
+
+{table(['Pattern', 'Front-load', 'Best rule', 'Cold g3', 'Profile init g3', 'Warm start g3', 'CP-SAT from rule, 1,800 s', 'Gradient wall'], arow)}
+
+**Design weaknesses, found after the runs** (the verdicts above stand as registered):
+{weak}
+
+**Post-hoc observations from the diagnostic** (not registered, so no claim; each is a candidate for a registered test):
+{post}
+
+### 5.12 Follow-up steps
+
+{table(['Step', 'What', 'Estimate', 'Status'], steps)}
+
+```
+{cmds}
+```"""
+
+
+def glance_data(S) -> List[Dict[str, Any]]:
+    """Every campaign case (ALTERNATING_92 at W = 7, 10, 14; the sweep at W = 14): demand, the best rule, the gradient,
+    CP-SAT from the rule (all draws), gradient → CP-SAT, the LP bound, and each schedule's cost terms. All from logged
+    runs; the best rule's cost terms from COSTS_RUN."""
+    R, F = ledger_runs(), firmup_data()
+    rc = (metrics(COSTS_RUN) or {}).get("cases", {})
+    out = []
+    for P, W in [("ALTERNATING_92", W) for W in (7, 10, 14)] + [(P, C.SWEEP_W) for P in C.SWEEP]:
+        if P == "ALTERNATING_92":
+            g, cps, h = R[f"F-g{W}"], list(F[W]["draw_runs"].values()), R[f"F-h{W}"]
+        else:
+            g, cps, h = R[f"S-{P}-g"], [R[f"S-{P}-r"]], R[f"S-{P}-h"]
+        if not (g and h and all(cps)):
+            continue
+        G, CM, H = metrics(g), [metrics(r) for r in cps], metrics(h)
+        lp_m = (CM[0].get("lp") or {})
+        if W == C.SWEEP_W:
+            lp, lp_src = S[P]["lp"], S[P].get("lp_src")
+        else:
+            lp, lp_src = (lp_m.get("bound") if lp_m.get("status") == "OPTIMAL" else None), None
+        seeds = {x["seed"]: x for x in G["seeds"]}
+        best10 = max(G["seeds"], key=lambda x: x["profit"])
+        cbest = max(CM, key=lambda c: c["incumbent"])
+        mid = lambda c: next(v for k, v in c["incumbent_at"].items() if k not in ("30s", "300s") and float(k[:-1]) < 1000)
+        mid_key = next(k for k in CM[0]["incumbent_at"] if k not in ("30s", "300s") and float(k[:-1]) < 1000)
+        rule_c = rc.get(f"{P}@{W}", {})
+        rterms = None
+        if rule_c:
+            k = rule_c["costs"]
+            rterms = {"revenue": k["revenue"], "production": k["production"], "wip": k["wip"] + k["wip_step"],
+                      "fg": k["inventory"], "backorder": k["backorder"]}
+        sched = {"rule": G["best_rule_profit"], "g10": best10["profit"], "cp": cbest["incumbent"], "hyb": H["incumbent"]}
+        out.append({
+            "P": P, "W": W, "weekly": make_weekly(P), "stats": S.get(P, {}).get("stats"),
+            "rule_name": G["best_rule"], "rule": G["best_rule_profit"],
+            "g_seed0": seeds[0]["profit"], "g_med": float(np.median([x["profit"] for x in G["seeds"]])),
+            "g3": max(seeds[i]["profit"] for i in (0, 1, 2)), "g10": best10["profit"], "n_seeds": len(G["seeds"]),
+            "g_wall": float(np.median([x["grad_wall_s"] for x in G["seeds"]])),
+            "cp_mid": max(mid(c) for c in CM), "mid_key": mid_key, "cp_final": cbest["incumbent"], "n_draws": len(CM),
+            "cp_draws": [c["incumbent"] for c in CM], "hyb": H["incumbent"], "hyb30": H["incumbent_at"]["30s"],
+            "lp": lp, "lp_src": lp_src, "ceiling": CM[0].get("ceiling"),
+            "best": max(sched, key=sched.get), "best_val": max(sched.values()),
+            "terms": {"rule": rterms, "g10": {k: best10[k] for k in ("revenue", "production", "wip", "fg", "backorder")},
+                      "cp": cbest["terms"], "hyb": H["terms"]},
+            "profit": sched, "runs": {"grad": g, "cp": cps, "hyb": h}})
+    return out
+
+
+def rule_time() -> str:
+    tm = metrics(TIMING_RUN)
+    if not tm:
+        return "finding it (a grid of rules on the tensor sim) is not timed."
+    v = list(tm["cases"].values())
+    f = lambda k: f"{min(x[k] for x in v):.1f}–{max(x[k] for x in v):.1f}"
+    return (f"finding it is cheap: the {tm['n_rules']}-rule grid search on the tensor sim takes {f('grid_cold_s')} s wall "
+            f"({f('grid_cold_cpu_s')} CPU-s) from a fresh process and one rule in the reference sim "
+            f"{min(x['one_rule_reference_s'] for x in v):.2f}–{max(x['one_rule_reference_s'] for x in v):.2f} s "
+            f"(run {r_(TIMING_RUN)}, {len(v)} cases timed; it picked the same best rules); CP-SAT's clock does not include "
+            "it.")
+
+
+def make_weekly(P: str) -> List[int]:
+    from minifab.config import DEMAND_PATTERNS
+    return list(DEMAND_PATTERNS[P])
+
+
+def sec_glance(S) -> str:
+    rows = glance_data(S)
+    if not rows:
+        return "### 5.13 Every campaign case at a glance\n\npending"
+    NAME = {"rule": "best rule", "g10": "gradient, best of 10", "cp": "CP-SAT from the rule", "hyb": "gradient → CP-SAT"}
+    lab = lambda e: f"`{e['P']}`" + ("" if e["W"] == C.SWEEP_W else f" (W = {e['W']})")
+    dem = []
+    for e in rows:
+        st = e["stats"] or {}
+        dem.append([lab(e), e["W"], *e["weekly"], sum(e["weekly"]),
+                    pct(st.get("peak_load"), 0) if st else "—",
+                    f"{st['build_ahead']:.0f}" if st else "—", f"{st['front_load']:.0f}" if st else "—"])
+    at88 = []
+    for e in rows:
+        d = e["g_seed0"] - e["cp_mid"]
+        at88.append([lab(e), " / ".join(map(str, e["weekly"])), money(e["rule"]),
+                     money(e["g_seed0"]) + f" ({signed(e['g_seed0'] - e['rule'])})",
+                     money(e["g_med"]) + f" ({signed(e['g_med'] - e['rule'])})",
+                     money(e["cp_mid"]) + f" ({signed(e['cp_mid'] - e['rule'])})",
+                     ("**gradient** " if d > 0 else "CP-SAT ") + signed(abs(d))])
+    fin = []
+    for e in rows:
+        lp = e["lp"]
+        fin.append([lab(e), money(e["rule"]),
+                    money(e["g3"]) + f" ({signed(e['g3'] - e['rule'])})",
+                    money(e["g10"]) + f" ({signed(e['g10'] - e['rule'])})",
+                    money(e["cp_final"]) + f" ({signed(e['cp_final'] - e['rule'])})"
+                    + (f", {e['n_draws']} draws" if e["n_draws"] > 1 else ""),
+                    money(e["hyb"]) + f" ({signed(e['hyb'] - e['rule'])})",
+                    (money(lp) + ("‡" if e["lp_src"] == "B" else "")) if lp is not None else "—",
+                    pct(e["best_val"] / lp, 1) if lp else "—", NAME[e["best"]]])
+    cost = []
+    for e in rows:
+        for k in ("rule", "g10", "cp", "hyb"):
+            t = e["terms"][k]
+            if t is None:
+                cost.append([lab(e), NAME[k], "pending", "", "", "", "", money(e["profit"][k])])
+                continue
+            cost.append([lab(e), NAME[k], money(t["revenue"]), money(t["production"]), money(t["wip"]),
+                         money(t["fg"]), money(t["backorder"]), money(e["profit"][k])])
+    walls = [e["g_wall"] for e in rows]
+    keys = sorted({e["mid_key"] for e in rows})
+    win88 = sum(e["g_seed0"] > e["cp_mid"] for e in rows)
+    winF = [e for e in rows if e["best"] in ("g10", "hyb")]
+    return f"""### 5.13 Every campaign case at a glance
+
+One product, one opening state per row (W = warm-up shifts), the 4-week window scored at the prices in §1.2. Demand in
+lots arriving at the start of each week; *peak* is the largest week against E's {C.CAP_WEEK:.1f} lots/week; build-ahead
+and front-load as in §1.3. UNIFORM, UNIFORM_50 and ALTERNATING_50 were run in D4 (gradient against the rules only, no
+CP-SAT), so they are not here; see D4.
+
+{table(['Pattern', 'W', 'Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Total', 'Peak', 'Build-ahead (lot-weeks)', 'Front-load (lots)'], dem)}
+
+**At one gradient run's wall time.** One gradient seed (300 Adam steps, batch 8) took {min(walls):.0f}–{max(walls):.0f} s
+(median per case) on ~1.4 cores; CP-SAT's incumbent is read at its {', '.join(k[:-1] + ' s' for k in keys)} checkpoint of the solve (8 workers,
+started from the best rule's schedule; the best of its draws where there are several). The best rule is shown for
+reference; {rule_time()} Seed 0 is one draw of the gradient; the median of
+the {rows[0]['n_seeds']} seeds is the typical single run. The gradient's seed 0 is ahead on {win88} of {len(rows)} cases.
+
+{table(['Pattern', 'Weekly demand', 'Best rule', 'Gradient, seed 0', 'Gradient, median seed', f'CP-SAT at {keys[-1][:-1]} s', 'Ahead at that time'], at88)}
+
+**Final.** Gradient best of 3 = seeds 0–2 (~3 × {np.median(walls):.0f} s run one after another), best of 10 = all seeds
+(~10 ×); CP-SAT from the rule ran 1,800 s (ALTERNATING_92: 3 draws, the best shown); gradient → CP-SAT is CP-SAT for
+600 s started from the gradient's best of 10, so its cost is the 10 gradient runs plus the solve. LP = the certified upper
+bound (‡ from phase B, §5.10). The best schedule is the gradient or gradient → CP-SAT on {len(winF)} of {len(rows)}
+cases ({', '.join(sorted({e['P'] for e in winF}))}).
+
+{table(['Pattern', 'Best rule', 'Gradient, best of 3', 'Gradient, best of 10', 'CP-SAT from the rule, 1,800 s', 'Gradient → CP-SAT, 600 s', 'LP bound', 'Best found, of LP', 'Best schedule'], fin)}
+
+**Cost terms of the final schedules** (reference-sim accounting; WIP = waiting lots at the step-dependent rates, FG =
+finished-goods holding; the best rule's terms from {r_(COSTS_RUN)}, the others from their own runs):
+
+{table(['Pattern', 'Schedule', 'Revenue', 'Production', 'WIP', 'FG holding', 'Backorder', 'Profit'], cost)}"""
 
 
 def sec_campaign() -> str:
     L = C.load_ledger()
     F, S = firmup_data(), sweep_data()
-    steps = [[s["id"], s["what"], f"{s['est'] / 60:.0f} min", step_status(L, s["id"])] for s in C.STEPS]
+    xmd, xrow = x_section(L)
+    steps = [[s["id"], s["what"], f"{s['est'] / 60:.0f} min", step_status(L, s["id"])]
+             for s in C.STEPS + C.extra_plan(L)["steps"]]
     hF = sum(s["est"] for s in C.STEPS if s["phase"] == "F") / 3600
     hS = sum(s["est"] for s in C.STEPS if s["phase"] == "S") / 3600
     cmds = "\n".join(f"{s['id']:<16} {C.command(s, L if L['steps'] else None)}" for s in C.STEPS)
+    cmds += "\n# phase SX (extra draws) is computed after phase S: python -m tensorfab.minifab.campaign --execute --phase SX"
     chk = metrics(CHECK_RUN)
     chk_line = (f"Pre-flight check {r_(CHECK_RUN)}: {headline(CHECK_RUN)}. (The same check passed unlogged before launch; "
                 "it was re-run as a logged run during the first campaign step.)" if chk else "Pre-flight check: not logged.")
@@ -1158,10 +1888,13 @@ of the LP bound; rank correlations against build-ahead.
 
 ### 5.4 Predictions and verdicts (pre-registered; verdicts computed from the runs)
 
-{table(['', 'Prediction', 'My probability', 'Verdict'], firmup_verdicts(F) + sweep_verdicts(S))}
+{table(['', 'Prediction', 'My probability', 'Verdict'], firmup_verdicts(F) + sweep_verdicts(S) + xrow)}
 
 **Decision rules**
 {bullets([f"*{ph}.* {t}" for ph, t in C.DECISIONS])}
+
+**Decision rules, applied (computed from the runs)**
+{bullets(decisions_applied(F, S))}
 
 ### 5.5 Results, phase F
 
@@ -1171,7 +1904,11 @@ of the LP bound; rank correlations against build-ahead.
 
 {sweep_table(S)}
 
-### 5.7 Steps
+### 5.7 Phase SX: extra CP-SAT draws for phase S (pre-registered after phase F began, before phase S)
+
+{xmd}
+
+### 5.8 Steps
 
 Sequential and alone: before each step the 1-minute load must fall below {C.IDLE_LOAD:g} (waited for up to
 {C.IDLE_WAIT_S // 60} min, recorded).
@@ -1182,7 +1919,460 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 ```
 {cmds}
-```"""
+```
+
+{followups_section(S)}
+
+{sec_glance(S)}
+
+{sec_sg()}
+
+{sec_sp()}
+
+{sec_rq()}
+
+{sec_ro()}"""
+
+
+def sec_ro() -> str:
+    """Phase RO: optimise the release plan with slope A against an exact local search (and the campaign's methods)."""
+    head = """### 5.17 Phase RO: optimising the release plan
+
+**Question:** with a rule dispatching and the plan of lots per shift as the decision, does a gradient (slope A) find
+better plans than an exact local search over the same one-lot timing moves, at the same wall time, and how do both
+compare with the best rule, the campaign's gradient and CP-SAT from the rule? User go-ahead 2026-11-15; pre-registered
+in [[publication_plan]] §2.11.2 item 9 and `release_opt.py` before any RO run.
+
+**Changed:** `release_opt.py`. RA: Adam on q with slope A made zero-sum (8 rows: the rule's plan q0 and 7 zero-sum
+perturbations, σ = 1 lot, seed 0), clipped at 0 and rescaled to q0's total; best row kept, re-scored exactly. LS: exact
+steepest ascent over every one-lot move between neighbouring shifts, batch padded to a fixed size. Both start at q0,
+keep the total fixed, keep the best seen, same wall budget per pattern, compilation before the clock.
+**Fixed:** the 11 campaign patterns at W = 14; each pattern's best rule (the campaign's); baselines from the logged
+campaign (best rule, gradient g3/g10, CP-SAT from the rule at 1,800 s, gradient → CP-SAT, LP bound)."""
+    cm = metrics(RO_CAL_RUN) if RO_CAL_RUN else None
+    tm = metrics(RO_TEST_RUN) if RO_TEST_RUN else None
+    if not cm:
+        return head + "\n\n**Calibration:** pending."
+    cal = (f"**Calibration** (run {r_(RO_CAL_RUN)}; W = 10; ALTERNATING_92, PEAK_120, RANDOM_1; 60 s each): total final "
+           "profit " + ", ".join(f"step {float(k):g} → {money(v)}" for k, v in cm["totals"].items())
+           + f"; chosen step size {cm['chosen_lr']:g} lots.")
+    if not tm:
+        return head + "\n\n" + cal + "\n\n**Test:** pending."
+    pr = params(RO_TEST_RUN)
+    R = tm["patterns"]
+    rows = [[P, r["rule"], money(r["rule_profit"]), money(r["plan_profit"]), money(r["RA"]), money(r["LS"]),
+             signed(r["RA"] - r["rule_profit"]), signed(r["LS"] - r["rule_profit"]), money(r["g3"]), money(r["cp"]),
+             money(r["lp"]), f"{r['RA_steps']} / {r['LS_moves']}{' (local opt.)' if r['LS_converged'] else ''}"]
+            for P, r in R.items()]
+    v = tm["verdict"]
+    pred = [["O0", "every final plan replays in the reference to 1e-6 $", "gate · 0.95",
+             verdict(v["O0"]) + ("" if v["O0"] else f" ({'; '.join(v['O0_failures'])})")],
+            ["O1", "LS beats the best rule on ≥ 10 of 11", "0.6", f"{verdict(v['O1'])}: {v['O1_count']} of 11"],
+            ["O2", "RA ≥ LS on ≥ 6 of 11 (the main question)", "0.3", f"{verdict(v['O2'])}: {v['O2_count']} of 11"],
+            ["O3", "RA beats the best rule on ≥ 9 of 11", "0.4", f"{verdict(v['O3'])}: {v['O3_count']} of 11"],
+            ["O4", "the better of RA and LS beats the old g3 on ≥ 9 of 11", "0.75", f"{verdict(v['O4'])}: {v['O4_count']} of 11"],
+            ["O5", "the better beats CP-SAT from the rule (1,800 s) on ≥ 4 of 11", "0.25", f"{verdict(v['O5'])}: {v['O5_count']} of 11"],
+            ["O6", "the better's median gain over the best rule ≤ $150", "0.7", f"{verdict(v['O6'])}: {signed(v['O6_median_gain'])}"]]
+    any_rows = []
+    for c in next(iter(R.values()))["RA_at"]:
+        any_rows.append([c, sum(r["RA_at"][c] >= r["LS_at"][c] for r in R.values()),
+                         signed(float(np.median([r["RA_at"][c] - r["rule_profit"] for r in R.values()]))),
+                         signed(float(np.median([r["LS_at"][c] - r["rule_profit"] for r in R.values()])))])
+    stuck = [P for P, r in R.items() if abs(r["RA"] - r["plan_profit"]) < 1e-6]
+    top2 = sorted(R, key=lambda P: -(R[P]["RA"] - R[P]["rule_profit"]))[:2]
+    ls_ahead = [P for P, r in R.items() if r["LS"] > r["RA"]]
+    dec = ("O2 held: the release-plan gradient has a case over local search; seeds and longer budgets are proposed "
+           "(registered separately)." if v["O2"] else
+           "O2 failed: an exact local search does as well or better on the release plan, and the gradient's "
+           "contribution there is not established.")
+    return head + f"""
+
+{cal}
+
+**Test** (run {r_(RO_TEST_RUN)}; step size {pr.get('lr')}; {pr.get('budget'):g} s per method per pattern):
+
+{table(['Pattern', 'Rule used', 'Rule profit', "Rule's plan", 'RA', 'LS', 'RA − rule', 'LS − rule', 'Old g3', 'CP-SAT 1,800 s',
+        'LP', 'RA steps / LS moves'], rows)}
+
+Best-so-far over time (patterns where RA ≥ LS; median gain over the best rule):
+
+{table(['After', 'RA ≥ LS', 'RA median gain', 'LS median gain'], any_rows)}
+
+{table(['ID', 'Prediction', 'p / kind', 'Result'], pred)}
+
+**Decision applied:** {dec} Nothing further runs without the user's go-ahead.
+
+**Descriptive, not registered:** RA never improved on the rule's plan on {', '.join(stuck) or 'no pattern'}; LS stopped at a
+plan no single move improves on {sum(r['LS_converged'] for r in R.values())} of {len(R)} patterns, well inside its budget.
+RA's largest gains are on the patterns that need the most stock built ahead ({', '.join(f"{P} {signed(R[P]['RA'] - R[P]['rule_profit'])}" for P in top2)});
+LS is ahead on {', '.join(ls_ahead)}. The two are complementary: taking the better of the two per pattern beats CP-SAT
+from the rule (1,800 s, 8 cores) on {v['O5_count']} of {len(R)}, with {pr.get('budget'):g} s for each method
+({2 * pr.get('budget'):g} s for both). Caveats: one seed, one
+opening state, a step size calibrated on 3 patterns at W = 10; the release-plan methods search a smaller space (the rule
+dispatches) than CP-SAT, so beating CP-SAT says CP-SAT's search falls short at this scale, not that the space is larger."""
+
+
+def sec_rq() -> str:
+    """Phase RQ: the rule dispatches, a release plan sets lots per shift; steps 1-2 (build, slope check)."""
+    gq, gf = metrics(RQ_GATES_RUN), metrics(RQ_FULL_GATES_RUN)
+    gate_line = lambda r, m: (f"{r_(r)}: " + ", ".join(f"{k} {v['passed']}/{v['total']}" for k, v in m["suites"].items())
+                              if m else f"{r_(r)}: pending")
+    head = f"""### 5.16 Phase RQ: the rule dispatches, a release plan decides how many lots enter
+
+**Question:** phases SG and SP and the setup-value follow-up found that on the gradient's open-loop tape a single
+decision's effect is mostly a knock-on through later requests. If a rule makes every dispatch decision, reacting to the
+fab, and the decision variable is only the lots allowed to start step 1 in each shift (56 numbers at W = 14), does a
+slope of profit with respect to that plan point the right way? User go-ahead 2026-11-15 for steps 1–2 only;
+pre-registered in [[publication_plan]] §2.11.2 item 8 and `quota_check.py` before step 2 ran.
+
+**Changed (step 1):** `QuotaPolicy` (reference) and `QuotaRule` (tensor): the best rule's priority, A/B min batch and E
+campaign with its release gate replaced by the plan, read from one integer table so both agree exactly; `release.py`
+(plan helpers, `QuotaRunner`, method B `perturbation_grad`, method A `DiffQuota`: the rule inside `DiffMiniFab`,
+forward exactly the rule, backward each machine's choice its priority order over sigmoid lots tests); `DiffMiniFab.start`
+takes a policy's choice (default path unchanged); `DispatchRule.core` factored out of the tensor rule. Gates
+{gate_line(RQ_GATES_RUN, gq)}; every suite after the refactor {gate_line(RQ_FULL_GATES_RUN, gf)}.
+
+**Design change before registering (smoke tests, disclosed):** spreading each shift's allowance evenly made a min-batch-1
+rule start diffusion with single lots (the rule's own plan replayed at $9,125 on PEAK_120 against the rule's $18,894);
+the registered design allows each shift's lots from its first tick."""
+    m = metrics(RQ_CHECK_RUN) if RQ_CHECK_RUN else None
+    if not m:
+        return head + "\n\n**Step 2:** pending."
+    rows = [[P, r["base_rule"], money(r["rule_profit"]), money(r["plan_profit"]), r["n_nudges"], r["moved"],
+             money(r["median_abs_change"], 1), pct(r["A"]["agree"]), pct(r["B"]["agree"]), pct(r["A"]["bar"]),
+             f"{r['A']['rho']:+.2f} / {r['B']['rho']:+.2f}"] for P, r in m["patterns"].items()]
+    pa, pb = m["pooled"]["A"], m["pooled"]["B"]
+    rows.append(["**pooled**", "", "", "", sum(r["n_nudges"] for r in m["patterns"].values()), pa["moved"], "",
+                 f"**{pct(pa['agree'])}**", f"**{pct(pb['agree'])}**", f"**{pct(pa['bar'])}**",
+                 f"{pa['rho']:+.2f} / {pb['rho']:+.2f}"])
+    v = m["verdict"]
+    pred = [["C0", "the reference reproduces each rule plan's profit to 1e-6 $", "gate",
+             verdict(v["C0"]) + ("" if v["C0"] else f" ({'; '.join(v['C0_failures'])})")],
+            ["Q1", "the rule's own plan within $200 of the best rule on ≥ 9 of 11", "0.75", f"{verdict(v['Q1'])}: {v['Q1_count']} of 11"],
+            ["KA", "slope A (differentiable rule): pooled agreement ≥ bar + 5 points", "kill · 0.4",
+             f"{verdict(v['KA'])}: {pct(pa['agree'])} vs bar {pct(pa['bar'])}"],
+            ["KB", "slope B (perturbation): pooled agreement ≥ bar + 5 points", "kill · 0.6",
+             f"{verdict(v['KB'])}: {pct(pb['agree'])} vs bar {pct(pb['bar'])}"],
+            ["Q2", "≥ 80% of one-lot nudges move the exact profit", "0.7", f"{verdict(v['Q2'])}: {pct(v['Q2_share'])}"],
+            ["Q3", "median size of a one-lot nudge's profit change ≤ $100", "0.6", f"{verdict(v['Q3'])}: {money(v['Q3_median'], 1)}"],
+            ["Q4", "B's pooled agreement ≥ A's", "0.6", f"{verdict(v['Q4'])}: {pct(pb['agree'])} vs {pct(pa['agree'])}"]]
+    if not v["KA"] and not v["KB"]:
+        dec = "KA and KB both failed, so the phase stops: neither slope predicts one-lot nudges of the release plan."
+    elif v["KB"] and not v["KA"]:
+        dec = ("KB held and KA failed: the optimisation test (registered separately, after the user's go-ahead) would "
+               "use slope B.")
+    else:
+        dec = ("KA held" + (" and KB held" if v["KB"] else "") + ": the optimisation test (registered separately, after "
+               "the user's go-ahead) would compare the passing slopes at equal wall time.")
+    return head + f"""
+
+**Step 2** (run {r_(RQ_CHECK_RUN)}, `quota_check.py`): around each pattern's own rule plan, every one-lot nudge q0 ± e_k
+replayed exactly; slope A from the differentiable rule, slope B from {params(RQ_CHECK_RUN).get('n_pairs')} antithetic
+pairs at σ = {params(RQ_CHECK_RUN).get('sigma')} lot. One slope estimate takes {m['time_A_s']:.2f} s (A) and
+{m['time_B_s']:.1f} s (B), median over patterns.
+
+{table(['Pattern', 'Base rule', 'Rule', 'Its plan', 'Nudges', 'Move profit', 'Median size of change', 'A right', 'B right',
+        'Bar', 'Rank corr A / B'], rows)}
+
+{table(['ID', 'Prediction', 'p / kind', 'Result'], pred)}
+
+**Decision applied:** {dec} Nothing beyond step 2 runs without the user's go-ahead.
+
+{rq_design_error(m)}
+
+{rq_retest()}"""
+
+
+def rq_retest() -> str:
+    """Phase RQ item 8a: the fair re-test with timing moves at a fixed total."""
+    m = metrics(RQ_RETEST_RUN) if RQ_RETEST_RUN else None
+    if not m:
+        return "**The fair re-test (item 8a):** pending."
+    po, v = m["pooled"], m["verdict"]
+    rows = []
+    for P, r in m["patterns"].items():
+        q0 = r["bases"]["q0"]
+        sc = [b for k, b in r["bases"].items() if k != "q0"]
+        rows.append([P, money(q0["profit"]), f"{q0['improving']} of {q0['n_moves']}", signed(q0["best_move"]),
+                     pct(q0["M1A"]["agree"], 0), pct(q0["M1B"]["agree"], 0), pct(q0["M1A"]["bar"], 0),
+                     " / ".join(pct(b["signA"]["agree"], 0) for b in sc), " / ".join(pct(b["signB"]["agree"], 0) for b in sc),
+                     " / ".join(pct(b["signA"]["bar"], 0) for b in sc)])
+    rows.append(["**pooled**", "", f"{v['R3_improving']} of {v['R3_moves']}", "", f"**{pct(po['M1A']['agree'])}**",
+                 f"**{pct(po['M1B']['agree'])}**", f"**{pct(po['M1A']['bar'])}**", f"**{pct(po['M2A']['agree'])}**",
+                 f"**{pct(po['M2B']['agree'])}**", f"**{pct(po['M2A']['bar'])}**"])
+    pred = [["C0", "tensor = reference on every base plan", "gate", verdict(v["C0"])],
+            ["TA", "slope A, scrambled plans: pooled sign agreement ≥ bar + 5 points", "kill · 0.5",
+             f"{verdict(v['TA'])}: {pct(po['M2A']['agree'])} vs bar {pct(po['M2A']['bar'])} (rank corr {po['M2A']['rho']:+.2f})"],
+            ["TB", "slope B, scrambled plans: pooled sign agreement ≥ bar + 5 points", "kill · 0.6",
+             f"{verdict(v['TB'])}: {pct(po['M2B']['agree'])} vs bar {pct(po['M2B']['bar'])} (rank corr {po['M2B']['rho']:+.2f})"],
+            ["R1", "slope A, rule's plan: picks the better neighbour move ≥ bar + 5 points", "0.35",
+             f"{verdict(v['R1'])}: {pct(po['M1A']['agree'])} vs bar {pct(po['M1A']['bar'])}"],
+            ["R2", "slope B, rule's plan: same", "0.4", f"{verdict(v['R2'])}: {pct(po['M1B']['agree'])} vs bar {pct(po['M1B']['bar'])}"],
+            ["R3", "fewer than 10% of timing moves at the rule's plan improve profit", "0.6",
+             f"{verdict(v['R3'])}: {v['R3_improving']} of {v['R3_moves']} ({pct(v['R3_share'])})"]]
+    dec = ("TA held and TB failed: per the registration, an optimisation test with slope A is proposed (registered "
+           "separately, after the user's go-ahead). R1 failed, so from the rule's own plan slope A does not reliably pick "
+           "the better of two neighbouring moves; R3 failed the other way: the rule's release timing is not a local "
+           "optimum, so there is room to gain." if v["TA"] and not v["TB"] else
+           "See the verdicts; decisions as registered in [[publication_plan]] §2.11.2 item 8a.")
+    gains = list(m["best_gain_at_q0"].values())
+    return f"""**The fair re-test (item 8a; run {r_(RQ_RETEST_RUN)}, `quota_retest.py`; pre-registered after step 2's result,
+before this ran).** Moves keep the total fixed: one lot from shift k to k+1 or back, each replayed exactly; slopes
+recomputed at the rule's plan and at 2 scrambled plans per pattern (20 random one-lot moves, same total).
+
+{table(['Pattern', "Rule's plan", 'Moves that improve', 'Best single move', 'M1 A', 'M1 B', 'M1 bar',
+        'M2 A (scr. 1 / 2)', 'M2 B', 'M2 bar'], rows)}
+
+{table(['ID', 'Prediction', 'p / kind', 'Result'], pred)}
+
+**Decision applied:** {dec} The best single timing move at the rule's plan gains {signed(min(gains))} to
+{signed(max(gains))} depending on the pattern; any optimisation test must include an exact local search over the same
+moves (cheap here) as a baseline, or the gradient's gains would be measured against a straw man."""
+
+
+def rq_design_error(m) -> str:
+    """Found after step 2 ran: the one-lot nudges changed the TOTAL released, so both directions usually lose."""
+    both = both_lose = moved = lower = 0
+    full = []
+    for P, r in m["patterns"].items():
+        k, d, act = (series(RQ_CHECK_RUN, f"{P}_{x}") for x in ("k", "d", "act"))
+        mv = np.abs(act) > 1e-6
+        moved += int(mv.sum())
+        lower += int((act[mv] < 0).sum())
+        if r["A"]["bar"] >= 1.0 - 1e-12:
+            full.append(P)
+        for kk in np.unique(k):
+            sel = k == kk
+            if sel.sum() == 2:
+                both += 1
+                both_lose += int(np.all(act[sel] < -1e-6))
+    return f"""**Design error, found after the run (mine; the verdicts stand as registered).** Each nudge changed the
+*total* number of lots released over the window, not only their timing. At the rule's plan the total is already right,
+so one more lot costs production and holding and one fewer loses a sale or a due date: {pct(lower / max(moved, 1))} of
+the nudges that moved profit lowered it, on {both_lose} of {both} shifts ({pct(both_lose / max(both, 1))}) where both
+directions were tried both lowered it, and on {len(full)} of {len(m['patterns'])} patterns every moving nudge lowered it
+(bar 100%). A slope predicts opposite signs for +1 and −1 on the same shift, so where both lose it scores at most half
+of that pair: no slope method could clear such a bar. The test asked "how many lots" when the decision that matters is
+"when". A fair version moves one lot between neighbouring shifts and keeps the total fixed; it is not run (it needs its
+own registration and the user's go-ahead)."""
+
+
+def sec_sp() -> str:
+    """Phase SP: a training-only price per E setup, computed from the ledger and the logged runs."""
+    L = C.load_ledger()
+    rec = L["steps"].get("SP-sig", {})
+    gr = rec.get("run")
+    gm = metrics(gr) if gr else None
+    if not gm:
+        return "### 5.15 Phase SP: a training-only price per setup\n\nPending."
+    c = C.sp_choice(L)
+    pm = metrics(SP_POSTHOC_RUN)
+    pf, ph = gm["pooled"]["full"], gm["pooled"]["half"]
+    rows = [[P, r["full"]["n"], pct(r["full"]["agree"]), pct(r["half"]["agree"]), pct(r["full"]["bar"])]
+            for P, r in gm["patterns"].items()]
+    rows.append(["**pooled**", pf["n"], f"**{pct(pf['agree'])}**", pct(ph["agree"]), f"**{pct(pf['bar'])}**"])
+    ran = [k for k, v in L["steps"].items() if k.startswith(("SPC-", "SPT-")) and v.get("run")]
+    preds = table(["ID", "Prediction", "p", "Result"],
+                  [[i, t, f"{q:g}", ("**WRONG** (gate)" if i == "SP1" and not gm["SP1"] else
+                                     ("Held" if i == "SP1" else "not tested (the phase stopped at SP1)"))]
+                   for i, t, q in C.SP_PRED_TEXT])
+    size = ""
+    if pm and pm.get("by_size"):
+        size = table(["Exact change in E's setups from one flip", "Flips", "Price gradient", "Last step fixed", "Bar"],
+                     [[{"|change| = 2": "±2 (one switch, directly)", "|change| 4-8": "±4 to ±8",
+                        "|change| >= 10": "±10 or more"}.get(k, k), v["full"]["n"], pct(v["full"]["agree"]),
+                       pct(v["half"]["agree"]), pct(v["full"]["bar"])] for k, v in pm["by_size"].items()])
+    sg = metrics(SG_CHECK_RUN)
+    import numpy as _np
+    d = _np.concatenate([series(SG_CHECK_RUN, f"{P}_dsetups")[:r["n_flips"]["E"]] for P, r in sg["patterns"].items()])
+    d = d[d != 0]
+    return f"""### 5.15 Phase SP: a training-only price per setup (stopped at the gate)
+
+**Question:** does pricing E's setups during optimisation only (the gradient climbs profit − price × setups; every
+schedule still scored on true profit) improve the gradient? User go-ahead 2026-11-15; pre-registered the same day in
+`campaign.py` (`SP_PRED_TEXT`, `SP_DECISIONS`) and [[publication_plan]] §2.11.2 item 7 before any result.
+
+**Changed:** `Relax(setup_price=X)` in `diffsim.py`, off by default; the setup count is differentiable and prices both
+setups of a switch (through the switching choice and through the last step carried from phase SG); it never enters the
+dynamics or the score. Gates run {r_(SP_GATES_RUN)}: {headline(SP_GATES_RUN)}. `demand_check.py --setup-price` (default 0)
+also logs each schedule's E setups. Smoke test (2 Adam steps): plumbing only (§7).
+
+**Gate SP-sig** (run {r_(gr)}, `setup_price_check.py`): on phase SG's single E flips around each pattern's g3 that change
+E's setup count, does the sign of the count's gradient match the exact change?
+
+{table(['Pattern', 'Flips that change setups', 'Price gradient', 'Last step fixed', 'Bar'], rows)}
+
+{preds}
+
+**Decision applied:** SP1 failed, so the phase stopped before calibration (no price was tried; calibration steps run:
+{len(ran)}).
+
+**Post-hoc, not registered** (run {r_(SP_POSTHOC_RUN)}, the same computation split by the size of the exact change). A
+single flip changes E's setup count by a median of {float(_np.median(_np.abs(d))):.0f}; {pct(float(_np.mean(_np.abs(d) <= 2)))}
+of the changes are the ±2 one switch makes directly, and {pct(float(_np.mean(_np.abs(d) >= 10)))} are 10 or more:
+
+{size}
+
+The count's gradient is somewhat right about the direct effect and no better than guessing once the change ripples
+through the tape; pricing the setup back out (the carried last step) makes almost no difference. On an open-loop tape a
+change to E's timing re-aligns which later requests run, so most of a decision's effect on setups is that knock-on,
+which no local slope sees. Phase SG's sign test (§5.14) and the setup-value follow-up (the g3 tape gets worse when E is
+made faster) point the same way."""
+
+
+def sg_campaign_time(ratio: Optional[float], per_seed: Optional[float]) -> str:
+    """What a setup_grad re-run of the campaign's gradient side would take, from the logged campaign steps."""
+    L = C.load_ledger()["steps"]
+    g = [k for k in L if k.endswith("-g") or k in ("F-g7", "F-g10", "F-g14")]
+    h = [k for k in L if k.endswith("-h") or k in ("F-h7", "F-h10", "F-h14")]
+    tg, th = sum(L[k]["wall_s"] for k in g), sum(L[k]["wall_s"] for k in h)
+    if ratio is None or per_seed is None:
+        return f"logged campaign: gradient side {tg / 3600:.2f} h ({len(g)} steps), hybrids {th / 3600:.2f} h."
+    n11 = len(C.SWEEP) + 1
+    return (f"The campaign's gradient side was {len(g)} steps of 10 seeds, {tg / 3600:.2f} h logged; at the measured "
+            f"×{ratio:.3f} it would be about {tg * ratio / 3600:.1f} h. The gradient → CP-SAT hybrids were {len(h)} "
+            f"steps, {th / 3600:.2f} h (a fixed 600 s budget each, unchanged). Seeds 0–2 on the {n11} patterns at "
+            f"W = {C.SWEEP_W} alone: {3 * n11} seeds × {per_seed:.0f} s ≈ {3 * n11 * per_seed / 60:.0f} min. CP-SAT "
+            "from the rule and the LP bounds would not need re-running. All of it sequential, alone.")
+
+
+def sg_value() -> str:
+    """Follow-up to phase SG (user question 2026-11-15, not registered): what one E setup costs in dollars."""
+    vm = metrics(SG_VALUE_RUN)
+    if not vm:
+        return ""
+    rows, g_down, g_ship = [], 0, []
+    for P, r in vm["patterns"].items():
+        a, z = r["runs"]["as is"], r["runs"]["none"]
+        ds = z["g3_terms"]["shipped"] - a["g3_terms"]["shipped"]
+        g_down += r["g3_setup_dollars"] < 0
+        g_ship.append(ds)
+        rows.append([P, r["best_rule"], f"{a['rule_setups']:.0f}", signed(r["rule_setup_dollars"]),
+                     money(r["rule_marginal_per_setup"], 2), f"{a['g3_setups']:.0f}", signed(r["g3_setup_dollars"]),
+                     f"{a['g3_terms']['shipped']:.0f} → {z['g3_terms']['shipped']:.0f}"])
+    md = vm["medians"]
+    marg = [r["rule_marginal_per_setup"] for r in vm["patterns"].values()]
+    rd = [r["rule_setup_dollars"] for r in vm["patterns"].values()]
+    return f"""**Follow-up, not registered: what one E setup costs in dollars** (user question 2026-11-15; run
+{r_(SG_VALUE_RUN)}, `setup_value.py`; same warmed opening state, only the window changes; replays matched the logged
+profits: {'yes' if vm['replay_mismatches'] == 0 else 'NO'}). Mini-Fab has no setup cost in dollars, only E's 10-minute
+setup time. "Removed" sets E's setup time to 0; "+1 tick" makes every setup 3 ticks; marginal = the profit lost to the
+extra tick, per setup, scaled to 2 ticks.
+
+{table(['Pattern', 'Best rule', 'Rule setups', 'Rule: setups removed', 'Rule: marginal $/setup', 'g3 setups',
+        'g3: setups removed', 'g3 lots shipped (as is → removed)'], rows)}
+
+The rule barely notices its setups: removing them moves its profit by {signed(min(rd))} to {signed(max(rd))}. At the
+margin a setup costs it {money(min(marg), 2)}–{money(max(marg), 2)}, median {money(md['rule_marginal_per_setup'], 2)}.
+The gradient's open-loop tape gets *worse* on {g_down} of {len(rows)} patterns when its bottleneck is made faster, and
+ships fewer lots on {sum(d < 0 for d in g_ship)}: the timetable is fitted to its own timing, so a timing change
+breaks the alignment of its later requests instead of being used."""
+
+
+def sec_sg() -> str:
+    """Phase SG: the set-up-aware gradient, steps 1-2 (build, check, time), computed from the logged runs."""
+    cm, gm, tm = metrics(SG_CHECK_RUN), metrics(SG_GATES_RUN), metrics(SG_TIMING_RUN)
+    if not cm:
+        return "### 5.14 Phase SG: a set-up-aware gradient\n\nPending."
+    pats = list(cm["patterns"])
+    ps = lambda st: f"{pct(st['agree'])} / bar {pct(st['bar'])}"
+    rows = []
+    for P in pats:
+        r = cm["patterns"][P]
+        d, s = r["modes"]["default"]["stats"], r["modes"]["setup_grad"]["stats"]
+        rows.append([P, r["g3_seed"], f"{r['base_E_setups']:.0f}", d["E_setup"]["moved"], pct(d["E_setup"]["agree"]),
+                     pct(s["E_setup"]["agree"]), pct(d["E_setup"]["bar"]), d["E_nosetup"]["moved"],
+                     pct(d["E_nosetup"]["agree"]), pct(s["E_nosetup"]["agree"]), pct(d["E_nosetup"]["bar"]),
+                     pct(d["ctrl"]["agree"]), pct(s["ctrl"]["agree"])])
+    pd, pq = cm["pooled"]["default"], cm["pooled"]["setup_grad"]
+    rows.append(["**pooled**", "", "", pd["E_setup"]["moved"], f"**{pct(pd['E_setup']['agree'])}**",
+                 f"**{pct(pq['E_setup']['agree'])}**", f"**{pct(pd['E_setup']['bar'])}**", pd["E_nosetup"]["moved"],
+                 pct(pd["E_nosetup"]["agree"]), pct(pq["E_nosetup"]["agree"]), pct(pd["E_nosetup"]["bar"]),
+                 pct(pd["ctrl"]["agree"]), pct(pq["ctrl"]["agree"])])
+    # descriptive (not registered): which way the set-up-changing flips go, and what kind of flip they are
+    worse, swap, n_su = 0, 0, 0
+    for P in pats:
+        r = cm["patterns"][P]
+        tape = np.load(RUNS_DIR / r["grad_run"] / "schedules.npz")[f"seed{r['g3_seed']}"]
+        t, m, new = (series(SG_CHECK_RUN, f"{P}_{k}") for k in ("ticks", "mach", "new"))
+        act, dsu = series(SG_CHECK_RUN, f"{P}_act"), series(SG_CHECK_RUN, f"{P}_dsetups")
+        n_e = r["n_flips"]["E"]
+        sel = (np.arange(len(t)) < n_e) & (dsu != 0) & (np.abs(act) > 1e-6)
+        old = tape[t, m]
+        n_su += int(sel.sum())
+        worse += int((act[sel] < 0).sum())
+        swap += int(((old[sel] > 0) & (new[sel] > 0)).sum())
+    v = cm["verdict"]
+    p4 = tm.get("P4") if tm else None
+    med = tm["median_wall_s"] if tm else None
+    ratio = tm["ratio"] if tm else None
+    vt = [["C0", "plumbing: base replays match the log; in-graph = exact window profit; busy-tick flips change nothing",
+           "gate", verdict(v["C0"]) + ("" if v["C0"] else f" ({'; '.join(v['C0_failures'])})")],
+          ["K1", "pooled, set-up-changing E flips: setup_grad ≥ default + 5 points AND above the majority bar",
+           "kill", f"{verdict(v['K1'])}: {pct(pq['E_setup']['agree'])} vs {pct(pd['E_setup']['agree'])}, bar "
+                   f"{pct(pq['E_setup']['bar'])}"],
+          ["K2", "pooled, no harm: setup_grad ≥ default − 2 points on E flips with no set-up change and on A–D flips",
+           "kill", f"{verdict(v['K2'])}: {pct(pq['E_nosetup']['agree'])} vs {pct(pd['E_nosetup']['agree'])}; "
+                   f"{pct(pq['ctrl']['agree'])} vs {pct(pd['ctrl']['agree'])}"],
+          ["P1", "the default agrees less on set-up-changing E flips than on E flips that change none", "0.7",
+           f"{verdict(v['P1'])}: {pct(pd['E_setup']['agree'])} vs {pct(pd['E_nosetup']['agree'])}"],
+          ["P2", "setup_grad beats the default on set-up-changing E flips on ≥ 8 of 11 patterns", "0.5",
+           f"{verdict(v['P2'])}: {v['P2_patterns_better']} of {len(pats)}"],
+          ["P3", "K1 holds", "0.45", verdict(v["P3"])],
+          ["P4", "setup_grad takes 90–110 s per seed (default 87–89 s in the campaign)", "0.7",
+           verdict(p4) + (f": {med['setup_grad']:.1f} s vs default {med['default']:.1f} s (×{ratio:.3f})" if tm else "")]]
+    gates = (f"Gates run {r_(SG_GATES_RUN)}: " + ", ".join(f"{k} {x['passed']}/{x['total']}" for k, x in gm["suites"].items())
+             if gm else "Gates: not logged.")
+    timing = ("Timing: pending." if not tm else
+              f"Timing run {r_(SG_TIMING_RUN)} (ALTERNATING_92, W = 14, seed 0, the campaign's loop, modes alternating, "
+              f"{len(tm['runs']['default'])} each, schedules discarded): per seed "
+              + ", ".join(f"{k} " + " / ".join(f"{x['wall_s']:.1f}" for x in rr) + " s" for k, rr in tm["runs"].items())
+              + f"; medians {med['default']:.1f} and {med['setup_grad']:.1f} s (×{ratio:.3f}). "
+              + sg_campaign_time(ratio, med["setup_grad"]))
+    return f"""### 5.14 Phase SG: a set-up-aware gradient (steps 1–2: build, check, time)
+
+**Question:** does letting the backward pass see E's last step make the gradient predict E's set-up-changing decisions
+better? The user asked for the change, its checks and its timing, and a report before any campaign. Pre-registered
+2026-11-15 in [[publication_plan]] §2.11.2 item 6 before either test ran.
+
+**Changed:** `Relax(setup_grad=True)` in `diffsim.py`, off by default (every earlier run is unchanged and
+reproducible). On E only, the state carries the last started step as a one-hot whose tangent comes from the score that
+chose it; each start's completion slot is blended over it in the backward pass. The forward pass is unchanged to the
+bit. A first version that updated the last step at job completions blew the gradient norm up from 6.2e5 to 3.7e11 in a
+smoke test (positive feedback); it was replaced before any test. {gates}.
+
+**Disclosure, seen before registering:** the smoke tests (forward identical; E's option gradients ~39% different on
+one random batch; one gradient step 302 → 344 ms) and the gates' D5 diagnostic (random scores on the release-mode
+line: setup_grad 64% sign agreement, default 66%, bar 56%, 167 flips that moved profit).
+
+**Fixed:** the cold gradient's g3 schedule on each of the {len(pats)} campaign patterns at W = 14; scores 2 × one-hot
+around it; every E flip at E-free ticks (both alternatives), {params(SG_CHECK_RUN).get('n_ctrl')} A–D flips at free
+ticks, {params(SG_CHECK_RUN).get('n_busy')} E flips at busy ticks; each replayed exactly (run {r_(SG_CHECK_RUN)}).
+
+**Measured** (sign agreement on flips that move the exact profit; "bar" is always guessing the majority sign):
+
+{table(['Pattern', 'g3 seed', 'E set-ups', 'Set-up-changing E flips', 'default', 'setup_grad', 'bar',
+        'Other E flips', 'default', 'setup_grad', 'bar', 'A–D default', 'A–D setup_grad'], rows)}
+
+{table(['ID', 'Prediction', 'p / kind', 'Result'], vt)}
+
+**Decision applied:** {"K1 failed, so the phase stops here: the set-up-aware gradient as built does not predict E's decisions better, and no campaign is run." if not v['K1'] else ("K1 and K2 held: report to the user with a campaign design, registered separately." if v['K2'] else "K2 failed: stop, no campaign.")}
+
+{timing}
+
+**Descriptive, not registered:** of the {n_su:,} set-up-changing E flips that moved profit, {pct(worse / max(n_su, 1))}
+lowered it, and {pct(swap / max(n_su, 1))} were swaps between E's two steps (the rest start or stop a job). On them
+the default gets {pct(pd['E_setup']['agree'])} of signs right and setup_grad {pct(pq['E_setup']['agree'])},
+{'both below' if max(pd['E_setup']['agree'], pq['E_setup']['agree']) < pd['E_setup']['bar'] else 'not both below'} the
+{pct(pd['E_setup']['bar'])} bar; on E flips that change no set-ups they get {pct(pd['E_nosetup']['agree'])} and
+{pct(pq['E_nosetup']['agree'])}, {'both above' if min(pd['E_nosetup']['agree'], pq['E_nosetup']['agree']) > pd['E_nosetup']['bar'] else 'not both above'}
+their {pct(pd['E_nosetup']['bar'])} bar. That fits a gradient that cannot see what a set-up costs, but these flips also
+differ in kind from the others, so it does not prove it. What the change shows is narrower: holding `last` fixed is not
+the missing piece, or not one a straight-through blend can supply. An untested candidate: a set-up delays everything E
+does after it by 2 ticks, which on an open-loop tape changes which later requests are refused, a discrete cascade that
+no local slope represents.
+
+{sg_value()}"""
 
 
 # --------------------------------------------------------------------------------------
@@ -1202,7 +2392,19 @@ def sec_not_shown(D) -> str:
             if k["gradient"] and k["cpsat8"] else "core counts differ between the methods")
     return f"""## 6. What none of this shows yet
 
-- **One pattern carries the gradient-vs-CP-SAT result** until phase S reports; three opening states, one formulation.
+- **The original (timetable) gradient beats CP-SAT only on ALTERNATING_92 and PEAK_145** (§5.6–5.7): large build-ahead,
+  no early demand. PEAK_145 rests on one opening state and a small margin; CP-SAT is one formulation.
+- **The release-plan results (§5.17) rest on one seed and one opening state**, with 120 s budgets and a step size
+  calibrated on 3 patterns at W = 10; seeds, other opening states and longer budgets are not run. CP-SAT was not given
+  the release-plan formulation, and no method combining RA and LS was run.
+- **Why the cold gradient loses on early demand is open** (§5.11): the set-up lead is post-hoc, and the warm start was
+  tried at one step size only. A set-up-aware gradient (E's last step made differentiable) did not predict E's
+  set-up-changing decisions any better than the default (§5.14), so it was not run as an optimiser; a training-only
+  setup price stopped at its gate for the same reason (§5.15): on the gradient's open-loop tape most of a decision's
+  effect on setups is a knock-on through later requests, which no local slope sees.
+- **Whether a release-plan gradient beats the rule is untested** (§5.16): its slope (A) predicts timing moves above
+  the bar but weakly (rank correlation about 0.2), and not at the rule's own plan; no optimisation has been run, and an
+  exact local search over the same moves is the baseline it would have to beat.
 - **CP-SAT is one time-indexed formulation**, mostly with default parameters. Not tried: a terminal value or other
   coupling between rolling windows, an interval model, other solver parameters.
 - **Optimality:** the best schedules sit a few percent below the LP bound; how that splits into the bound's slack
@@ -1215,7 +2417,11 @@ def sec_not_shown(D) -> str:
 
 
 def catalogued(D) -> set:
-    s = set(NOT_RESULTS) | {CHECK_RUN}
+    s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
+                            SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
+                            RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN) if r}
+    s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)
 
@@ -1250,7 +2456,7 @@ def reg_command(run: str) -> str:
         elif isinstance(v, list):
             parts += [flag] + [shlex.quote(str(x)) for x in v]
         else:
-            parts += [flag, shlex.quote(str(v))]
+            parts += [flag, shell_arg(str(v))]
     return "`" + " ".join(parts) + "`"
 
 
@@ -1292,6 +2498,8 @@ def index_rows(D, F, S) -> List[List[str]]:
     n = sum(len(c["seeds"]) for c in rob)
     others = [s["vs_best_rule"] for p in WU.PATTERN_ORDER if p != "ALTERNATING_92" for c in D["robust"][p] for s in c["seeds"]]
     st = lambda done, tot: "done" if done == tot else ("planned" if done == 0 else f"running ({done}/{tot})")
+    fu = lambda ph: (sum(1 for x in C.FOLLOWUP_STEPS if x["phase"] == ph and step_status(L, x["id"]).startswith("done")),
+                     sum(1 for x in C.FOLLOWUP_STEPS if x["phase"] == ph))
     return [
         ["G1", day(WU.RUNS["gates"]), "Do the four implementations agree?", "done",
          headline(WU.RUNS["gates"])],
@@ -1327,6 +2535,21 @@ def index_rows(D, F, S) -> List[List[str]]:
          "its gap to the ceiling is all holding cost"],
         ["F", "2026-11-12", "Firm-up: repeat CP-SAT, 10 seeds, a 4-hour solve", st(nF, totF), "see §5"],
         ["S", "2026-11-12", "Pattern sweep: 10 patterns, one opening state", st(nS, totS), "see §5"],
+        ["RS", "2026-11-13", "Was F-h7's $0.04 scorer gap a model error?", "done" if metrics(RESCORE_RUN) else "planned",
+         "no: slack in a non-optimal incumbent (§5.9)"],
+        ["B", "2026-11-13", "The LP bound where phase S's LP gave no answer", st(*fu("B")), "see §5.10"],
+        ["EA", "2026-11-13", "Why does the gradient miss early demand?", st(*fu("EA")), "see §5.11"],
+        ["RO", "2026-11-15", "Optimise the release plan: gradient vs exact local search",
+         ("done" if (RO_TEST_RUN and metrics(RO_TEST_RUN)) else "running"), "see §5.17"],
+        ["RQ", "2026-11-15", "Rule dispatches, gradient plans releases: does its slope point the right way?",
+         ("step 2 and re-test done" if (RQ_RETEST_RUN and metrics(RQ_RETEST_RUN)) else
+          "step 2 done" if (RQ_CHECK_RUN and metrics(RQ_CHECK_RUN)) else "step 1 done, step 2 pending"), "see §5.16"],
+        ["SP", "2026-11-15", "Does a training-only setup price improve the gradient?",
+         ("stopped at its gate (SP1)" if (C.load_ledger()["steps"].get("SP-sig", {}).get("exit") not in (0, None))
+          else ("done" if C.load_ledger()["steps"].get("SP-sig") else "planned")), "see §5.15"],
+        ["SG", "2026-11-15", "Does a set-up-aware gradient predict E's decisions better?",
+         ("stopped (K1 failed)" if not (metrics(SG_CHECK_RUN) or {}).get("verdict", {}).get("K1", True) else "done")
+         if metrics(SG_CHECK_RUN) else "planned", "see §5.14"],
     ]
 
 

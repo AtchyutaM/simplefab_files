@@ -1,0 +1,14 @@
+{
+  "pattern": "PEAK_100",
+  "warmup": 14,
+  "seeds": [
+    0
+  ],
+  "batch": 8,
+  "steps": 2,
+  "lr": 0.1,
+  "clip": 1000.0,
+  "init": "mean",
+  "init_margin": 4.0,
+  "setup_price": 4.0
+}

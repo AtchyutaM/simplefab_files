@@ -1,0 +1,7 @@
+=== run 20261115-120241_minifab_release_opt ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"calibrate": false, "lr": 0.3, "budget": 5.0, "patterns": ["PEAK_120"], "warmup": 14, "rows": 8, "sigma0": 1.0, "seed": 0, "spread": "start"}
+PEAK_120         rule $18,894, its plan $18,871; RA $19,084 (17 steps), LS $18,975 (14 moves); old g3 $18,746, CP-SAT $18,944, LP $19,329
+verdict {'O0': True, 'O0_failures': [], 'O1': False, 'O1_count': 1, 'O2': False, 'O2_count': 1, 'O3': False, 'O3_count': 1, 'O4': False, 'O4_count': 1, 'O5': False, 'O5_count': 1, 'O6_median_gain': 190.17233333333206, 'O6': False}; load {'load_mean': 1.22, 'load_max': 1.7, 'samples': 3, 'cpus': 18}
+>>> release plan, 1 patterns, 5 s each: slope A ≥ local search on 1; beats the rule: A 1, LS 1; best of the two beats the old g3 on 1, CP-SAT on 1; median gain over the rule +$190; O0 held
+=== done in 13.3s ===

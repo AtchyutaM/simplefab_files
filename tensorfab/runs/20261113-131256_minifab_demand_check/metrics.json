@@ -1,0 +1,30 @@
+{
+  "best_rule": "fbfs-mb3-camp6-L0-N18",
+  "best_rule_profit": 16656.856499999998,
+  "seeds": [
+    {
+      "revenue": 22160.0,
+      "production": 6627.0,
+      "wip": 251.13349999999997,
+      "fg": 0.0,
+      "backorder": 15731.3,
+      "profit": -449.4335000000001,
+      "seed": 0,
+      "init": "profile",
+      "step0_best": -1457.167724609375,
+      "reference_profit": -449.4334999998109,
+      "invalid_requests": 21866,
+      "wall_s": 1.7,
+      "grad_wall_s": 1.5,
+      "grad_cpu_s": 2.8,
+      "load": {
+        "load_mean": 2.33,
+        "load_max": 2.33,
+        "samples": 1,
+        "cpus": 18
+      },
+      "vs_best_rule": -17106.289999999997
+    }
+  ],
+  "reference_agrees": true
+}

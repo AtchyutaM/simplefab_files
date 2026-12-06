@@ -435,6 +435,15 @@ re-entrant fab (Kempf 1994 / Tsakalis et al., ETFA '97), Tier 1, ported from the
 plain-Python reference in the top-level `minifab/` package. The full write-up
 lives in the Obsidian vault (`Research/RL project/MiniFab/`).
 
+**Since this section was written (to 2026-11-15):** the folder also holds the
+differentiable Mini-Fab (`diffsim.py`, verified by `verify_diff.py`), SimpleFab's
+4-week demand problem on it (`demand*.py`), the campaign runner (`campaign.py`),
+the release-plan rule (`release.py`, `verify_quota.py`) and every verification
+suite in one logged run (`gates.py`). Results and verdicts are not kept here: the
+vault's "Mini-Fab experiment register" is generated from the logged runs by
+`experiment_register.py`, and `explainer.py` generates an illustrated overview of
+the problem, the plan, every experiment, the results and the next step.
+
 Same discipline as above: an exact integer tick, one `lax.scan`, proven exact
 against the reference. What changes:
 

@@ -1,0 +1,13 @@
+{
+  "pattern": "PEAK_110",
+  "warmup": 14,
+  "budget": 0.0,
+  "workers": 8,
+  "seed": 0,
+  "hint": "best-rule",
+  "grad_run": "20261112-210335_minifab_demand_check",
+  "grad_wall": 88.5,
+  "lp": "HIGHS_LP",
+  "cp_params": "",
+  "lp_params": "solver=ipm\nrun_crossover=off"
+}

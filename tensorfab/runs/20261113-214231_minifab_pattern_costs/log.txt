@@ -1,0 +1,18 @@
+=== run 20261113-214231_minifab_pattern_costs ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"cases": "campaign: ALTERNATING_92 W 7/10/14, sweep W 14"}
+ALTERNATING_92   W=7   fbfs-mb1-camp6-L14           $ 18,104.31 (matches logged $18,104.31); revenue 27,360.00, production 7,932.00, wip 0.00, wip_step 944.19, inventory 379.51, backorder 0.00; shipped 342, unshipped at end 0
+ALTERNATING_92   W=10  fbfs-mb1-camp6-L14           $ 18,088.46 (matches logged $18,088.46); revenue 27,360.00, production 7,953.00, wip 0.00, wip_step 947.18, inventory 371.36, backorder 0.00; shipped 342, unshipped at end 0
+ALTERNATING_92   W=14  fbfs-mb2-camp6-L14           $ 18,074.99 (matches logged $18,074.99); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 881.65, inventory 408.36, backorder 0.00; shipped 342, unshipped at end 0
+PEAK_100         W=14  fbfs-mb2-L3-N15              $ 19,254.40 (matches logged $19,254.40); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 75.01, inventory 35.59, backorder 0.00; shipped 342, unshipped at end 0
+PEAK_110         W=14  fbfs-mb1-camp6-L3-N24        $ 19,168.39 (matches logged $19,168.39); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 180.86, inventory 0.00, backorder 15.75; shipped 342, unshipped at end 0
+PEAK_120         W=14  fbfs-mb1-L7-N18              $ 18,893.99 (matches logged $18,893.99); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 111.39, inventory 359.63, backorder 0.00; shipped 342, unshipped at end 0
+PEAK_145         W=14  fbfs-mb1-camp6-L14-N36       $ 17,766.70 (matches logged $17,766.70); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 357.07, inventory 1,241.23, backorder 0.00; shipped 342, unshipped at end 0
+SHAPE_LPLP       W=14  fbfs-mb2-camp6-L7-N15        $ 18,916.12 (matches logged $18,916.12); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 77.35, inventory 371.53, backorder 0.00; shipped 342, unshipped at end 0
+SHAPE_LPPL       W=14  fbfs-mb1-camp6-L14-N24       $ 18,824.36 (matches logged $18,824.36); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 186.82, inventory 295.37, backorder 58.45; shipped 342, unshipped at end 0
+SHAPE_PPLL       W=14  fbfs-mb3-camp6-L0-N18        $ 16,656.86 (matches logged $16,656.86); revenue 27,200.00, production 7,947.00, wip 0.00, wip_step 93.64, inventory 0.00, backorder 2,502.50; shipped 340, unshipped at end 2
+RANDOM_0         W=14  fbfs-mb1-camp6-L7-N24        $ 19,061.49 (matches logged $19,061.49); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 184.92, inventory 102.95, backorder 15.65; shipped 342, unshipped at end 0
+RANDOM_1         W=14  fbfs-mb1-camp6-L7-N18        $ 19,032.52 (matches logged $19,032.52); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 108.33, inventory 28.25, backorder 195.90; shipped 342, unshipped at end 0
+RANDOM_2         W=14  fbfs-mb1-camp6-L3-N18        $ 18,992.28 (matches logged $18,992.28); revenue 27,360.00, production 7,995.00, wip 0.00, wip_step 104.90, inventory 16.43, backorder 251.40; shipped 342, unshipped at end 0
+>>> best-rule cost terms on 13 campaign cases; replay mismatches 0
+=== done in 1.0s ===

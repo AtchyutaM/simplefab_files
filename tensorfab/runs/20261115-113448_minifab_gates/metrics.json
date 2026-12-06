@@ -1,0 +1,61 @@
+{
+  "suites": {
+    "reference sim": {
+      "module": "minifab.verify",
+      "passed": 54,
+      "total": 54,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 36.4
+    },
+    "tensor exact sim": {
+      "module": "tensorfab.minifab.verify_sim",
+      "passed": 47,
+      "total": 47,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 78.0
+    },
+    "differentiable sim": {
+      "module": "tensorfab.minifab.verify_diff",
+      "passed": 23,
+      "total": 23,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 25.1
+    },
+    "diff sim, setup_grad": {
+      "module": "tensorfab.minifab.verify_diff",
+      "passed": 27,
+      "total": 27,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 28.4
+    },
+    "diff sim, setup_price": {
+      "module": "tensorfab.minifab.verify_diff",
+      "passed": 27,
+      "total": 27,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 27.9
+    },
+    "release quota": {
+      "module": "tensorfab.minifab.verify_quota",
+      "passed": 21,
+      "total": 21,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 11.6
+    },
+    "CP-SAT window model": {
+      "module": "minifab.verify_cpsat",
+      "passed": 113,
+      "total": 113,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 360.1
+    }
+  },
+  "all_ok": true
+}

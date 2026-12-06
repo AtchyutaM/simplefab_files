@@ -1,0 +1,11 @@
+=== run 20261113-141302_minifab_demand_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "PEAK_145", "warmup": 14, "seeds": [0, 1, 2], "batch": 8, "steps": 300, "lr": 0.01, "clip": 1000.0, "init": "rule", "init_margin": 4.0}
+pattern PEAK_145 [36, 36, 135, 135] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+best of 768 rules: fbfs-mb1-camp6-L14-N36 $17,767 (its tape in the reference sim: $17,767)
+init 'rule': warm start from fbfs-mb1-camp6-L14-N36's tape, margin 4.0
+  seed 0: tensor $18,225, reference sim $18,225 (+458 vs best rule); revenue 27,360, production 8,004, wip 895, fg 236, backorder 0; refused requests in the reference 373; shipped 342
+  seed 1: tensor $18,226, reference sim $18,226 (+460 vs best rule); revenue 27,360, production 8,001, wip 818, fg 315, backorder 0; refused requests in the reference 400; shipped 342
+  seed 2: tensor $18,271, reference sim $18,271 (+504 vs best rule); revenue 27,360, production 8,001, wip 855, fg 233, backorder 0; refused requests in the reference 431; shipped 342
+>>> PEAK_145: gradient (rule init) vs best rule fbfs-mb1-camp6-L14-N36 $17,767: +458, +460, +504 over seeds [0, 1, 2]; reference sim agrees: True
+=== done in 277.5s ===

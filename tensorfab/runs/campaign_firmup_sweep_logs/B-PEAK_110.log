@@ -1,0 +1,203 @@
+=== run 20261113-124649_minifab_demand_cpsat ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"pattern": "PEAK_110", "warmup": 14, "budget": 0.0, "workers": 8, "seed": 0, "hint": "best-rule", "grad_run": "20261112-210335_minifab_demand_check", "grad_wall": 88.5, "lp": "HIGHS_LP", "cp_params": "", "lp_params": "solver=ipm\nrun_crossover=off"}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+pattern PEAK_110 [68, 68, 103, 103] lots/week; warm-up 14 shifts at 6.107 lots/shift; window ticks 2016-10079 (56 shifts); raw 93/week; initial FG 4; late after 2016 ticks
+open state (reference sim): buffers {1: 1, 2: 0, 3: 1, 4: 0, 5: 1, 6: 0}, in flight [('A', 1, 3, 0, 2037), ('B', 5, 3, 0, 2055), ('E', 3, 1, 2, 2030)], E configured for S3, FG 4
+
+schedules, each scored by the reference sim, the tensor sim and the pinned CP-SAT model:
+  Commander (lbfs-mb3)               reference $ 17,742.62  tensor $ 17,742.62  CP-SAT pinned $ 17,742.62  agree
+  best rule fbfs-mb1-camp6-L3-N24    reference $ 19,168.39  tensor $ 19,168.39  CP-SAT pinned $ 19,168.39  agree
+  gradient seed0 (20261112-210335)   reference $ 18,835.93  tensor $ 18,835.93  CP-SAT pinned $ 18,835.93  agree
+  gradient seed1 (20261112-210335)   reference $ 18,804.07  tensor $ 18,804.07  CP-SAT pinned $ 18,804.07  agree
+  gradient seed2 (20261112-210335)   reference $ 18,194.70  tensor $ 18,194.70  CP-SAT pinned $ 18,194.70  agree
+  gradient seed3 (20261112-210335)   reference $ 18,609.90  tensor $ 18,609.90  CP-SAT pinned $ 18,609.90  agree
+  gradient seed4 (20261112-210335)   reference $ 18,711.94  tensor $ 18,711.94  CP-SAT pinned $ 18,711.94  agree
+  gradient seed5 (20261112-210335)   reference $ 18,326.04  tensor $ 18,326.04  CP-SAT pinned $ 18,326.04  agree
+  gradient seed6 (20261112-210335)   reference $ 18,718.43  tensor $ 18,718.43  CP-SAT pinned $ 18,718.43  agree
+  gradient seed7 (20261112-210335)   reference $ 18,772.43  tensor $ 18,772.43  CP-SAT pinned $ 18,772.43  agree
+  gradient seed8 (20261112-210335)   reference $ 18,863.12  tensor $ 18,863.12  CP-SAT pinned $ 18,863.12  agree
+  gradient seed9 (20261112-210335)   reference $ 18,033.26  tensor $ 18,033.26  CP-SAT pinned $ 18,033.26  agree
+
+CP-SAT model: {'variables': 185472, 'constraints': 179424} (built in 1.0s); 8 workers, budget 0s, hint: best-rule
+Running HiGHS 1.12.0 (git hash: 755a8e02): Copyright (c) 2025 HiGHS under MIT licence terms
+LP has 179424 rows; 185472 cols; 622543 nonzeros
+Coefficient ranges:
+  Matrix  [1e+00, 3e+00]
+  Cost    [2e+01, 2e+06]
+  Bound   [1e+00, 4e+02]
+  RHS     [1e+00, 3e+02]
+WARNING: Problem has some excessively large costs
+WARNING:    Consider scaling the objective by 1e-1, or setting the user_objective_scale option to -2
+Presolving model
+166766 rows, 182886 cols, 606388 nonzeros  0s
+139590 rows, 155710 cols, 646933 nonzeros  0s
+Dependent equations search running on 57976 equations with time limit of 18.00s
+Dependent equations search removed 0 rows and 0 nonzeros in 0.48s (limit = 18.00s)
+136309 rows, 152429 cols, 658729 nonzeros  0s
+Presolve reductions: rows 136309(-43115); columns 152429(-33043); nonzeros 658729(+36186) 
+Solving the presolved LP
+IPX model has 136309 rows, 152429 columns and 658729 nonzeros
+Input
+    Number of variables:                                152429
+    Number of free variables:                           0
+    Number of constraints:                              136309
+    Number of equality constraints:                     57976
+    Number of matrix entries:                           658729
+    Matrix range:                                       [1e+00, 3e+00]
+    RHS range:                                          [1e+00, 2e+02]
+    Objective range:                                    [2e+01, 2e+06]
+    Bounds range:                                       [1e+00, 4e+02]
+Preprocessing
+    Dualized model:                                     no
+    Number of dense columns:                            0
+    Range of scaling factors:                           [1.00e+00, 1.00e+00]
+    Scaled cost norm:                                   2.4004e+06
+    Scaled bounds norm:                                 382
+IPX version 1.0
+Interior point solve
+ Iter       primal obj         dual obj       pinf       dinf       gap     time
+   0   -1.85932594e+09  -2.71250944e+13   5.92e-01   5.27e-01  2.00e+00       0s
+   1   -2.14307126e+09  -1.20107353e+13   1.47e-01   4.32e-02  2.00e+00       0s
+   2    6.03512559e+08  -4.16123486e+12   7.27e-02   6.70e-03  2.00e+00       0s
+   3    2.85374430e+09  -1.31246976e+12   2.05e-02   8.53e-04  2.01e+00       0s
+   4    3.34126398e+09  -5.51066045e+11   6.73e-03   1.70e-04  2.02e+00       1s
+ Constructing starting basis...
+   5    1.99118557e+09  -3.92504779e+11   2.53e-03   7.04e-05  2.02e+00      17s
+   6    1.79621127e+09  -2.46410208e+11   9.28e-04   2.41e-05  2.03e+00      21s
+   7    1.47263999e+09  -8.79835123e+10   3.20e-04   6.79e-06  2.07e+00      25s
+    Start  factorization   5: nonzeros in basis =    338935                  25s
+   8    1.25512788e+09  -6.37717208e+10   1.24e-04   2.32e-06  2.08e+00      29s
+    Start  factorization  15: nonzeros in basis =    343871                  31s
+   9    6.20700467e+08  -3.07358443e+10   3.78e-05   1.03e-06  2.08e+00      33s
+  10    1.55089442e+08  -1.65714910e+10   1.36e-05   3.74e-07  2.04e+00      35s
+  11   -3.25096153e+08  -9.84907336e+09   2.30e-06   1.74e-07  1.87e+00      35s
+    Start  factorization  28: nonzeros in basis =    346458                  36s
+  12   -4.36115373e+08  -5.72684824e+09   7.91e-07   8.83e-08  1.72e+00      36s
+  13   -4.96254919e+08  -4.28152071e+09   2.31e-07   5.94e-08  1.58e+00      37s
+  14   -5.10611473e+08  -3.51741605e+09   1.56e-07   4.47e-08  1.49e+00      37s
+  15   -4.99348725e+08  -3.27003182e+09   6.12e-08   4.04e-08  1.47e+00      38s
+  16   -5.20116271e+08  -2.14906241e+09   6.13e-14   1.39e-08  1.22e+00      38s
+  17   -5.39768276e+08  -1.20750062e+09   2.60e-16   2.02e-09  7.64e-01      39s
+  18   -5.54810231e+08  -9.27692402e+08   2.88e-16   9.65e-10  5.03e-01      40s
+    Start  factorization  35: nonzeros in basis =    349227                  41s
+  19   -5.63087848e+08  -8.47318329e+08   2.36e-16   6.77e-10  4.03e-01      41s
+  20   -5.69835228e+08  -7.05600137e+08   2.31e-16   2.45e-10  2.13e-01      43s
+  21   -5.70445061e+08  -6.85340351e+08   2.44e-16   1.43e-10  1.83e-01      44s
+  22   -5.75183466e+08  -6.49662511e+08   2.61e-16   7.19e-11  1.22e-01      45s
+    Start  factorization  40: nonzeros in basis =    351962                  46s
+  23   -5.77089976e+08  -6.09309622e+08   2.55e-16   1.01e-11  5.43e-02      47s
+  24   -5.78925417e+08  -5.92743100e+08   2.47e-16   3.47e-12  2.36e-02      48s
+    Start  factorization  44: nonzeros in basis =    359767                  52s
+  25   -5.79277260e+08  -5.89172195e+08   2.97e-16   1.76e-12  1.69e-02      53s
+  26   -5.79869524e+08  -5.85782586e+08   2.85e-16   7.50e-13  1.01e-02      54s
+  27   -5.80179097e+08  -5.84351190e+08   2.98e-16   4.54e-13  7.17e-03      57s
+    Start  factorization  47: nonzeros in basis =    359994                  57s
+  28   -5.80383170e+08  -5.82787830e+08   2.61e-16   2.16e-13  4.13e-03      60s
+  29   -5.80484340e+08  -5.82282456e+08   2.33e-16   1.31e-13  3.09e-03      64s
+    Start  factorization  49: nonzeros in basis =    362940                  66s
+  30   -5.80573910e+08  -5.81611167e+08   2.97e-16   5.62e-14  1.79e-03      72s
+    Start  factorization  52: nonzeros in basis =    370170                  73s
+  31   -5.80604164e+08  -5.81377516e+08   2.97e-16   2.91e-14  1.33e-03      78s
+    Start  factorization  53: nonzeros in basis =    370389                  79s
+  32   -5.80649211e+08  -5.81152511e+08   2.94e-16   1.34e-14  8.66e-04      85s
+    Start  factorization  54: nonzeros in basis =    370842                  85s
+  33   -5.80678021e+08  -5.81049415e+08   2.93e-16   7.37e-15  6.39e-04      91s
+    Start  factorization  55: nonzeros in basis =    371607                  92s
+  34   -5.80706978e+08  -5.80954323e+08   2.70e-16   3.69e-15  4.26e-04     100s
+    Start  factorization  56: nonzeros in basis =    372062                 100s
+  35   -5.80718637e+08  -5.80892371e+08   2.82e-16   1.58e-15  2.99e-04     108s
+    Start  factorization  57: nonzeros in basis =    372749                 109s
+  36   -5.80734109e+08  -5.80839902e+08   2.68e-16   1.50e-15  1.82e-04     119s
+    Start  factorization  58: nonzeros in basis =    373739                 120s
+  37   -5.80741779e+08  -5.80806520e+08   2.66e-16   1.57e-15  1.11e-04     128s
+    Start  factorization  60: nonzeros in basis =    374318                 128s
+  38   -5.80749818e+08  -5.80789381e+08   2.98e-16   1.58e-15  6.81e-05     141s
+    Start  factorization  61: nonzeros in basis =    375527                 142s
+    Start  factorization  66: nonzeros in basis =    379384                 148s
+    Start  factorization  71: nonzeros in basis =    383522                 153s
+    Start  factorization  76: nonzeros in basis =    386461                 159s
+    Start  factorization  81: nonzeros in basis =    389230                 165s
+    Start  factorization  85: nonzeros in basis =    391294                 170s
+    Start  factorization  89: nonzeros in basis =    393357                 175s
+    Start  factorization  93: nonzeros in basis =    395967                 181s
+    Start  factorization  99: nonzeros in basis =    400441                 187s
+    Start  factorization 104: nonzeros in basis =    410100                 193s
+    Start  factorization 108: nonzeros in basis =    419701                 198s
+  39   -5.80753574e+08  -5.80780236e+08   2.20e-15   1.42e-15  4.59e-05     199s
+  40   -5.80755831e+08  -5.80772978e+08   2.89e-15   1.72e-15  2.95e-05     203s
+    Start  factorization 111: nonzeros in basis =    416779                 204s
+  41   -5.80757554e+08  -5.80768672e+08   4.65e-14   1.59e-15  1.91e-05     206s
+  42   -5.80757999e+08  -5.80767177e+08   1.68e-14   1.51e-15  1.58e-05     207s
+  43   -5.80758775e+08  -5.80764453e+08   9.80e-15   1.56e-15  9.78e-06     208s
+    Start  factorization 116: nonzeros in basis =    413664                 209s
+  44   -5.80759242e+08  -5.80763328e+08   9.58e-15   1.74e-15  7.03e-06     209s
+ LU pivot tolerance tightened to 0.3
+  45   -5.80759597e+08  -5.80762479e+08   4.59e-15   1.66e-15  4.96e-06     210s
+  46   -5.80759778e+08  -5.80761790e+08   1.73e-15   1.36e-15  3.47e-06     211s
+  47   -5.80759925e+08  -5.80761207e+08   7.36e-16   1.41e-15  2.21e-06     212s
+  48   -5.80760009e+08  -5.80760930e+08   2.55e-16   1.62e-15  1.59e-06     213s
+  49   -5.80760088e+08  -5.80760774e+08   2.60e-16   1.58e-15  1.18e-06     213s
+  50   -5.80760110e+08  -5.80760637e+08   2.70e-16   1.45e-15  9.06e-07     214s
+    Start  factorization 124: nonzeros in basis =    413853                 214s
+  51   -5.80760136e+08  -5.80760495e+08   3.04e-16   1.37e-15  6.18e-07     215s
+  52   -5.80760153e+08  -5.80760364e+08   2.76e-16   1.47e-15  3.64e-07     216s
+  53   -5.80760173e+08  -5.80760308e+08   2.76e-16   1.53e-15  2.32e-07     216s
+  54   -5.80760181e+08  -5.80760268e+08   2.45e-16   1.71e-15  1.50e-07     217s
+  55   -5.80760185e+08  -5.80760238e+08   2.61e-16   1.41e-15  9.20e-08     218s
+  56   -5.80760187e+08  -5.80760220e+08   2.16e-16   1.41e-15  5.73e-08     218s
+  57   -5.80760191e+08  -5.80760212e+08   2.49e-16   1.47e-15  3.66e-08     219s
+  58   -5.80760192e+08  -5.80760204e+08   2.62e-16   1.42e-15  2.08e-08     219s
+    Start  factorization 132: nonzeros in basis =    414045                 220s
+  59*  -5.80760193e+08  -5.80760196e+08   2.40e-16   1.62e-15  5.74e-09     220s
+Summary
+    Runtime:                                            220.15s
+    Status interior point solve:                        optimal
+    Status crossover:                                   not run
+    objective value:                                    -5.80760193e+08
+    interior solution primal residual (abs/rel):        1.10e-09 / 2.86e-12
+    interior solution dual residual (abs/rel):          3.89e-09 / 1.62e-15
+    interior solution objective gap (abs/rel):          3.34e+00 / 5.75e-09
+Ipx: IPM       optimal
+WARNING: Solution optimality conditions: Before postsolve
+num/max      0 /        0 (relative      0 /        0) primal infeasibilities     (tolerance = 1e-07)
+num/max    624 / 2.23e-06 (relative      0 / 8.27e-12)   dual infeasibilities     (tolerance = 1e-07)
+num/max      0 /  1.1e-09 (relative      0 / 3.19e-12) primal residual errors     (tolerance = 1e-07)
+num/max      0 / 2.66e-09 (relative      0 / 9.85e-15)   dual residual errors     (tolerance = 1e-07)
+                                         0 / 1.56e-09  P-D objective error        (tolerance = 1e-07)
+
+Performed postsolve
+WARNING: Solution optimality conditions
+num/max      0 / 4.99e-10 (relative      0 / 1.46e-12) primal infeasibilities     (tolerance = 1e-07)
+num/max    624 / 2.23e-06 (relative      0 / 1.24e-11)   dual infeasibilities     (tolerance = 1e-07)
+num/max      0 /        0 (relative      0 /        0) primal residual errors     (tolerance = 1e-07)
+num/max      0 /  2.7e-09 (relative      0 /  1.5e-14)   dual residual errors     (tolerance = 1e-07)
+                                         0 / 1.55e-09  P-D objective error        (tolerance = 1e-07)
+
+Model status        : Optimal
+IPM       iterations: 59
+Objective value     : -5.8076019253e+08
+P-D objective error :  1.5495401273e-09
+HiGHS run time      :        220.98
+LP relaxation (HIGHS_LP): OPTIMAL, bound $19,358.67 in 221s
+
+  ceiling $19,365.00; LP bound $19,358.67; upper bound $19,358.67
+  Commander                             17,742.62    91.65%         8.35%
+  best rule fbfs-mb1-camp6-L3-N24       19,168.39    99.02%         0.98%
+  gradient, median of 10 seeds          18,715.18    96.68%         3.32%
+  gradient, best seed (seed8)           18,863.12    97.44%         2.56%
+>>> PEAK_110 W=14: LP bound (HIGHS_LP) $19,359 vs ceiling $19,365; gradient best $18,863 = 97.4% of the upper bound, best rule 99.0%
+=== done in 271.4s ===

@@ -1,0 +1,68 @@
+{
+  "cases": {
+    "ALTERNATING_92@14": {
+      "pattern": "ALTERNATING_92",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb2-camp6-L14",
+      "best_profit": 18074.9875,
+      "reference_profit": 18074.987499999996,
+      "problem_setup_s": 0.05880162515677512,
+      "grid_cold_s": 5.754325250163674,
+      "grid_cold_cpu_s": 16.561992,
+      "grid_warm_s": 5.317161333048716,
+      "grid_warm_cpu_s": 15.422815,
+      "one_rule_reference_s": 0.06786899990402162,
+      "one_rule_reference_cpu_s": 0.06903399999999493,
+      "load": {
+        "load_mean": 2.44,
+        "load_max": 2.52,
+        "samples": 3,
+        "cpus": 18
+      }
+    },
+    "PEAK_100@14": {
+      "pattern": "PEAK_100",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb2-L3-N15",
+      "best_profit": 19254.399833333333,
+      "reference_profit": 19254.399833333333,
+      "problem_setup_s": 0.0008383749518543482,
+      "grid_cold_s": 5.517991915810853,
+      "grid_cold_cpu_s": 16.12547,
+      "grid_warm_s": 5.338037415873259,
+      "grid_warm_cpu_s": 15.310641999999994,
+      "one_rule_reference_s": 0.08356708311475813,
+      "one_rule_reference_cpu_s": 0.08349400000000173,
+      "load": {
+        "load_mean": 2.61,
+        "load_max": 2.72,
+        "samples": 3,
+        "cpus": 18
+      }
+    },
+    "SHAPE_PPLL@14": {
+      "pattern": "SHAPE_PPLL",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb3-camp6-L0-N18",
+      "best_profit": 16656.856499999998,
+      "reference_profit": 16656.856499999918,
+      "problem_setup_s": 0.0008050000760704279,
+      "grid_cold_s": 5.5439686249010265,
+      "grid_cold_cpu_s": 16.01830199999999,
+      "grid_warm_s": 5.414946916978806,
+      "grid_warm_cpu_s": 15.310154999999995,
+      "one_rule_reference_s": 0.07427604193799198,
+      "one_rule_reference_cpu_s": 0.0742129999999861,
+      "load": {
+        "load_mean": 2.61,
+        "load_max": 2.73,
+        "samples": 3,
+        "cpus": 18
+      }
+    }
+  },
+  "n_rules": 768
+}

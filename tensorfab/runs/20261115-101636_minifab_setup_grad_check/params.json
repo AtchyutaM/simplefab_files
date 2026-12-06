@@ -1,0 +1,9 @@
+{
+  "patterns": [
+    "PEAK_100"
+  ],
+  "warmup": 14,
+  "n_ctrl": 64,
+  "n_busy": 16,
+  "seed": 0
+}

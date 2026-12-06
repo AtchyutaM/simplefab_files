@@ -1,0 +1,37 @@
+{
+  "suites": {
+    "reference sim": {
+      "module": "minifab.verify",
+      "passed": 54,
+      "total": 54,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 35.1
+    },
+    "tensor exact sim": {
+      "module": "tensorfab.minifab.verify_sim",
+      "passed": 47,
+      "total": 47,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 76.5
+    },
+    "differentiable sim": {
+      "module": "tensorfab.minifab.verify_diff",
+      "passed": 23,
+      "total": 23,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 23.8
+    },
+    "CP-SAT window model": {
+      "module": "minifab.verify_cpsat",
+      "passed": 113,
+      "total": 113,
+      "ok": true,
+      "returncode": 0,
+      "wall_s": 357.6
+    }
+  },
+  "all_ok": true
+}

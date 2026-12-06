@@ -1,0 +1,76 @@
+{
+  "best_rule": "fbfs-mb1-camp6-L14-N24",
+  "best_rule_profit": 18824.358666666667,
+  "seeds": [
+    {
+      "revenue": 27360.0,
+      "production": 8181.0,
+      "wip": 345.0265,
+      "fg": 5.239999999999995,
+      "backorder": 913.4,
+      "profit": 17915.3335,
+      "seed": 0,
+      "init": "profile",
+      "step0_best": 7802.79541015625,
+      "reference_profit": 17915.333499999993,
+      "invalid_requests": 28021,
+      "wall_s": 89.1,
+      "grad_wall_s": 88.8,
+      "grad_cpu_s": 124.1,
+      "load": {
+        "load_mean": 2.81,
+        "load_max": 3.18,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": -909.0251666666663
+    },
+    {
+      "revenue": 27360.0,
+      "production": 8019.0,
+      "wip": 277.9095,
+      "fg": 40.58666666666666,
+      "backorder": 760.2499999999999,
+      "profit": 18262.253833333332,
+      "seed": 1,
+      "init": "profile",
+      "step0_best": 7927.84423828125,
+      "reference_profit": 18262.253833333336,
+      "invalid_requests": 28567,
+      "wall_s": 88.2,
+      "grad_wall_s": 88.1,
+      "grad_cpu_s": 123.0,
+      "load": {
+        "load_mean": 2.57,
+        "load_max": 2.95,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": -562.1048333333347
+    },
+    {
+      "revenue": 27360.0,
+      "production": 8022.0,
+      "wip": 290.5515,
+      "fg": 49.70666666666666,
+      "backorder": 1014.1499999999999,
+      "profit": 17983.591833333332,
+      "seed": 2,
+      "init": "profile",
+      "step0_best": 7271.900390625,
+      "reference_profit": 17983.591833333332,
+      "invalid_requests": 28217,
+      "wall_s": 88.3,
+      "grad_wall_s": 88.2,
+      "grad_cpu_s": 123.4,
+      "load": {
+        "load_mean": 2.68,
+        "load_max": 3.34,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": -840.766833333335
+    }
+  ],
+  "reference_agrees": true
+}

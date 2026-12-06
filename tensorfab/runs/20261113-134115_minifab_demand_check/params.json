@@ -1,0 +1,15 @@
+{
+  "pattern": "PEAK_145",
+  "warmup": 14,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "batch": 8,
+  "steps": 300,
+  "lr": 0.1,
+  "clip": 1000.0,
+  "init": "profile",
+  "init_margin": 4.0
+}

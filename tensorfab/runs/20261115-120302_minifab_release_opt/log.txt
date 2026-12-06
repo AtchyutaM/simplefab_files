@@ -1,0 +1,14 @@
+=== run 20261115-120302_minifab_release_opt ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"calibrate": true, "lrs": [0.1, 0.3, 1.0], "patterns": ["ALTERNATING_92", "PEAK_120", "RANDOM_1"], "warmup": 10, "budget": 60.0, "rows": 8, "sigma0": 1.0, "seed": 0, "spread": "start"}
+calibration ALTERNATING_92  W=10 lr 0.1  final $18,685.36 (plan $18,088.46, rule $18,088.46); 188 steps
+calibration ALTERNATING_92  W=10 lr 0.3  final $18,774.16 (plan $18,088.46, rule $18,088.46); 189 steps
+calibration ALTERNATING_92  W=10 lr 1.0  final $18,893.84 (plan $18,088.46, rule $18,088.46); 190 steps
+calibration PEAK_120        W=10 lr 0.1  final $19,162.42 (plan $18,907.10, rule $18,913.65); 191 steps
+calibration PEAK_120        W=10 lr 0.3  final $19,150.32 (plan $18,907.10, rule $18,913.65); 190 steps
+calibration PEAK_120        W=10 lr 1.0  final $19,142.18 (plan $18,907.10, rule $18,913.65); 189 steps
+calibration RANDOM_1        W=10 lr 0.1  final $19,119.98 (plan $19,097.35, rule $19,129.05); 189 steps
+calibration RANDOM_1        W=10 lr 0.3  final $19,123.37 (plan $19,097.35, rule $19,129.05); 190 steps
+calibration RANDOM_1        W=10 lr 1.0  final $19,121.75 (plan $19,097.35, rule $19,129.05); 190 steps
+>>> RO calibration: totals lr 0.1 $56,968, lr 0.3 $57,048, lr 1.0 $57,158; chosen lr 1.0
+=== done in 562.7s ===

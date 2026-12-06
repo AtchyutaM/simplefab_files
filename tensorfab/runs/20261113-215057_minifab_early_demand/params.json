@@ -1,0 +1,9 @@
+{
+  "patterns": [
+    "PEAK_100",
+    "PEAK_110",
+    "PEAK_120",
+    "SHAPE_LPLP"
+  ],
+  "warmup": 14
+}

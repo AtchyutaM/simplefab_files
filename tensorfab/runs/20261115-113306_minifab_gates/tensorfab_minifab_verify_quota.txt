@@ -1,0 +1,29 @@
+
+ALTERNATING_92 (base rule fbfs-mb2-camp6-L14)
+  [PASS] R1 unlimited plan == the base rule with no gate  —  base fbfs-mb2-camp6
+  [PASS] R2 tensor QuotaRule == reference QuotaPolicy  —  5 plans (rule's, zero, 3 random); profits $18,075, $-31,316, $16,957, $17,178, $17,115; released [329, 0, 362, 354, 351]
+  [PASS] R3 differentiable rule (hard) == tensor QuotaRule, every tick  —  options identical: True; max rel. profit error 6.3e-08
+  [PASS] R4 gradient wrt the plan is exactly zero in hard mode  —  max |g| 0.0e+00
+  [PASS] R3 differentiable rule (st) == tensor QuotaRule, every tick  —  options identical: True; max rel. profit error 6.3e-08
+  [PASS] R4 gradient wrt the plan is finite and non-zero (straight-through)  —  non-zero on 56/56 shifts; |g| 133
+  [PASS] R5 a plan read one lot high is caught by R2's comparison  —  $18,037.38 vs reference $18,074.99
+
+PEAK_120 (base rule fbfs-mb1-L7-N18)
+  [PASS] R1 unlimited plan == the base rule with no gate  —  base fbfs-mb1
+  [PASS] R2 tensor QuotaRule == reference QuotaPolicy  —  5 plans (rule's, zero, 3 random); profits $18,871, $-36,154, $18,170, $18,636, $18,264; released [329, 0, 344, 327, 315]
+  [PASS] R3 differentiable rule (hard) == tensor QuotaRule, every tick  —  options identical: True; max rel. profit error 1.1e-07
+  [PASS] R4 gradient wrt the plan is exactly zero in hard mode  —  max |g| 0.0e+00
+  [PASS] R3 differentiable rule (st) == tensor QuotaRule, every tick  —  options identical: True; max rel. profit error 1.1e-07
+  [PASS] R4 gradient wrt the plan is finite and non-zero (straight-through)  —  non-zero on 56/56 shifts; |g| 119
+  [PASS] R5 a plan read one lot high is caught by R2's comparison  —  $18,808.55 vs reference $18,871.11
+
+RANDOM_0 (base rule fbfs-mb1-camp6-L7-N24)
+  [PASS] R1 unlimited plan == the base rule with no gate  —  base fbfs-mb1-camp6
+  [PASS] R2 tensor QuotaRule == reference QuotaPolicy  —  5 plans (rule's, zero, 3 random); profits $18,981, $-50,165, $18,426, $17,979, $18,805; released [329, 0, 342, 359, 333]
+  [PASS] R3 differentiable rule (hard) == tensor QuotaRule, every tick  —  options identical: True; max rel. profit error 7.4e-08
+  [PASS] R4 gradient wrt the plan is exactly zero in hard mode  —  max |g| 0.0e+00
+  [PASS] R3 differentiable rule (st) == tensor QuotaRule, every tick  —  options identical: True; max rel. profit error 7.4e-08
+  [PASS] R4 gradient wrt the plan is finite and non-zero (straight-through)  —  non-zero on 56/56 shifts; |g| 241
+  [PASS] R5 a plan read one lot high is caught by R2's comparison  —  $18,961.73 vs reference $18,980.73
+
+21/21 gates passed

@@ -1,0 +1,13 @@
+=== run 20261115-101636_minifab_setup_grad_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["PEAK_100"], "warmup": 14, "n_ctrl": 64, "n_busy": 16, "seed": 0}
+PEAK_100         g3 seed 2, $18,948.78 (matches); E set-ups 352; flips E 2126, ctrl 64, busy 16 (moved 0); 8s
+    E_setup    moved  1001: agree default 56.5%, setup_grad 58.2%, bar 58.3%; rho +0.04 / +0.07
+    E_nosetup  moved   640: agree default 64.5%, setup_grad 60.9%, bar 59.1%; rho +0.16 / +0.13
+    ctrl       moved    13: agree default 53.8%, setup_grad 53.8%, bar 76.9%; rho -0.24 / -0.24
+POOLED E_setup    moved   1001: agree default 56.5%, setup_grad 58.2%, bar 58.3%; rho +0.04 / +0.07
+POOLED E_nosetup  moved    640: agree default 64.5%, setup_grad 60.9%, bar 59.1%; rho +0.16 / +0.13
+POOLED ctrl       moved     13: agree default 53.8%, setup_grad 53.8%, bar 76.9%; rho -0.24 / -0.24
+verdict {'C0': True, 'C0_failures': [], 'K1': False, 'K2': False, 'P1': True, 'P2': False, 'P2_patterns_better': 1, 'P3': False}; load {'load_mean': 2.35, 'load_max': 2.58, 'samples': 2, 'cpus': 18}
+>>> setup_grad sign test, 1 patterns: set-up-changing E flips agree 58.2% vs default 56.5% (bar 58.3%); C0 held, K1 FAILED, K2 FAILED
+=== done in 7.8s ===

@@ -1,0 +1,13 @@
+{
+  "patterns": [
+    "PEAK_120"
+  ],
+  "warmup": 14,
+  "n_pairs": 256,
+  "sigma": 1.0,
+  "seed": 0,
+  "spread": "start",
+  "n_scramble": 2,
+  "scramble_moves": 20,
+  "scramble_reach": 4
+}

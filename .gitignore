@@ -42,3 +42,10 @@ tb_fab_1p/
 ppo_fab_policy*
 vecnorm_stats*
 events.out.tfevents.*
+
+# ----- tensorfab run folders -----
+# Each run's meta.json, params.json, metrics.json, results.json and log.txt stay in git: the experiment
+# register, demand write-up, study page (explainer.py) and campaign read them, and meta.json records the
+# code state of every run. Schedules (*.npz) are ignored above. CP-SAT search logs are large and nothing
+# reads them, so they stay on disk only.
+tensorfab/runs/**/cpsat_log.txt

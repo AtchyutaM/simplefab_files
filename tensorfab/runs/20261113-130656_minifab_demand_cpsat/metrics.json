@@ -1,0 +1,31 @@
+{
+  "pattern": "RANDOM_2",
+  "warmup": 14,
+  "lp": {
+    "status": "OPTIMAL",
+    "bound": 19303.68995126757,
+    "wall": 252.1322127500316,
+    "solver": "HIGHS_LP",
+    "params": "solver=ipm\nrun_crossover=off",
+    "variables": 185472,
+    "constraints": 179424
+  },
+  "ceiling": 19365.0,
+  "upper_bound": 19303.68995126757,
+  "commander": 17998.83733333333,
+  "best_rule": "fbfs-mb1-camp6-L3-N18",
+  "best_rule_profit": 18992.27533333334,
+  "gradient": [
+    16774.069999999996,
+    16922.788499999984,
+    17225.524500000018,
+    17324.4985,
+    17376.62300000002,
+    17454.922500000015,
+    17764.714500000006,
+    17896.46450000001,
+    18101.657666666677,
+    18145.147500000006
+  ],
+  "all_three_sims_agree": true
+}

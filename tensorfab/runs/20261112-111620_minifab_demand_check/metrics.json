@@ -1,0 +1,217 @@
+{
+  "best_rule": "fbfs-mb1-camp6-L14",
+  "best_rule_profit": 18088.4555,
+  "seeds": [
+    {
+      "revenue": 27360.0,
+      "production": 8058.0,
+      "wip": 822.8380000000001,
+      "fg": 66.81333333333332,
+      "backorder": 0.0,
+      "profit": 18412.34866666667,
+      "seed": 0,
+      "reference_profit": 18412.34866666667,
+      "invalid_requests": 28281,
+      "wall_s": 88.1,
+      "grad_wall_s": 87.9,
+      "grad_cpu_s": 123.2,
+      "load": {
+        "load_mean": 3.83,
+        "load_max": 4.03,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 323.89316666666855
+    },
+    {
+      "revenue": 26960.0,
+      "production": 7950.0,
+      "wip": 588.394,
+      "fg": 229.2133333333333,
+      "backorder": 2.5,
+      "profit": 18189.892666666667,
+      "seed": 1,
+      "reference_profit": 18189.89266666667,
+      "invalid_requests": 28541,
+      "wall_s": 87.5,
+      "grad_wall_s": 87.4,
+      "grad_cpu_s": 122.6,
+      "load": {
+        "load_mean": 3.72,
+        "load_max": 4.09,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 101.4371666666666
+    },
+    {
+      "revenue": 27280.0,
+      "production": 7962.0,
+      "wip": 566.3625000000001,
+      "fg": 400.55999999999995,
+      "backorder": 0.0,
+      "profit": 18351.077499999996,
+      "seed": 2,
+      "reference_profit": 18351.077500000003,
+      "invalid_requests": 28939,
+      "wall_s": 87.4,
+      "grad_wall_s": 87.3,
+      "grad_cpu_s": 122.3,
+      "load": {
+        "load_mean": 3.48,
+        "load_max": 3.64,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 262.62199999999575
+    },
+    {
+      "revenue": 27360.0,
+      "production": 7980.0,
+      "wip": 691.2169999999999,
+      "fg": 174.4133333333333,
+      "backorder": 6.3999999999999995,
+      "profit": 18507.969666666668,
+      "seed": 3,
+      "reference_profit": 18507.969666666664,
+      "invalid_requests": 28639,
+      "wall_s": 87.2,
+      "grad_wall_s": 87.1,
+      "grad_cpu_s": 122.2,
+      "load": {
+        "load_mean": 3.42,
+        "load_max": 3.6,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 419.51416666666773
+    },
+    {
+      "revenue": 27280.0,
+      "production": 7992.0,
+      "wip": 708.3009999999999,
+      "fg": 92.58666666666666,
+      "backorder": 0.0,
+      "profit": 18487.112333333334,
+      "seed": 4,
+      "reference_profit": 18487.112333333327,
+      "invalid_requests": 28555,
+      "wall_s": 87.1,
+      "grad_wall_s": 87.0,
+      "grad_cpu_s": 122.1,
+      "load": {
+        "load_mean": 3.5,
+        "load_max": 3.81,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 398.65683333333436
+    },
+    {
+      "revenue": 27360.0,
+      "production": 8019.0,
+      "wip": 642.0955000000001,
+      "fg": 147.62666666666667,
+      "backorder": 0.0,
+      "profit": 18551.277833333334,
+      "seed": 5,
+      "reference_profit": 18551.27783333333,
+      "invalid_requests": 28828,
+      "wall_s": 87.1,
+      "grad_wall_s": 87.0,
+      "grad_cpu_s": 122.1,
+      "load": {
+        "load_mean": 3.47,
+        "load_max": 3.78,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 462.8223333333335
+    },
+    {
+      "revenue": 27200.0,
+      "production": 7956.0,
+      "wip": 507.9670000000001,
+      "fg": 307.96,
+      "backorder": 0.0,
+      "profit": 18428.073,
+      "seed": 6,
+      "reference_profit": 18428.072999999986,
+      "invalid_requests": 28805,
+      "wall_s": 87.4,
+      "grad_wall_s": 87.2,
+      "grad_cpu_s": 122.4,
+      "load": {
+        "load_mean": 3.64,
+        "load_max": 3.77,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 339.6175000000003
+    },
+    {
+      "revenue": 27200.0,
+      "production": 7917.0,
+      "wip": 754.1095,
+      "fg": 23.58666666666666,
+      "backorder": 0.0,
+      "profit": 18505.30383333333,
+      "seed": 7,
+      "reference_profit": 18505.303833333335,
+      "invalid_requests": 28826,
+      "wall_s": 87.2,
+      "grad_wall_s": 87.1,
+      "grad_cpu_s": 122.2,
+      "load": {
+        "load_mean": 3.28,
+        "load_max": 3.49,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 416.84833333333154
+    },
+    {
+      "revenue": 27200.0,
+      "production": 7965.0,
+      "wip": 571.3285,
+      "fg": 225.02666666666664,
+      "backorder": 0.0,
+      "profit": 18438.644833333336,
+      "seed": 8,
+      "reference_profit": 18438.64483333333,
+      "invalid_requests": 28646,
+      "wall_s": 87.0,
+      "grad_wall_s": 86.8,
+      "grad_cpu_s": 121.8,
+      "load": {
+        "load_mean": 3.32,
+        "load_max": 3.52,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 350.1893333333355
+    },
+    {
+      "revenue": 27280.0,
+      "production": 7956.0,
+      "wip": 501.7255,
+      "fg": 311.0933333333333,
+      "backorder": 0.0,
+      "profit": 18511.181166666665,
+      "seed": 9,
+      "reference_profit": 18511.18116666667,
+      "invalid_requests": 28736,
+      "wall_s": 87.4,
+      "grad_wall_s": 87.3,
+      "grad_cpu_s": 122.4,
+      "load": {
+        "load_mean": 3.43,
+        "load_max": 3.6,
+        "samples": 18,
+        "cpus": 18
+      },
+      "vs_best_rule": 422.72566666666535
+    }
+  ],
+  "reference_agrees": true
+}

@@ -1,0 +1,5 @@
+=== run 20261113-214224_minifab_pattern_costs ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"cases": "campaign: ALTERNATING_92 W 7/10/14, sweep W 14"}
+!! FAILED: AttributeError: module 'tensorfab.minifab.campaign' has no attribute 'SWEEP_PATTERNS'
+=== done in 0.0s ===
