@@ -1,0 +1,19 @@
+{
+  "patterns": [
+    "UNIFORM"
+  ],
+  "conditions": [
+    [
+      "D1",
+      0
+    ]
+  ],
+  "arms": {
+    "R": "release_only",
+    "D": "dispatch_only",
+    "RD": "A0"
+  },
+  "eps": 0.01,
+  "eligible": 0.001,
+  "prereg": "publication_plan.md \u00a73.5.13"
+}

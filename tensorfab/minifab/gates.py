@@ -9,6 +9,7 @@ so a write-up can cite gate counts from a logged run instead of from memory.
     ... with setup_price  python -m tensorfab.minifab.verify_diff --setup-price 4
     release quota         python -m tensorfab.minifab.verify_quota
     CP-SAT window model   python -m minifab.verify_cpsat
+    agent environment     python -m tensorfab.minifab.verify_env
 
     python -m tensorfab.minifab.gates            # full suites (~15 min)
 """
@@ -28,7 +29,8 @@ SUITES = [("reference sim", "minifab.verify", []), ("tensor exact sim", "tensorf
           ("diff sim, setup_grad", "tensorfab.minifab.verify_diff", ["--setup-grad"]),
           ("diff sim, setup_price", "tensorfab.minifab.verify_diff", ["--setup-price", "4"]),
           ("release quota", "tensorfab.minifab.verify_quota", []),
-          ("CP-SAT window model", "minifab.verify_cpsat", [])]
+          ("CP-SAT window model", "minifab.verify_cpsat", []),
+          ("agent environment", "tensorfab.minifab.verify_env", [])]
 COUNT = re.compile(r"(\d+)/(\d+) gates")
 
 

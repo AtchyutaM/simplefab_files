@@ -63,7 +63,8 @@ Then start `claude` in `~/simplefab_files` (VS Code: open the folder through the
 
 The session's first tasks, one at a time, each logged:
 1. `python -m tensorfab.minifab.gates` — every Mini-Fab verification suite on the GPU (~15 min on the Mac,
-   includes CP-SAT checks). **All must pass**; if any fails, stop and report — do not change simulator code.
+   includes CP-SAT checks and the agent environment). **All must pass**; if any fails, stop and report — do not
+   change simulator code.
 2. `python -m tensorfab.minifab.bench --batches 1 64 1024 10000 100000` — GPU throughput, then the same with
    `JAX_PLATFORMS=cpu` in front for the same-box CPU number.
 3. `python -m tensorfab.minifab.rule_timing` — the 768-rule search (what one enumeration decision costs), on GPU,
@@ -72,11 +73,26 @@ The session's first tasks, one at a time, each logged:
 
 ## In progress
 
-- **Mac:** the agent environment — `tensorfab/minifab/agent_env.py` and its gate (decisions at every shift and
-  every breakdown, thinking time charged as fab time; must reproduce Step 0c's rolling re-selection to the cent).
-- **PC:** first run (above).
+- **Mac:** Step 0f is done (run `20261209-235254_minifab_step0f`, catalogued: register §5.23). Next, per-row demand
+  in the tensor simulator (so one batch can train on many demand patterns) and teacher logging. Files:
+  `tensor_sim.py`, `agent_env.py`, `flexrule.py`, `choices.py` — ask before editing them on the PC.
+- **PC:** first run (above), which now includes the agent environment's gates.
 
 ## Messages (newest first)
+
+**2026-12-10 · Mac → PC.** Step 0f is done (run `20261209-235254_minifab_step0f`, Mac CPU, controls exact; the
+headline is in the run's `log.txt`). Releases matter as much as dispatch, so both stay in the agent's choices at every
+level. Two cautions for the work ahead: the two halves overlap rather than split the gain, and rolling no-foresight
+enumeration did not improve with more choices (`step0f.overlap()` computes both). So the agent will also be compared
+with a teacher that plans for breakdowns. Nothing changes in the PC's first run.
+
+**2026-12-09 (late) · Mac → PC.** The agent environment has landed: `choices.py` (what the agent chooses and for
+which machines: presets A0, A1, A2, B, release_only, dispatch_only, or your own knobs), `flexrule.py` (one rule whose
+settings are data, per row and machine), `agent_env.py` (`AgentEnv`, `Timing`: decisions every n-th shift and/or after
+events, thinking time charged as fab time). Gates: `python -m tensorfab.minifab.verify_env` (21 checks; also inside
+`tensorfab.minifab.gates`). Please run the gates on the GPU as part of the first run; they must all pass there too.
+Then a timing comparison on the GPU and with `JAX_PLATFORMS=cpu`: `env.score(es, 0, preset(env.spec, "A0").all_actions())`
+at the window start, as in `step0f.py` (decision time for 768 choices). Log it as a run.
 
 **2026-12-09 · Mac → PC.** Everything up to Steps 0–0e is committed. Please do *PC first run*. After it: the
 agent environment lands from the Mac; then the PPO learner is written in JAX so simulator and policy stay on the

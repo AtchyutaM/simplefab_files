@@ -77,6 +77,8 @@ STEP0C_RUN: Optional[str] = "20261206-031055_minifab_step0c"                    
 STEP0D_RUN: Optional[str] = "20261206-044235_minifab_step0d"                                 # agent Step 0d: rolling re-selection on known demand (plan §3.5.10)
 STEP0E_GATE_RUN: Optional[str] = "20261206-043257_minifab_step0e_gate"                       # Step 0e gate: K=1 nominal == Step 0c; sampler moments; timing
 STEP0E_RUN: Optional[str] = "20261206-050350_minifab_step0e"                                                            # agent Step 0e: sampled-future MPC vs nominal MPC (plan §3.5.11)
+ENV_GATE_RUN: Optional[str] = "20261209-235017_minifab_env_gate"                              # agent environment gates E1-E9 (plan §3.5.13)
+STEP0F_RUN: Optional[str] = "20261209-235254_minifab_step0f"                                                            # agent Step 0f: release vs dispatch (plan §3.5.13)
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
     "20261112-014452_minifab_gates": "superseded by `20261113-085627` (gates re-run after the campaign); it counted one "
@@ -114,6 +116,11 @@ NOT_RESULTS = {
     "20261206-010339_minifab_step0c_smoke": "agent Step 0c timing smoke test, UNIFORM D1 seed 0 (not a test pattern; plumbing and timing)",
     "20261206-005408_minifab_step0b_smoke": "agent Step 0b timing smoke test on UNIFORM (not a test pattern), one "
                                             "scenario each of D1, D2, Q1 (after the gate; plumbing and timing)",
+    "20261209-234617_minifab_env_gate": "quick variant of the environment gates (fewer cases), before the full run",
+    "20261209-234715_minifab_env_gate": "full environment gates, superseded by `20261209-235017`, which adds the check "
+                                        "that latency changes the outcome (all passed in both)",
+    "20261209-234815_minifab_step0f_smoke": "agent Step 0f timing smoke test on UNIFORM D1 seed 0 (not a test pattern), "
+                                            "while the gates ran",
     "20261209-231424_minifab_bench": "smoke test of the benchmark's new run logging (B = 1, 64; one repeat), Mac CPU, before the GPU machine was set up",
     "20261206-003742_minifab_step0_smoke": "agent Step 0 smoke test on UNIFORM / UNIFORM_50 (not test patterns), one sweep "
                                            "each (after registration; plumbing and timing)",
@@ -1954,7 +1961,9 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_step0d()}
 
-{sec_step0e()}"""
+{sec_step0e()}
+
+{sec_step0f()}"""
 
 
 def sec_ro() -> str:
@@ -2327,6 +2336,84 @@ reference to {m['c_ref_worst']:.0e} $.
 
 **Not shown:** K = 4 futures (sample noise; a lower bound on anticipation's value); one seed per condition; per shift,
 not per event; one opening state."""
+
+
+def sec_step0f() -> str:
+    """The agent environment (gates E1-E9) and agent Step 0f: release vs dispatch (plan §3.5.13)."""
+    g = metrics(ENV_GATE_RUN) if ENV_GATE_RUN else {}
+    rows_g = g.get("gates", [])
+    gl = [[x["gate"].split(" ", 1)[0], x["gate"].split(" ", 1)[1], "pass" if x["pass"] else "**FAIL**", x["detail"]]
+          for x in rows_g]
+    head = f"""### 5.23 The agent environment, and Step 0f: which half of the decision matters, release or dispatch?
+
+**Built (2026-12-09, code, before any result):** `choices.py` (a choice space: each of a rule's six settings either
+chosen, with its options and its scope — whole fab, per tool group, per machine — or fixed at a base rule; presets A0,
+A1, A2, B, release_only, dispatch_only), `flexrule.py` (one rule that reads its settings per row and per machine, with
+a separately written reference twin), `agent_env.py` (decisions every n-th shift and/or after events, thinking time
+charged as fab time, exact profit as reward, enumeration scoring for any choice space, reference replay). Plan
+[[publication_plan]] §3.5.13.
+
+**Gates** (run {r_(ENV_GATE_RUN) if ENV_GATE_RUN else 'pending'}): {g.get('passed', '?')}/{g.get('total', '?')} passed.
+
+{table(['Gate', 'Check', 'Verdict', 'Detail'], gl) if gl else ''}
+
+**Step 0f question:** of what rolling re-selection gains over the best fixed rule F, how much comes from switching
+only the release gate (R: 64 settings, dispatch fixed at F's) and how much from switching only dispatch (D: 12 rules,
+gate fixed at F's), against both (RD: 768, Step 0c's method)? Pre-registered in [[publication_plan]] §3.5.13
+(2026-12-09, 23:55 MST) before the run. **Fixed:** Step 0b's 66 scenarios, no foresight, decisions every shift start,
+threshold $0.01, one opening state, PM off."""
+    m = metrics(STEP0F_RUN) if STEP0F_RUN else None
+    if not m:
+        return head + "\n\n**Result:** running."
+    if "rows" not in m:
+        return head + f"\n\n**Result:** {m.get('status', 'incomplete')}."
+    by, pred, c = m["gain_by_group"], m["predictions"], m["controls"]
+    pc = lambda x: "n/a" if x is None else f"{100 * x:.2f}%"
+    tab = [[grp, str(by[f"{grp}_RD"]["n"])] + [f"{pc(by[f'{grp}_{a}']['mean'])} ({pc(by[f'{grp}_{a}']['median'])})"
+                                              for a in ("R", "D", "RD")] for grp in ("machine", "demand")]
+
+    def val(k):
+        v = pred[k]["value"]
+        if isinstance(v, dict):
+            return ", ".join(f"{a} {'n/a' if x is None else f'{x:.2f}'}" for a, x in v.items())
+        return "n/a" if v is None else (pc(v) if k == "SF4" else f"{v:.2f}")
+    pr = [[k, pred[k]["text"], f"{pred[k]['p']:.2f}", f"{verdict(pred[k]['held'])}: {val(k)}"] for k in pred]
+    res = m["results"]
+    dec = {a: np.mean([r[a]["decision_s"] for r in res.values()]) for a in ("R", "D", "RD")}
+    from tensorfab.minifab.step0f import overlap
+    ov = overlap(m)
+    sf = m["SF-R1"]
+    return head + f"""
+
+**Run** {r_(STEP0F_RUN)} ({m['status']}). Controls: RD equals Step 0c's MPC on {c['SF-C1_n']} machine scenarios to
+{c['SF-C1_worst']:.0e} $; every arm's schedule and F replay in the reference to {c['SF-C2_worst']:.0e} $; F equals
+Step 0b's on {c['SF-C3_n']} to {c['SF-C3_worst']:.0e} $.
+
+Gain over F, % of LP, mean (median):
+
+{table(['Disruptions', 'Scenarios', 'R: release only', 'D: dispatch only', 'RD: both'], tab)}
+
+{table(['ID', 'Prediction', 'p', 'Result'], pr)}
+
+**Decision rule SF-R1:** median share of RD's gain captured by R over the {m['n_eligible']} scenarios where RD − F ≥
+0.1% of LP = {'n/a' if sf['overall_median_share_R'] is None else f"{sf['overall_median_share_R']:.2f}"} → {sf['outcome']}.
+
+**Exploratory** (computed after the run by `step0f.overlap`, not pre-registered):
+
+{table(['Disruptions', 'Scenarios', 'D beats RD', 'R beats RD', 'A half beats RD', 'RD loses to F',
+        'Median share R + share D'],
+       [[g, str(ov[g]['n']), str(ov[g]['D_beats_RD']), str(ov[g]['R_beats_RD']), str(ov[g]['half_beats_RD']),
+         str(ov[g]['RD_loses_to_F']), 'n/a' if ov[g]['share_sum_median'] is None else f"{ov[g]['share_sum_median']:.2f}"]
+        for g in ('machine', 'demand')])}
+
+The halves overlap rather than partition RD's gain (shares sum above 1), and on machine disruptions the larger space
+does not dominate: greedy no-foresight re-selection over 768 rules is beaten by its own 12-rule dispatch half in
+{ov['machine']['D_beats_RD']} of {ov['machine']['n']} scenarios. SF3 failed because D alone reaches a median share
+above 0.8. Mean seconds per decision R {dec['R']:.2f}, D {dec['D']:.2f}, RD {dec['RD']:.2f} (Mac CPU, other work
+running: not a timing claim).
+
+**Not shown:** decisions at shift starts only (not at events); one seed per demand change; one opening state; the
+halves' gains are not additive (each arm re-selects on its own)."""
 
 
 def sec_rq() -> str:
@@ -2737,7 +2824,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN) if r}
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN) if r}
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)
@@ -2866,6 +2953,8 @@ def index_rows(D, F, S) -> List[List[str]]:
          ("done" if (STEP0D_RUN and metrics(STEP0D_RUN)) else "running"), "see §5.21"],
         ["MS", "2026-12-06", "Agent Step 0e: does anticipating failures beat the rolling baseline?",
          ("done" if (STEP0E_RUN and metrics(STEP0E_RUN)) else "running"), "see §5.22"],
+        ["SF", "2026-12-09", "Agent environment built; Step 0f: which half matters, release or dispatch?",
+         ("done" if (STEP0F_RUN and metrics(STEP0F_RUN)) else "running"), "see §5.23"],
         ["RO", "2026-11-15", "Optimise the release plan: gradient vs exact local search",
          ("done" if (RO_TEST_RUN and metrics(RO_TEST_RUN)) else "running"), "see §5.17"],
         ["RQ", "2026-11-15", "Rule dispatches, gradient plans releases: does its slope point the right way?",

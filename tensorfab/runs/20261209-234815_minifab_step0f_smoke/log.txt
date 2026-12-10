@@ -1,0 +1,6 @@
+=== run 20261209-234815_minifab_step0f_smoke ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["UNIFORM"], "conditions": [["D1", 0]], "arms": {"R": "release_only", "D": "dispatch_only", "RD": "A0"}, "eps": 0.01, "eligible": 0.001, "prereg": "publication_plan.md \u00a73.5.13"}
+  UNIFORM D1 seed 0: F 18283.54  R +671.96  D +688.35  RD +740.47  (101 s)
+>>> Step 0f SMOKE: 1 scenario(s)
+=== done in 102.2s ===

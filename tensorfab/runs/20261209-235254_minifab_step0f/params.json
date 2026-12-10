@@ -1,0 +1,49 @@
+{
+  "patterns": [
+    "ALTERNATING_92",
+    "PEAK_100",
+    "PEAK_110",
+    "PEAK_120",
+    "PEAK_145",
+    "SHAPE_LPLP",
+    "SHAPE_LPPL",
+    "SHAPE_PPLL",
+    "RANDOM_0",
+    "RANDOM_1",
+    "RANDOM_2"
+  ],
+  "conditions": [
+    [
+      "D1",
+      0
+    ],
+    [
+      "D1",
+      1
+    ],
+    [
+      "D2",
+      0
+    ],
+    [
+      "D2",
+      1
+    ],
+    [
+      "Q1",
+      0
+    ],
+    [
+      "Q2",
+      0
+    ]
+  ],
+  "arms": {
+    "R": "release_only",
+    "D": "dispatch_only",
+    "RD": "A0"
+  },
+  "eps": 0.01,
+  "eligible": 0.001,
+  "prereg": "publication_plan.md \u00a73.5.13"
+}

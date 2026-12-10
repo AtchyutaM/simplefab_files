@@ -243,3 +243,8 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261206-044235_minifab_step0d` | minifab_step0d | Step 0d: rolling re-selection reaches a median 0.31 of Step 0's hindsight gain; beats RO on 2 of 11; controls ok | 1253 | cpu | 7966d11+dirty |
 | `20261206-050350_minifab_step0e` | minifab_step0e | Step 0e: MPC-S - MPC mean 0.80% of LP, wins 17 of 22; reference diff 5.1e-11; complete | 7584 | cpu | 7966d11+dirty |
 | `20261209-231424_minifab_bench` | minifab_bench | cpu: peak 2,348,838 ticks/s at B=64 (15.01x reference) | 4 | cpu | 7966d11+dirty |
+| `20261209-234617_minifab_env_gate` | minifab_env_gate | agent environment: 16/16 gates | 50 | cpu | 3172a10+dirty |
+| `20261209-234715_minifab_env_gate` | minifab_env_gate | agent environment: 19/19 gates | 128 | cpu | 3172a10+dirty |
+| `20261209-234815_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 102 | cpu | 3172a10+dirty |
+| `20261209-235017_minifab_env_gate` | minifab_env_gate | agent environment: 21/21 gates | 121 | cpu | 3172a10+dirty |
+| `20261209-235254_minifab_step0f` | minifab_step0f | Step 0f: 66 scenarios; SF1 held, SF2 held, SF3 WRONG, SF4 held; SF-R1: releases grow with dial A; design B becomes a level in part 2; complete | 6075 | cpu | 3172a10+dirty |

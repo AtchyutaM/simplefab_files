@@ -124,6 +124,9 @@ def gather() -> Dict[str, Any]:
             "c_share": Mc["predictions"]["MR2"]["value"], "d_share": Md["predictions"]["MN1"]["value"],
             "loo_max": max(T[q]["fixed_loo_loss_pct"] for q in T),
             "loo_arg": max(T, key=lambda q: T[q]["fixed_loo_loss_pct"])}
+    # the agent's environment (2026-12-09): choices, presets, gates, Step 0f — from the code and the runs
+    from tensorfab.minifab import env_doc
+    out["env"] = env_doc.facts()
     if out["rq"]:                              # the test's design error, from its series
         both = both_lose = moved = lower = 0
         for P in out["rq"]["patterns"]:
@@ -629,7 +632,7 @@ def fig_dial_time(d) -> str:
     ratio = a["e"]["dec_s"] / a["c_dec"]
     agent_t = 0.05
     items = [("Agent (target, not yet measured)", agent_t, "bar s4", ' style="opacity:.55"', "target")]
-    for lev, n in DIAL_A:
+    for lev, n in dial_levels(d):
         t = t768 * n / n768
         items.append((f"{lev}: enumeration, {n:,} choices", t, "bar s1", "", "measured" if n == n768 else "scaled"))
         items.append((f"{lev}: over sampled futures", t * ratio, "bar s2", "", "scaled"))
@@ -670,7 +673,7 @@ def diagram_parts(d) -> str:
     cols = [("Part 1 · Validate", "Mini-Fab · 768 rules", "G1 · Jan 3",
              [("Enumeration", "seconds: the answer key"), ("CP-SAT", f"up to {C.CPSAT['rule_budget'] / 60:.0f} min a re-solve"),
               ("Agent", "milliseconds")]),
-            ("Part 2 · Dial A", "same fab · up to 92,160 choices", "G2 · Jan 10",
+            ("Part 2 · Dial A", f"same fab · up to {dict(dial_levels(d))['A2']:,} choices", "G2 · Jan 10",
              [("Enumeration", "minutes to hours"), ("CP-SAT", "unchanged"), ("Agent", "still milliseconds")]),
             ("Part 3 · Dial B", "coupled copies · 2×, 4× the fab", "G3 · Jan 17",
              [("Enumeration", "slower with the fab"), ("CP-SAT", "harder to build and solve"),
@@ -697,7 +700,85 @@ def diagram_parts(d) -> str:
                   wide=True)
 
 
-DIAL_A = [("A0", 768), ("A1", 3072), ("A2", 92160)]
+def dial_levels(d) -> List[Tuple[str, int]]:
+    """Dial A's levels and their sizes, computed by choices.py (via env_doc)."""
+    return [(p["name"], p["combinations"]) for p in d["env"]["presets"] if p["name"] in ("A0", "A1", "A2")]
+
+
+def diagram_config(F) -> str:
+    """What the agent chooses, where each choice applies, when it decides: all three are configuration."""
+    W, H = 900, 318
+    s = [svg_open(W, H, "Three things about the agent are settings: what it chooses, where each choice applies, and "
+                        "when it decides")]
+    a2 = next(p for p in F["presets"] if p["name"] == "A2")
+    cols = [("What it chooses", "a dispatching rule's six settings",
+             [("Dispatch", "priority, min batch, campaign"), ("Release", "look-ahead, WIP cap, quantity"),
+              ("Not chosen", "fixed at a base rule")]),
+            ("Where each choice applies", "the scope of each setting",
+             [("Whole fab", "one value for all machines"), ("Each tool group", ", ".join(F["groups"])),
+              ("Each machine", ", ".join(F["machines"]))]),
+            ("When it decides", "and how long it may think",
+             [("Every n-th shift", f"{F['shifts']} shift starts a month at n = 1"),
+              ("After events", "breakdown, repair, order change"),
+              ("Thinking time", "old settings run meanwhile")])]
+    bw, gx = 262, 42
+    for i, (t, sub, rows) in enumerate(cols):
+        x = 20 + i * (bw + gx)
+        s.append(f'<rect x="{x}" y="20" width="{bw}" height="232" rx="10" class="box-n"/>'
+                 f'<text x="{x + 16}" y="48" class="t-b">{E(t)}</text>'
+                 f'<text x="{x + 16}" y="68" class="t-xs t-mut">{E(sub)}</text>')
+        for j, (name, what) in enumerate(rows):
+            yy = 104 + j * 50
+            s.append(f'<rect x="{x + 16}" y="{yy - 11}" width="10" height="10" rx="2" class="s{4 if i == 0 else 1 if i == 1 else 3}"/>'
+                     f'<text x="{x + 34}" y="{yy - 2}" class="t-s" style="font-weight:600">{E(name)}</text>'
+                     f'<text x="{x + 34}" y="{yy + 15}" class="t-xs">{E(what)}</text>')
+    s.append(f'<text x="20" y="282" class="t-s">One output per setting and scope: at A2 the agent gives '
+             f'{a2["outputs"]} numbers where enumeration scores {a2["combinations"]:,} combinations.</text>'
+             f'<text x="20" y="304" class="t-xs t-mut">The agent\'s output grows with the sum of the options; '
+             f'enumeration grows with their product.</text></svg>')
+    return figure("".join(s), "The environment the agent acts in. Each column is configuration in the code, not a "
+                  "rebuild: the levels of dial A and design B are presets of the same environment.", wide=True)
+
+
+def env_section(d) -> str:
+    F = d["env"]
+    rows = [[p["name"], E(p["what"]), p["heads"], p["outputs"], f"{p['combinations']:,}"] for p in F["presets"]]
+    presets = html_table(["Preset", "The agent chooses", "Heads", "Agent outputs", "Combinations"], rows,
+                         num_cols=(2, 3, 4))
+    m = F["step0f"]
+    if m and "rows" in m:
+        sf = m["SF-R1"]
+        share = sf["overall_median_share_R"]
+        from tensorfab.minifab.step0f import overlap
+        ov = overlap(m)
+        mo = ov["machine"]
+        held = sum(p["held"] for p in m["predictions"].values())
+        s0f = (f"It finished (run <code>{E(F['step0f_run'])}</code>, {E(m['status'])}; {held} of "
+               f"{len(m['predictions'])} predictions held): switching only the release gate captured a median "
+               f"{'n/a' if share is None else f'{share:.2f}'} of the gain of switching both, so {E(sf['outcome'])}. "
+               f"Two things it was not designed to test showed up. The halves overlap rather than split the gain "
+               f"(the two shares add to a median {mo['share_sum_median']:.2f} on machine disruptions): either half "
+               f"alone recovers much of the same gain. And the no-foresight teacher did not get better with more "
+               f"choices: over the 12 dispatch rules alone it beat itself over all 768 in {mo['D_beats_RD']} of "
+               f"{mo['n']} machine-disruption scenarios. That is a caution for dial A: the agent will also be measured "
+               f"against a teacher that plans for failures, not only against rolling enumeration.")
+    else:
+        s0f = f"It is running (run <code>{E(F['step0f_run'] or 'pending')}</code>)."
+    return f"""<h3>What the agent decides, and how it can be changed</h3>
+<p>At each decision the agent sets a dispatching rule, and the rule runs the fab every {F['tick_minutes']}-minute
+tick until the next decision; it never schedules individual lots. The rule has six settings: three for dispatch
+(which step each machine serves first, the furnaces' minimum batch, litho's campaign length) and three for release
+(a look-ahead on orders, a cap on lots in the line, and a quantity per shift). Built on 2026-12-09, the environment
+makes the agent's choices configuration: which settings it gets, for the whole fab, each tool group or each machine,
+and when it decides.</p>
+{diagram_config(F)}
+<div class="scroll">{presets}</div>
+<p>All {F['gates_total']} checks of the environment pass (run <code>{E(F['gate_run'])}</code>): each of the 768
+rules given as data runs exactly like the compiled rule, Step 0c's results replay to the same profit, and random
+per-machine choices with events and thinking time give the same profit in the independent reference simulator.
+<strong>Step 0f</strong> asks which half of the decision carries the gain: switching only the release settings, only
+the dispatch settings, or both. If releases carry at least half, they grow with dial A and design B (release
+quantities) becomes a level of the paper; below a quarter they stay as they are. {s0f}</p>"""
 
 PLAN_TASKS = [  # (lane, label, start, end inclusive); dates from the plan, §3.5.12
     ("Build", "Environment, events, thinking time, dial A", "2026-12-07", "2026-12-13"),
@@ -768,6 +849,7 @@ def fig_gantt(d) -> str:
 
 def agent_section(d) -> str:
     tm, spd = d["timing"], d["speed"]
+    dl = dict(dial_levels(d))
     n_rules = tm["n_rules"]
     cp_min = C.CPSAT["rule_budget"] / 60
     a = d.get("agent0")
@@ -841,9 +923,9 @@ scalability dials test.</p>"""
                     "enumeration's best choice; decision time; profit lost while computing; training cost, once"],
         ["Seeds", "at least 3 training seeds at G1, 5 for the final tables, 2 disruption seeds per test scenario"]])
     dial_a = html_table(["Level", "What can differ", "Choices per decision"], [
-        ["A0", f"one rule: priority × diffusion minimum batch × litho campaign × release gate", f"{DIAL_A[0][1]:,}"],
-        ["A1", "priority per tool group", f"{DIAL_A[1][1]:,}"],
-        ["A2", "priority per machine, minimum batch per furnace, litho campaign length", f"{DIAL_A[2][1]:,}"]],
+        ["A0", f"one rule: priority × diffusion minimum batch × litho campaign × release gate", f"{dl['A0']:,}"],
+        ["A1", "priority per tool group", f"{dl['A1']:,}"],
+        ["A2", "priority per machine, minimum batch per furnace, litho campaign length", f"{dl['A2']:,}"]],
         num_cols=(2,))
     dial_b = html_table(["Level", "Diffusion / implant / litho tools", "Demand"], [
         ["B1", "2 / 2 / 1 (the Mini-Fab)", "as now"], ["B2", "4 / 4 / 2", "×2"], ["B4", "8 / 8 / 4", "×4"],
@@ -873,7 +955,7 @@ scalability dials test.</p>"""
          "rule-only runs are baselines"]])
     return f"""
 <section id="agent"><h2><span class="num">9</span>The reactive agent: plan for the journal paper</h2>
-<p class="eyebrow">Direction set 2026-11-30 · framing and schedule set 2026-12-06 · first measurements run; agent not yet trained</p>
+<p class="eyebrow">Direction set 2026-11-30 · framing and schedule set 2026-12-06 · environment built 2026-12-09; agent not yet trained</p>
 <p>The claim: <strong>an agent trained offline in the exact tensorised fab reacts to every change in the factory at
 once</strong>, because the work of weighing the options was done in training. Enumeration (scoring every rule in the
 simulator) and CP-SAT have to recompute after every change. On the Mini-Fab, where both can be run, they are the
@@ -885,6 +967,7 @@ and the agent still can. Training is paid once, offline.</p>
 {fig_dial_time(d) if a else ""}
 <h3>The architecture</h3>
 {diagram_agent(d)}
+{env_section(d)}
 <h3>What the tensorised simulator makes possible</h3>
 <div class="card-row">{card_html}</div>
 <h3>The experiment: disruption and response</h3>
