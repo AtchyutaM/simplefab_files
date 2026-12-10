@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -24,7 +25,8 @@ import numpy as np
 from minifab.config import DEMAND_PATTERNS, E_CAPACITY_PER_SHIFT_PM_OFF, SHIFTS_PER_WEEK, make_demand_config
 from tensorfab.logbook import RUNS_DIR
 
-VAULT = Path("/Users/mab/PersonalNotes/PersonalNotes/Research/RL project/MiniFab")
+# The research vault exists on the Mac only; another machine sets MINIFAB_VAULT or passes --out (HANDOFF.md).
+VAULT = Path(os.environ.get("MINIFAB_VAULT", "/Users/mab/PersonalNotes/PersonalNotes/Research/RL project/MiniFab"))
 NOTE = "Demand problem write-up.md"
 
 # --------------------------------------------------------------------------------------

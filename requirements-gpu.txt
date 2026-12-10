@@ -1,0 +1,8 @@
+# Mini-Fab / tensorfab on the RTX 4080 machine, inside WSL2 Ubuntu (never native Windows: JAX has no official
+# CUDA wheels there). Versions match the Mac's .venv on 2026-12-09, so both machines run the same code paths.
+# SimpleFab's PPO stack (torch, stable-baselines3) is not needed for Mini-Fab and is left out.
+# If the driver is too old for the cuda12 wheels, update the Windows NVIDIA driver; never install one inside WSL.
+numpy==2.4.4
+jax[cuda12]==0.11.0
+ortools==9.15.6755
+matplotlib==3.10.9

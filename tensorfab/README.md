@@ -548,6 +548,10 @@ worth the debugging time.
 
 ### 5.3 Setup steps
 
+> **2026-12-09:** for Mini-Fab use `bash scripts/setup_wsl_gpu.sh` with the pinned `requirements-gpu.txt`, and the
+> first-run checklist in [`HANDOFF.md`](../HANDOFF.md) (Mini-Fab gates, `tensorfab.minifab.bench`,
+> `rule_timing`). The steps below are the SimpleFab-era originals.
+
 ```powershell
 # 1. In Windows PowerShell (admin), install WSL2 + Ubuntu:
 wsl --install -d Ubuntu

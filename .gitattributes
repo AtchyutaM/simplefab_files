@@ -1,0 +1,2 @@
+# The run journal is append-only and written on two machines (HANDOFF.md): merge by keeping both sides' lines.
+tensorfab/EXPERIMENTS.md merge=union

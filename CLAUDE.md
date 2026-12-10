@@ -101,6 +101,12 @@ python -m tensorfab.minifab.explainer --out page.html      # regenerate the illu
 Working rules: pre-register predictions and stop rules before a run; log every run via `tensorfab/logbook.py`; run
 CP-SAT, LP and timing runs alone; never hand-type numbers into deliverables.
 
+## Two machines (since 2026-12-09)
+Code is developed on a Mac (JAX on CPU); GPU runs and agent training happen on an RTX 4080 PC under WSL2
+(`requirements-gpu.txt`, `scripts/setup_wsl_gpu.sh`). The sessions on the two machines talk through git:
+**read [`HANDOFF.md`](HANDOFF.md)** for roles, sync rules, the PC's first-run checklist, files in progress and the
+latest messages. The research vault exists on the Mac only.
+
 ## Saved Models
 - `output_data_1p/models/ppo_fab_1p_policy.zip` — Latest trained model (Alternating 89%)
 - `output_data_1p/models/ppo_fab_1p_policy_no_wip_cost.zip` — Uniform 50% model without WIP costs

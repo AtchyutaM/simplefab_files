@@ -1,0 +1,9 @@
+=== run 20261209-231424_minifab_bench ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"batches": [1, 64], "rate": 6.36, "pm": "off", "repeats": 1}
+backend cpu  ·  43,200 ticks  ·  release 6.36/shift  ·  PM off
+reference (Python, one run)     0.276 s          156,529 ticks/s
+tensor  B=1       compile+run   0.25 s   run   0.067 s          646,169 ticks/s        4.1x reference
+tensor  B=64      compile+run   1.34 s   run   1.177 s        2,348,838 ticks/s       15.0x reference
+>>> cpu: peak 2,348,838 ticks/s at B=64 (15.01x reference)
+=== done in 3.5s ===

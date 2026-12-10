@@ -1,0 +1,9 @@
+{
+  "batches": [
+    1,
+    64
+  ],
+  "rate": 6.36,
+  "pm": "off",
+  "repeats": 1
+}

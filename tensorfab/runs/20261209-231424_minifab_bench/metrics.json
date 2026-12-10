@@ -1,0 +1,27 @@
+{
+  "backend": "cpu",
+  "reference_s": 0.276,
+  "horizon": 43200,
+  "rows": [
+    {
+      "B": 1,
+      "compile_plus_run_s": 0.2489,
+      "run_s": 0.06686,
+      "ticks_per_s": 646169,
+      "x_reference": 4.13
+    },
+    {
+      "B": 64,
+      "compile_plus_run_s": 1.3429,
+      "run_s": 1.17709,
+      "ticks_per_s": 2348838,
+      "x_reference": 15.01
+    }
+  ],
+  "load": {
+    "load_mean": 2.23,
+    "load_max": 2.23,
+    "samples": 1,
+    "cpus": 18
+  }
+}
