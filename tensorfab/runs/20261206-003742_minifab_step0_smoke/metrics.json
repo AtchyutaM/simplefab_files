@@ -1,0 +1,251 @@
+{
+  "results": {
+    "UNIFORM": {
+      "m1": "lbfs-mb1-L0-N15",
+      "m1_profit": 19017.284,
+      "m3": [
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12"
+      ],
+      "m3_profit": 19027.581000000002,
+      "m3_history": [
+        {
+          "sweep": 1,
+          "changed": 4,
+          "profit": 19027.581000000002,
+          "wall_s": 7.3
+        }
+      ],
+      "m4": [
+        "fbfs-mb2-N9",
+        "lbfs-mb1-L0-N12",
+        "fbfs-mb1-camp6-N9",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb1-L0-N12",
+        "lbfs-mb3-N6",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-N9",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-N6",
+        "lbfs-mb1-N6",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-N9",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-N12",
+        "lbfs-mb3-camp6-N6",
+        "lbfs-mb3-N6",
+        "lbfs-mb1-N6",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-N9",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-N9",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb3-camp6-L0-N12",
+        "lbfs-mb2-camp6-L0"
+      ],
+      "m4_profit": 19030.624000000003,
+      "m4_history": [
+        {
+          "sweep": 1,
+          "changed": 15,
+          "profit": 19030.624000000003,
+          "wall_s": 65.2
+        }
+      ],
+      "n_rules_m4": 10,
+      "wall_s": {
+        "grid_c1": 17.6,
+        "week": 7.5,
+        "shift": 65.7,
+        "reference": 0.2
+      },
+      "m2_in": "lbfs-mb1-L0-N15",
+      "m2_in_profit": 19017.284,
+      "m2_loo": "lbfs-mb1-L0-N6",
+      "m2_loo_profit": -1435.515499999999
+    },
+    "UNIFORM_50": {
+      "m1": "lbfs-mb1-L0-N6",
+      "m1_profit": 10714.4665,
+      "m3": [
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6"
+      ],
+      "m3_profit": 10714.4665,
+      "m3_history": [
+        {
+          "sweep": 1,
+          "changed": 0,
+          "profit": 10714.4665,
+          "wall_s": 6.7
+        }
+      ],
+      "m4": [
+        "lbfs-mb1-N9",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb2-L0",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb2-N6",
+        "lbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb2-L0",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb2-N6",
+        "lbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb2-L0",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb2-N6",
+        "lbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "fbfs-mb2-N6",
+        "fbfs-mb2-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb2-L0",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6",
+        "lbfs-mb1-L0-N6"
+      ],
+      "m4_profit": 10716.229500000001,
+      "m4_history": [
+        {
+          "sweep": 1,
+          "changed": 32,
+          "profit": 10716.229500000001,
+          "wall_s": 66.6
+        }
+      ],
+      "n_rules_m4": 5,
+      "wall_s": {
+        "grid_c1": 17.1,
+        "week": 7.0,
+        "shift": 66.9,
+        "reference": 0.2
+      },
+      "m2_in": "lbfs-mb1-L0-N15",
+      "m2_in_profit": 10697.534,
+      "m2_loo": "lbfs-mb1-L0-N15",
+      "m2_loo_profit": 10697.534
+    }
+  },
+  "controls": {
+    "c0": {},
+    "c1": {
+      "UNIFORM": 0.0,
+      "UNIFORM_50": 0.0
+    },
+    "c2": {
+      "UNIFORM": {
+        "reference": {
+          "m1": 19017.284,
+          "m3": 19027.581000000002,
+          "m4": 19030.624
+        },
+        "tensor": {
+          "m1": 19017.284,
+          "m3": 19027.581000000002,
+          "m4": 19030.624000000003
+        },
+        "abs_diff": {
+          "m1": 0.0,
+          "m3": 0.0,
+          "m4": 3.637978807091713e-12
+        },
+        "ok": true
+      },
+      "UNIFORM_50": {
+        "reference": {
+          "m1": 10714.466500000002,
+          "m3": 10714.466500000002,
+          "m4": 10716.229500000001
+        },
+        "tensor": {
+          "m1": 10714.4665,
+          "m3": 10714.4665,
+          "m4": 10716.229500000001
+        },
+        "abs_diff": {
+          "m1": 1.8189894035458565e-12,
+          "m3": 1.8189894035458565e-12,
+          "m4": 0.0
+        },
+        "ok": true
+      }
+    }
+  },
+  "c2_all_ok": true,
+  "load": {
+    "load_mean": 3.91,
+    "load_max": 5.46,
+    "samples": 37,
+    "cpus": 18
+  },
+  "status": "smoke"
+}

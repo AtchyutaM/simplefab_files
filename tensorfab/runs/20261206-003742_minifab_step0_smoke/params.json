@@ -1,0 +1,14 @@
+{
+  "patterns": [
+    "UNIFORM",
+    "UNIFORM_50"
+  ],
+  "warmup_shifts": 14,
+  "week_sweeps": 1,
+  "shift_sweeps": 1,
+  "eps": 0.01,
+  "n_rules": 768,
+  "ro_run": "20261115-121225_minifab_release_opt",
+  "smoke": true,
+  "prereg": "publication_plan.md \u00a73.5.7 (2026-12-06 00:35 MST)"
+}

@@ -1,0 +1,7 @@
+=== run 20261206-005408_minifab_step0b_smoke ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+  UNIFORM D1 seed 0: done in 91 s; 15 repairs; reference diff 0.0e+00; same opening state True
+  UNIFORM D2 seed 0: done in 86 s; 5 repairs; reference diff 3.6e-12; same opening state True
+  UNIFORM Q1 seed 0: done in 150 s; 0 repairs; reference diff 0.0e+00; same opening state True
+>>> Step 0b SMOKE (UNIFORM): wall D1 91 s, D2 86 s, Q1 150 s
+=== done in 333.5s ===

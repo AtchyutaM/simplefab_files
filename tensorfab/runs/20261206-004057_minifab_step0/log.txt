@@ -1,0 +1,91 @@
+=== run 20261206-004057_minifab_step0 ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL", "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"], "warmup_shifts": 14, "week_sweeps": 4, "shift_sweeps": 3, "eps": 0.01, "n_rules": 768, "ro_run": "20261115-121225_minifab_release_opt", "smoke": false, "prereg": "publication_plan.md \u00a73.5.7 (2026-12-06 00:35 MST)"}
+ALTERNATING_92: grid + C1 in 18 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 3 segment(s) changed, 7 s
+    week sweep 2: 1 segment(s) changed, 7 s
+    week sweep 3: 0 segment(s) changed, 7 s
+    shift sweep 1: 23 segment(s) changed, 67 s
+    shift sweep 2: 5 segment(s) changed, 64 s
+    shift sweep 3: 2 segment(s) changed, 62 s
+  ALTERNATING_92: week search 21 s, shift search 193 s; C2 max diff 7.28e-12 (ok)
+PEAK_100: grid + C1 in 17 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 4 segment(s) changed, 7 s
+    week sweep 2: 2 segment(s) changed, 7 s
+    week sweep 3: 1 segment(s) changed, 7 s
+    week sweep 4: 1 segment(s) changed, 7 s
+    shift sweep 1: 12 segment(s) changed, 67 s
+    shift sweep 2: 7 segment(s) changed, 65 s
+    shift sweep 3: 6 segment(s) changed, 64 s
+  PEAK_100: week search 29 s, shift search 197 s; C2 max diff 0.00e+00 (ok)
+PEAK_110: grid + C1 in 17 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 4 segment(s) changed, 7 s
+    week sweep 2: 0 segment(s) changed, 7 s
+    shift sweep 1: 24 segment(s) changed, 70 s
+    shift sweep 2: 0 segment(s) changed, 65 s
+  PEAK_110: week search 14 s, shift search 136 s; C2 max diff 3.64e-12 (ok)
+PEAK_120: grid + C1 in 18 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 3 segment(s) changed, 8 s
+    week sweep 2: 0 segment(s) changed, 8 s
+    shift sweep 1: 19 segment(s) changed, 81 s
+    shift sweep 2: 4 segment(s) changed, 73 s
+    shift sweep 3: 2 segment(s) changed, 72 s
+  PEAK_120: week search 17 s, shift search 228 s; C2 max diff 3.64e-12 (ok)
+PEAK_145: grid + C1 in 19 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 4 segment(s) changed, 9 s
+    week sweep 2: 2 segment(s) changed, 8 s
+    week sweep 3: 1 segment(s) changed, 8 s
+    week sweep 4: 0 segment(s) changed, 8 s
+    shift sweep 1: 30 segment(s) changed, 80 s
+    shift sweep 2: 3 segment(s) changed, 75 s
+    shift sweep 3: 1 segment(s) changed, 64 s
+  PEAK_145: week search 33 s, shift search 220 s; C2 max diff 4.00e-11 (ok)
+SHAPE_LPLP: grid + C1 in 17 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 3 segment(s) changed, 7 s
+    week sweep 2: 3 segment(s) changed, 7 s
+    week sweep 3: 3 segment(s) changed, 7 s
+    week sweep 4: 0 segment(s) changed, 7 s
+    shift sweep 1: 29 segment(s) changed, 69 s
+    shift sweep 2: 2 segment(s) changed, 65 s
+    shift sweep 3: 1 segment(s) changed, 69 s
+  SHAPE_LPLP: week search 28 s, shift search 204 s; C2 max diff 1.09e-11 (ok)
+SHAPE_LPPL: grid + C1 in 19 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 3 segment(s) changed, 8 s
+    week sweep 2: 1 segment(s) changed, 8 s
+    week sweep 3: 0 segment(s) changed, 8 s
+    shift sweep 1: 19 segment(s) changed, 70 s
+    shift sweep 2: 10 segment(s) changed, 64 s
+    shift sweep 3: 5 segment(s) changed, 62 s
+  SHAPE_LPPL: week search 24 s, shift search 197 s; C2 max diff 1.09e-11 (ok)
+SHAPE_PPLL: grid + C1 in 17 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 3 segment(s) changed, 7 s
+    week sweep 2: 0 segment(s) changed, 7 s
+    shift sweep 1: 15 segment(s) changed, 66 s
+    shift sweep 2: 5 segment(s) changed, 63 s
+    shift sweep 3: 5 segment(s) changed, 62 s
+  SHAPE_PPLL: week search 14 s, shift search 193 s; C2 max diff 8.00e-11 (ok)
+RANDOM_0: grid + C1 in 17 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 4 segment(s) changed, 7 s
+    week sweep 2: 1 segment(s) changed, 7 s
+    week sweep 3: 0 segment(s) changed, 7 s
+    shift sweep 1: 26 segment(s) changed, 68 s
+    shift sweep 2: 15 segment(s) changed, 65 s
+    shift sweep 3: 3 segment(s) changed, 62 s
+  RANDOM_0: week search 21 s, shift search 197 s; C2 max diff 3.64e-12 (ok)
+RANDOM_1: grid + C1 in 17 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 3 segment(s) changed, 7 s
+    week sweep 2: 0 segment(s) changed, 7 s
+    shift sweep 1: 21 segment(s) changed, 66 s
+    shift sweep 2: 4 segment(s) changed, 63 s
+    shift sweep 3: 0 segment(s) changed, 62 s
+  RANDOM_1: week search 14 s, shift search 192 s; C2 max diff 3.64e-12 (ok)
+RANDOM_2: grid + C1 in 17 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 3 segment(s) changed, 7 s
+    week sweep 2: 1 segment(s) changed, 7 s
+    week sweep 3: 0 segment(s) changed, 7 s
+    shift sweep 1: 14 segment(s) changed, 66 s
+    shift sweep 2: 8 segment(s) changed, 63 s
+    shift sweep 3: 2 segment(s) changed, 62 s
+  RANDOM_2: week search 21 s, shift search 192 s; C2 max diff 3.64e-12 (ok)
+>>> Step 0: fixed-rule loss median 0.49% of LP (LOO 1.61%); shift-switching gain median 1.01%; beats RO on 10/11; held ['VC2', 'VC3', 'VC4', 'VC5', 'VC6'], wrong ['VC1']; R1 negligible=False, R2 design A first
+=== done in 2579.3s ===

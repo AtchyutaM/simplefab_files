@@ -1,0 +1,6 @@
+=== run 20261206-010339_minifab_step0c_smoke ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["UNIFORM"], "conditions": [["D1", 0]], "exp_rep": {"C": 84, "D": 84, "E": 96}, "eps": 0.01, "prereg": "publication_plan.md \u00a73.5.9"}
+  UNIFORM D1 seed 0: 127 s, 14 switches, 15 repairs, reference diff 3.6e-12
+>>> Step 0c SMOKE: 1 scenarios; reference diff 3.6e-12
+=== done in 134.0s ===

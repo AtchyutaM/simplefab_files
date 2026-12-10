@@ -1,0 +1,49 @@
+=== run 20261206-031055_minifab_step0c ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL", "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"], "conditions": [["D1", 0], ["D1", 1], ["D2", 0], ["D2", 1]], "exp_rep": {"C": 84, "D": 84, "E": 96}, "eps": 0.01, "prereg": "publication_plan.md \u00a73.5.9"}
+  ALTERNATING_92 D1 seed 0: 115 s, 12 switches, 16 repairs, reference diff 3.6e-11
+  ALTERNATING_92 D1 seed 1: 110 s, 11 switches, 14 repairs, reference diff 1.8e-11
+  ALTERNATING_92 D2 seed 0: 108 s, 2 switches, 2 repairs, reference diff 1.8e-11
+  ALTERNATING_92 D2 seed 1: 110 s, 11 switches, 5 repairs, reference diff 0.0e+00
+  PEAK_100 D1 seed 0: 113 s, 19 switches, 14 repairs, reference diff 3.6e-12
+  PEAK_100 D1 seed 1: 108 s, 15 switches, 14 repairs, reference diff 0.0e+00
+  PEAK_100 D2 seed 0: 109 s, 22 switches, 7 repairs, reference diff 3.6e-12
+  PEAK_100 D2 seed 1: 108 s, 3 switches, 1 repairs, reference diff 3.6e-12
+  PEAK_110 D1 seed 0: 116 s, 13 switches, 15 repairs, reference diff 3.6e-12
+  PEAK_110 D1 seed 1: 111 s, 6 switches, 14 repairs, reference diff 3.6e-12
+  PEAK_110 D2 seed 0: 111 s, 6 switches, 3 repairs, reference diff 3.6e-12
+  PEAK_110 D2 seed 1: 111 s, 13 switches, 4 repairs, reference diff 0.0e+00
+  PEAK_120 D1 seed 0: 116 s, 13 switches, 15 repairs, reference diff 3.6e-12
+  PEAK_120 D1 seed 1: 111 s, 8 switches, 14 repairs, reference diff 3.6e-12
+  PEAK_120 D2 seed 0: 111 s, 6 switches, 4 repairs, reference diff 7.3e-12
+  PEAK_120 D2 seed 1: 112 s, 10 switches, 6 repairs, reference diff 0.0e+00
+  PEAK_145 D1 seed 0: 116 s, 16 switches, 13 repairs, reference diff 2.2e-11
+  PEAK_145 D1 seed 1: 111 s, 18 switches, 14 repairs, reference diff 4.0e-11
+  PEAK_145 D2 seed 0: 110 s, 13 switches, 3 repairs, reference diff 1.5e-11
+  PEAK_145 D2 seed 1: 111 s, 10 switches, 4 repairs, reference diff 1.8e-11
+  SHAPE_LPLP D1 seed 0: 116 s, 14 switches, 13 repairs, reference diff 7.3e-12
+  SHAPE_LPLP D1 seed 1: 111 s, 17 switches, 13 repairs, reference diff 3.6e-12
+  SHAPE_LPLP D2 seed 0: 110 s, 10 switches, 4 repairs, reference diff 0.0e+00
+  SHAPE_LPLP D2 seed 1: 112 s, 15 switches, 1 repairs, reference diff 0.0e+00
+  SHAPE_LPPL D1 seed 0: 115 s, 16 switches, 14 repairs, reference diff 7.3e-12
+  SHAPE_LPPL D1 seed 1: 111 s, 19 switches, 16 repairs, reference diff 3.6e-12
+  SHAPE_LPPL D2 seed 0: 109 s, 14 switches, 4 repairs, reference diff 0.0e+00
+  SHAPE_LPPL D2 seed 1: 109 s, 16 switches, 4 repairs, reference diff 3.6e-12
+  SHAPE_PPLL D1 seed 0: 116 s, 16 switches, 14 repairs, reference diff 7.3e-12
+  SHAPE_PPLL D1 seed 1: 111 s, 17 switches, 15 repairs, reference diff 1.5e-11
+  SHAPE_PPLL D2 seed 0: 111 s, 16 switches, 5 repairs, reference diff 2.5e-11
+  SHAPE_PPLL D2 seed 1: 110 s, 19 switches, 4 repairs, reference diff 4.4e-11
+  RANDOM_0 D1 seed 0: 115 s, 20 switches, 15 repairs, reference diff 3.6e-12
+  RANDOM_0 D1 seed 1: 111 s, 17 switches, 15 repairs, reference diff 3.6e-12
+  RANDOM_0 D2 seed 0: 110 s, 12 switches, 3 repairs, reference diff 3.6e-12
+  RANDOM_0 D2 seed 1: 111 s, 11 switches, 3 repairs, reference diff 3.6e-12
+  RANDOM_1 D1 seed 0: 117 s, 16 switches, 16 repairs, reference diff 3.6e-12
+  RANDOM_1 D1 seed 1: 111 s, 16 switches, 16 repairs, reference diff 0.0e+00
+  RANDOM_1 D2 seed 0: 112 s, 18 switches, 3 repairs, reference diff 0.0e+00
+  RANDOM_1 D2 seed 1: 111 s, 16 switches, 6 repairs, reference diff 3.6e-12
+  RANDOM_2 D1 seed 0: 115 s, 14 switches, 14 repairs, reference diff 0.0e+00
+  RANDOM_2 D1 seed 1: 110 s, 9 switches, 12 repairs, reference diff 3.6e-12
+  RANDOM_2 D2 seed 0: 110 s, 9 switches, 8 repairs, reference diff 1.1e-11
+  RANDOM_2 D2 seed 1: 110 s, 16 switches, 7 repairs, reference diff 3.6e-12
+>>> Step 0c: 44 scenarios; reference diff 4.4e-11
+=== done in 4913.7s ===

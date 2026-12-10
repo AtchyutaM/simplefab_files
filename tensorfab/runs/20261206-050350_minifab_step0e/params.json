@@ -1,0 +1,29 @@
+{
+  "patterns": [
+    "ALTERNATING_92",
+    "PEAK_100",
+    "PEAK_110",
+    "PEAK_120",
+    "PEAK_145",
+    "SHAPE_LPLP",
+    "SHAPE_LPPL",
+    "SHAPE_PPLL",
+    "RANDOM_0",
+    "RANDOM_1",
+    "RANDOM_2"
+  ],
+  "conditions": [
+    [
+      "D1",
+      0
+    ],
+    [
+      "D2",
+      0
+    ]
+  ],
+  "K": 4,
+  "eps": 0.01,
+  "step0c_run": "20261206-031055_minifab_step0c",
+  "prereg": "publication_plan.md \u00a73.5.11"
+}

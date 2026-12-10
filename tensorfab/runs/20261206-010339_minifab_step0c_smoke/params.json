@@ -1,0 +1,18 @@
+{
+  "patterns": [
+    "UNIFORM"
+  ],
+  "conditions": [
+    [
+      "D1",
+      0
+    ]
+  ],
+  "exp_rep": {
+    "C": 84,
+    "D": 84,
+    "E": 96
+  },
+  "eps": 0.01,
+  "prereg": "publication_plan.md \u00a73.5.9"
+}

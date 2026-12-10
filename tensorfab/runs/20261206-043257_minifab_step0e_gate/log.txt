@@ -1,0 +1,8 @@
+=== run 20261206-043257_minifab_step0e_gate ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"K": 4}
+MS-C1 K=1 nominal vs Step 0c MPC on UNIFORM D2 seed 0: $18,914.20 vs $18,914.20, diff 0.0e+00, same choices True
+MS-C2 sampler: D1 TTF mean 600.4 (expect 600.0), repair 83.98 (expect 84.0); D2 outages per window 3.98 (expect 4.00)
+timing: MPC 111 s, MPC-S (K=4) 348 s per scenario; MPC-S reference diff 0.0e+00; MPC-S - MPC $71 (UNIFORM, not a test pattern)
+>>> Step 0e gate: PASS; MPC-S 348 s per scenario
+=== done in 577.4s ===

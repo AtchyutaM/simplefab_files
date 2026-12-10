@@ -1,0 +1,18 @@
+=== run 20261206-005151_minifab_step0b_gate ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+DR-C1 empty script vs plain rule, 768 rules on UNIFORM_50: max diff $0.00e+00
+DR-C2 UNIFORM_50 case 0: tensor $8,643.7080 reference $8,643.7080 diff 3.46e-11; 15 repairs in the reference
+  mutation (reference ignores disruptions): diff $25.12 (caught)
+DR-C2 UNIFORM_50 case 1: tensor $7,800.0760 reference $7,800.0760 diff 1.46e-11; 17 repairs in the reference
+DR-C2 UNIFORM_50 case 2 (book change): tensor $8,396.1597 reference $8,396.1597 diff 1.96e-10; 14 repairs in the reference
+DR-C2 ALTERNATING_50 case 0: tensor $6,643.2747 reference $6,643.2747 diff 4.37e-11; 20 repairs in the reference
+  mutation (reference ignores disruptions): diff $367.37 (caught)
+DR-C2 ALTERNATING_50 case 1: tensor $8,280.6502 reference $8,280.6502 diff 2.55e-11; 18 repairs in the reference
+DR-C2 ALTERNATING_50 case 2 (book change): tensor $7,959.8113 reference $7,959.8113 diff 2.13e-10; 16 repairs in the reference
+DR-C2 UNIFORM case 0: tensor $16,800.2970 reference $16,800.2970 diff 1.46e-11; 20 repairs in the reference
+  mutation (reference ignores disruptions): diff $2,147.95 (caught)
+DR-C2 UNIFORM case 1: tensor $18,697.0700 reference $18,697.0700 diff 0.00e+00; 18 repairs in the reference
+DR-C2 UNIFORM case 2 (book change): tensor $16,085.0720 reference $16,085.0720 diff 7.28e-12; 21 repairs in the reference
+DR-C2: 9 cases, 159 repairs, worst diff 2.13e-10
+>>> Step 0b gate: DR-C1 0.0e+00, DR-C2 worst 2.1e-10 over 9 cases (159 repairs); PASS
+=== done in 130.5s ===

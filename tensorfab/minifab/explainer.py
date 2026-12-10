@@ -112,6 +112,18 @@ def gather() -> Dict[str, Any]:
     pk = metrics(sp_run)["peak"]
     out["speed"] = {"run": sp_run, "main": float(pk["baseline"]), "fast": float(max(pk.values())),
                     "fast_name": max(pk, key=pk.get), "window": int(out["n_shifts"] * sp.shift_ticks)}
+    # the agent's first measurements (Steps 0-0e, 2026-12-06), read through the go/no-go generator
+    from tensorfab.minifab import go_nogo as GN
+    runs = {k: GN.latest(f"minifab_{k}") for k in ("step0", "step0b", "step0c", "step0d", "step0e")}
+    if all(runs.values()) and "rows" in GN.M(runs["step0e"]):
+        Mc, Md, Me, T = GN.M(runs["step0c"]), GN.M(runs["step0d"]), GN.M(runs["step0e"]), GN.M(runs["step0"])["table"]
+        out["agent0"] = {
+            "runs": runs, "ladder": GN.ladder(*runs.values()), "e": GN._e_stats(Me), "e_wins": Me["wins"],
+            "e_n": Me["n"], "K": json.loads((GN.RUNS_DIR / runs["step0e"] / "params.json").read_text())["K"],
+            "c_dec": float(np.mean([r["wall_s"] / len(r["seq"]) for r in Mc["results"].values()])),
+            "c_share": Mc["predictions"]["MR2"]["value"], "d_share": Md["predictions"]["MN1"]["value"],
+            "loo_max": max(T[q]["fixed_loo_loss_pct"] for q in T),
+            "loo_arg": max(T, key=lambda q: T[q]["fixed_loo_loss_pct"])}
     if out["rq"]:                              # the test's design error, from its series
         both = both_lose = moved = lower = 0
         for P in out["rq"]["patterns"]:
@@ -473,205 +485,431 @@ def diagram_rq() -> str:
 def diagram_agent(d) -> str:
     sp = d["sp"]
     W, H = 900, 350
-    s = [svg_open(W, H, "The proposed agent: once per shift it reads the demand and the fab's state, sets the lots to "
-                        "release and picks a rule; the tensorised fab runs the shift and returns its profit"), ARROW("ar9")]
+    s = [svg_open(W, H, "The agent: at every shift and every disruption it reads the demand and the fab's state and "
+                        "picks a rule; the tensorised fab runs it and returns the profit"), ARROW("ar9")]
     box = lambda x, y, w, h, extra="": f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" class="box-n"{extra}/>'
     # inputs
     s.append(box(20, 36, 200, 62) + '<text x="120" y="61" class="t-c t-b">Demand signal</text>'
              '<text x="120" y="80" class="t-c t-xs">orders for the coming weeks</text>')
     s.append(box(20, 118, 200, 84) + '<text x="120" y="143" class="t-c t-b">Fab state</text>'
-             '<text x="120" y="161" class="t-c t-xs">lots at each step, machines busy</text>'
-             '<text x="120" y="176" class="t-c t-xs">or down, litho\'s set-up, stock,</text>'
-             '<text x="120" y="191" class="t-c t-xs">backlog</text>')
+             '<text x="120" y="161" class="t-c t-xs">lots at each step, machines up or</text>'
+             '<text x="120" y="176" class="t-c t-xs">down and their running clocks,</text>'
+             '<text x="120" y="191" class="t-c t-xs">litho\'s set-up, stock, backlog</text>')
     s.append('<line x1="220" y1="67" x2="266" y2="100" class="ln" marker-end="url(#ar9)"/>'
              '<line x1="220" y1="160" x2="266" y2="140" class="ln" marker-end="url(#ar9)"/>')
     # the agent
     s.append(box(270, 60, 250, 120, ' style="stroke:var(--accent);stroke-width:2"') +
              '<text x="395" y="92" class="t-c t-b">Agent</text>'
              '<text x="395" y="112" class="t-c t-xs">a small neural network</text>'
-             f'<text x="395" y="130" class="t-c t-xs">decides once per {d["shift_h"]:.0f}-hour shift</text>'
-             f'<text x="395" y="148" class="t-c t-xs">({d["n_shifts"]} decisions in four weeks)</text>')
+             f'<text x="395" y="130" class="t-c t-xs">decides every {d["shift_h"]:.0f}-hour shift</text>'
+             '<text x="395" y="148" class="t-c t-xs">and at once after any disruption</text>')
     # outputs
-    s.append(box(580, 40, 300, 54) + '<text x="730" y="63" class="t-c t-b">Lots to release this shift</text>'
-             '<text x="730" y="81" class="t-c t-xs">how much work enters the line</text>')
-    s.append(box(580, 118, 300, 66) + '<text x="730" y="141" class="t-c t-b">Which rule runs the machines</text>'
-             f'<text x="730" y="159" class="t-c t-xs">a library of {d["n_dispatch"]} dispatch rules × '
-             f'{d["n_gates"]} release gates</text>'
-             f'<text x="730" y="174" class="t-c t-xs">= {d["n_dispatch"] * d["n_gates"]} rules</text>')
+    s.append(box(580, 40, 300, 54) + '<text x="730" y="63" class="t-c t-b">Which rule runs the machines</text>'
+             f'<text x="730" y="81" class="t-c t-xs">{d["n_dispatch"]} dispatch settings × {d["n_gates"]} release gates '
+             f'= {d["n_dispatch"] * d["n_gates"]} rules</text>')
+    s.append(box(580, 118, 300, 66) + '<text x="730" y="141" class="t-c t-b">Larger choice sets (dial A)</text>'
+             '<text x="730" y="159" class="t-c t-xs">settings per tool group or per machine,</text>'
+             '<text x="730" y="174" class="t-c t-xs">too many to score one by one</text>')
     s.append('<line x1="520" y1="96" x2="576" y2="70" class="ln" marker-end="url(#ar9)"/>'
-             '<line x1="520" y1="140" x2="576" y2="150" class="ln" marker-end="url(#ar9)"/>')
+             '<line x1="520" y1="140" x2="576" y2="150" class="ln dash" marker-end="url(#ar9)"/>')
     # the tensorised fab
     s.append(box(270, 236, 610, 70, ' style="stroke:var(--s4);stroke-width:2"') +
              '<text x="575" y="260" class="t-c t-b">Tensorised Mini-Fab</text>'
              f'<text x="575" y="279" class="t-c t-xs">thousands of fabs in lockstep · {sp.shift_ticks} five-minute ticks '
-             'per decision · the chosen rule</text>'
-             '<text x="575" y="294" class="t-c t-xs">dispatches every tick · outages and demand changes sampled per fab</text>')
+             'per shift · the chosen rule</text>'
+             '<text x="575" y="294" class="t-c t-xs">dispatches every tick · breakdowns and order changes drawn per fab</text>')
     s.append('<line x1="730" y1="184" x2="730" y2="232" class="ln" marker-end="url(#ar9)"/>')
     s.append('<line x1="395" y1="236" x2="395" y2="184" class="ln" marker-end="url(#ar9)"/>'
-             '<text x="403" y="214" class="t-xs">reward: the profit earned this shift, exact</text>')
+             '<text x="403" y="214" class="t-xs">reward: the profit earned, exact</text>')
     s.append('<path d="M270,271 L120,271 L120,206" class="ln dash" marker-end="url(#ar9)"/>'
-             '<text x="128" y="262" class="t-xs t-mut">the next shift\'s state</text>')
-    s.append('<text x="20" y="336" class="t-xs t-mut">Training: first copy the best rule, the optimised release plans and '
-             'CP-SAT\'s schedules (warm start), then improve by trial and error (PPO), all inside the tensorised fab.</text>')
+             '<text x="128" y="262" class="t-xs t-mut">the next state</text>')
+    s.append('<text x="20" y="336" class="t-xs t-mut">Training, offline: imitate enumeration\'s scores where they are cheap '
+             '(warm start), then improve by trial and error (PPO) inside the tensorised fab.</text>')
     s.append("</svg>")
-    return figure("".join(s), "The proposed architecture (not built yet). The agent never schedules a machine directly: a "
-                  "rule from the library does, every 5 minutes, so a wrong choice costs profit but cannot leave the line "
-                  "in an impossible state.", wide=True)
+    return figure("".join(s), "The architecture (not built yet). The agent never schedules a machine directly: a rule "
+                  "does, every 5 minutes, so a wrong choice costs profit but cannot leave the line in an impossible "
+                  "state. All the weighing of options happens in training; in the factory a decision is one network "
+                  "evaluation.", wide=True)
 
 
 def diagram_response(d) -> str:
     cp_min = C.CPSAT["rule_budget"] / 60
-    W, H = 900, 250
-    s = [svg_open(W, H, "What happens after a disruption: the agent reacts at its next decision, rolling CP-SAT runs the "
-                        "old schedule while it re-solves, and a fixed plan never re-plans")]
+    W, H = 900, 300
+    s = [svg_open(W, H, "What happens after a disruption: the agent reacts at once, enumeration and rolling CP-SAT "
+                        "keep the old decision running while they compute, a fixed rule never re-plans")]
     x0, ev, x1 = 190, 330, 880
-    s.append(f'<line x1="{x0}" y1="214" x2="{x1}" y2="214" class="axis"/>'
-             f'<text x="{x1}" y="232" class="t-r t-xs t-mut">time →</text>'
-             f'<line x1="{ev}" y1="22" x2="{ev}" y2="214" class="req"/>'
-             f'<text x="{ev + 6}" y="30" class="t-xs t-warn">disruption: litho goes down, or an order changes</text>')
-    lanes = [("Agent", 62, "s4"), ("Rolling CP-SAT", 120, "s3"), ("Fixed plan", 178, "s1")]
+    ax = 268
+    s.append(f'<line x1="{x0}" y1="{ax}" x2="{x1}" y2="{ax}" class="axis"/>'
+             f'<text x="{x1}" y="{ax + 18}" class="t-r t-xs t-mut">time →</text>'
+             f'<line x1="{ev}" y1="22" x2="{ev}" y2="{ax}" class="req"/>'
+             f'<text x="{ev + 6}" y="30" class="t-xs t-warn">disruption: a machine fails, or an order changes</text>')
+    lanes = [("Agent", 62, "s4"), ("Enumeration", 120, "s1"), ("Rolling CP-SAT", 178, "s3"), ("Fixed rule", 236, "s1")]
     for lab, y, cls in lanes:
         s.append(f'<text x="{x0 - 12}" y="{y + 5}" class="t-r t-b">{lab}</text>'
                  f'<line x1="{x0}" y1="{y}" x2="{ev}" y2="{y}" class="span"/>')
-    # agent: next decision point, then adapted decisions every shift
-    nd = ev + 26
-    s.append(f'<line x1="{ev}" y1="62" x2="{nd}" y2="62" class="span"/>'
-             f'<rect x="{nd}" y="54" width="{x1 - nd}" height="16" rx="3" class="bar s4"/>'
-             f'<text x="{nd + 8}" y="88" class="t-xs">reacts at its next decision: one network evaluation, then a new choice every shift</text>')
-    # rolling CP-SAT: re-solve gap, then a new schedule
+    nd = ev + 4
+    s.append(f'<rect x="{nd}" y="54" width="{x1 - nd}" height="16" rx="3" class="bar s4"/>'
+             f'<text x="{nd + 8}" y="88" class="t-xs">one network evaluation: the new choice takes effect at once</text>')
+    en = ev + 60
+    s.append(f'<rect x="{ev}" y="112" width="{en - ev}" height="16" rx="3" class="jobsu"/>'
+             f'<rect x="{en}" y="112" width="{x1 - en}" height="16" rx="3" class="bar s1"/>'
+             f'<text x="{ev + 8}" y="146" class="t-xs">scores every option first: seconds on the Mini-Fab, minutes to '
+             'hours as the choices grow</text>')
     rs = ev + 190
-    s.append(f'<rect x="{ev}" y="112" width="{rs - ev}" height="16" rx="3" class="jobsu"/>'
-             f'<text x="{ev + 8}" y="146" class="t-xs">re-solving for up to {cp_min:.0f} min; the old schedule keeps running</text>'
-             f'<rect x="{rs}" y="112" width="{x1 - rs}" height="16" rx="3" class="bar s3"/>'
-             f'<text x="{rs + 8}" y="124" class="t-xs t-on">new schedule</text>')
-    # fixed plan
-    s.append(f'<line x1="{ev}" y1="178" x2="{x1}" y2="178" class="span"/>'
-             f'<text x="{ev + 8}" y="200" class="t-xs">the rule still reacts tick by tick, but releases follow the old plan</text>')
+    s.append(f'<rect x="{ev}" y="170" width="{rs - ev}" height="16" rx="3" class="jobsu"/>'
+             f'<text x="{ev + 8}" y="204" class="t-xs">re-solving for up to {cp_min:.0f} min; the old schedule keeps running</text>'
+             f'<rect x="{rs}" y="170" width="{x1 - rs}" height="16" rx="3" class="bar s3"/>'
+             f'<text x="{rs + 8}" y="182" class="t-xs t-on">new schedule</text>')
+    s.append(f'<line x1="{ev}" y1="236" x2="{x1}" y2="236" class="span"/>'
+             f'<text x="{ev + 8}" y="256" class="t-xs">the rule still reacts tick by tick, but nobody re-chooses it</text>')
     s.append("</svg>")
-    return figure("".join(s), "The experiment's core comparison, schematic (not to scale). Every method's decisions are "
-                  "replayed through the exact simulator and scored against a perfect-information schedule that knew "
-                  "the disruption in advance. CP-SAT is started from its previous schedule and charged the time it "
-                  "spends solving.", wide=True)
+    return figure("".join(s), "The core comparison, schematic (not to scale). Every method decides at each shift and "
+                  "at each disruption, and its thinking time is charged as fab time: the old decision keeps running "
+                  "until the new one is ready. Red marks that wait. Every profit is replayed through the exact "
+                  "simulator.", wide=True)
+
+
+def fig_ladder(d) -> str:
+    a = d["agent0"]
+    rows = a["ladder"]
+    conds = [c for c in (("none", "No disruption (known demand)"), ("D1", "Implant breakdowns"),
+                         ("D2", "Litho outages")) if any(r["cond"] == c[0] for r in rows)]
+    meths = [("rolling", "Enumeration (re-score every rule each shift)", "bar s1", ""),
+             ("sampled", "Enumeration over sampled failure futures", "bar s2", ""),
+             ("hindsight", "Hindsight switching (yardstick)", "bar", ' style="fill:var(--ink-2);opacity:.45"')]
+    hi = max(r["gain"] for r in rows)
+    W, left, right, bh, gap, gg, top = 900, 230, 820, 18, 4, 20, 64
+    sx = lambda v: left + v / hi * (right - left)
+    y, parts = top, []
+    for c, lab in conds:
+        rs = [(m, r) for m in meths for r in rows if r["cond"] == c and r["method"] == m[0]]
+        parts.append(f'<text x="{left - 12}" y="{y + 13}" class="t-r t-b">{E(lab)}</text>'
+                     f'<text x="{left - 12}" y="{y + 29}" class="t-r t-xs t-mut">{rs[0][1]["n"]} scenarios</text>')
+        for i, ((m, ml, cls, sty), r) in enumerate(rs):
+            yy = y + i * (bh + gap)
+            v = r["gain"]
+            parts.append(f'<rect x="{left}" y="{yy}" width="{max(sx(v) - left, 1):.1f}" height="{bh}" rx="3" '
+                         f'class="{cls}"{sty}{tip(f"{lab}, {ml}: {v:.2f}% of the LP bound over the fixed rule")}/>'
+                         f'<text x="{sx(v) + 6:.1f}" y="{yy + 13}" class="t-s t-num">{v:.2f}%</text>')
+        y += len(rs) * (bh + gap) + gg
+    H = y + 6
+    s = [svg_open(W, H, "Gain over the fixed rule of enumeration, enumeration over sampled futures and hindsight "
+                        "switching, by disruption")]
+    for i, (m, ml, cls, sty) in enumerate(meths):
+        x = 20 + i * 300
+        s.append(f'<rect x="{x}" y="18" width="12" height="12" rx="2" class="{cls}"{sty}/>'
+                 f'<text x="{x + 18}" y="28" class="t-xs">{E(ml)}</text>')
+    s.append(f'<line x1="{left}" y1="{top - 8}" x2="{left}" y2="{H - 8}" class="zero"/>')
+    s += parts
+    s.append("</svg>")
+    tbl = html_table(["Condition", "Method", "Gain over fixed rule, % of LP", "Scenarios"],
+                     [[dict(conds)[r["cond"]], dict((m[0], m[1]) for m in meths)[r["method"]], f'{r["gain"]:.2f}%', r["n"]]
+                      for r in rows], num_cols=(2, 3))
+    run_list = ", ".join(f"<code>{v}</code>" for v in a["runs"].values())
+    return figure("".join(s), "Mean gain over each pattern's best fixed rule, as a share of the LP bound; seed 0 of each "
+                  "disruption, one scenario per demand pattern. Hindsight switching knows the failures in advance, so "
+                  "under disruptions it is a yardstick nobody can reach; with known demand and no disruption it is an "
+                  f"attainable plan. Runs {run_list}.", tbl, wide=True)
+
+
+def _fmt_t(v: float) -> str:
+    if v < 1:
+        return f"{v * 1000:.0f} ms"
+    if v < 120:
+        return f"{v:.0f} s"
+    if v < 7200:
+        return f"{v / 60:.0f} min"
+    return f"{v / 3600:.1f} h"
+
+
+def fig_dial_time(d) -> str:
+    a, tm = d["agent0"], d["timing"]
+    t768 = float(np.median([v["grid_cold_s"] for v in tm["cases"].values()]))
+    n768 = tm["n_rules"]
+    ratio = a["e"]["dec_s"] / a["c_dec"]
+    agent_t = 0.05
+    items = [("Agent (target, not yet measured)", agent_t, "bar s4", ' style="opacity:.55"', "target")]
+    for lev, n in DIAL_A:
+        t = t768 * n / n768
+        items.append((f"{lev}: enumeration, {n:,} choices", t, "bar s1", "", "measured" if n == n768 else "scaled"))
+        items.append((f"{lev}: over sampled futures", t * ratio, "bar s2", "", "scaled"))
+    cp = float(C.CPSAT["rule_budget"])
+    shift = d["shift_h"] * 3600
+    W, left, right, rowh, top = 900, 260, 860, 28, 44
+    lo, hi = -2, 5
+    lx = lambda v: left + (np.log10(v) - lo) / (hi - lo) * (right - left)
+    H = top + rowh * len(items) + 44
+    s = [svg_open(W, H, "Time to make one decision as the choices grow, log scale")]
+    for t, lab in ((0.01, "10 ms"), (0.1, "0.1 s"), (1, "1 s"), (10, "10 s"), (100, "100 s"), (1000, "1,000 s"),
+                   (10000, "10,000 s"), (100000, "100,000 s")):
+        s.append(f'<line x1="{lx(t):.1f}" y1="{top - 6}" x2="{lx(t):.1f}" y2="{top + rowh * len(items)}" class="grid"/>'
+                 f'<text x="{lx(t):.1f}" y="{top + rowh * len(items) + 16}" class="t-c t-xs t-mut">{lab}</text>')
+    for t, lab in ((cp, f"CP-SAT budget, {cp / 60:.0f} min"), (shift, f"one shift, {d['shift_h']:.0f} h")):
+        s.append(f'<line x1="{lx(t):.1f}" y1="{top - 14}" x2="{lx(t):.1f}" y2="{top + rowh * len(items)}" class="cap"/>'
+                 f'<text x="{lx(t) - 4:.1f}" y="{top - 16}" class="t-r t-xs t-mut">{E(lab)}</text>')
+    for i, (lab, v, cls, sty, kind) in enumerate(items):
+        y = top + i * rowh
+        x0 = lx(10 ** lo)
+        s.append(f'<text x="{left - 10}" y="{y + 18}" class="t-r t-s">{E(lab)}</text>'
+                 f'<rect x="{x0:.1f}" y="{y + 5}" width="{lx(v) - x0:.1f}" height="18" rx="3" class="{cls}"{sty}'
+                 f'{tip(f"{lab}: {_fmt_t(v)} ({kind})")}/>'
+                 f'<text x="{lx(v) + 6:.1f}" y="{y + 18}" class="t-s t-num">{_fmt_t(v)}</text>')
+    s.append(f'<text x="{(left + right) / 2}" y="{H - 4}" class="t-c t-xs t-mut">time for one decision at the start of the '
+             f'month, one laptop CPU (log scale)</text></svg>')
+    return figure("".join(s), f"Why the dials matter. The A0 bar is the measured time to score all {n768} rules over a "
+                  f"month ({_fmt_t(t768)}); the others scale it by the number of choices and by the measured cost of "
+                  f"sampled futures ({ratio:.1f}× per decision in Step 0e against Step 0c). They are estimates until "
+                  "week 2 measures them. Later in the month less remains to simulate, so decisions get cheaper. The "
+                  "agent's bar is the target in gate G1, not a measurement.", wide=True)
+
+
+def diagram_parts(d) -> str:
+    W, H = 900, 300
+    s = [svg_open(W, H, "The paper in three parts: validate on the Mini-Fab, then grow the choices (dial A), then grow "
+                        "the fab (dial B)"), ARROW("ar10")]
+    cols = [("Part 1 · Validate", "Mini-Fab · 768 rules", "G1 · Jan 3",
+             [("Enumeration", "seconds: the answer key"), ("CP-SAT", f"up to {C.CPSAT['rule_budget'] / 60:.0f} min a re-solve"),
+              ("Agent", "milliseconds")]),
+            ("Part 2 · Dial A", "same fab · up to 92,160 choices", "G2 · Jan 10",
+             [("Enumeration", "minutes to hours"), ("CP-SAT", "unchanged"), ("Agent", "still milliseconds")]),
+            ("Part 3 · Dial B", "coupled copies · 2×, 4× the fab", "G3 · Jan 17",
+             [("Enumeration", "slower with the fab"), ("CP-SAT", "harder to build and solve"),
+              ("Agent", "milliseconds; judged on the LP bound")])]
+    bw, gx = 262, 42
+    for i, (t, sub, gate, rows) in enumerate(cols):
+        x = 20 + i * (bw + gx)
+        s.append(f'<rect x="{x}" y="20" width="{bw}" height="232" rx="10" class="box-n"/>'
+                 f'<text x="{x + 16}" y="48" class="t-b">{E(t)}</text>'
+                 f'<text x="{x + 16}" y="68" class="t-xs t-mut">{E(sub)}</text>')
+        for j, (who, what) in enumerate(rows):
+            yy = 96 + j * 48
+            cls = "s4" if who == "Agent" else ("s1" if who == "Enumeration" else "s3")
+            s.append(f'<rect x="{x + 16}" y="{yy - 11}" width="10" height="10" rx="2" class="{cls}"/>'
+                     f'<text x="{x + 34}" y="{yy - 2}" class="t-s" style="font-weight:600">{E(who)}</text>'
+                     f'<text x="{x + 34}" y="{yy + 15}" class="t-xs">{E(what)}</text>')
+        s.append(f'<text x="{x + 16}" y="238" class="t-xs t-mono" style="fill:var(--accent)">{E(gate)}</text>')
+        if i < 2:
+            s.append(f'<line x1="{x + bw + 4}" y1="136" x2="{x + bw + gx - 6}" y2="136" class="ln" marker-end="url(#ar10)"/>')
+    s.append('<text x="20" y="284" class="t-xs t-mut">On the Mini-Fab, enumeration and CP-SAT confirm the agent decides '
+             'well. Along the dials they can no longer react in time, and the agent can.</text>')
+    s.append("</svg>")
+    return figure("".join(s), "The paper in three parts. Each part ends at a gate with thresholds set before it runs.",
+                  wide=True)
+
+
+DIAL_A = [("A0", 768), ("A1", 3072), ("A2", 92160)]
+
+PLAN_TASKS = [  # (lane, label, start, end inclusive); dates from the plan, §3.5.12
+    ("Build", "Environment, events, thinking time, dial A", "2026-12-07", "2026-12-13"),
+    ("Build", "Imitation warm start, PPO loop, CP-SAT downtime", "2026-12-14", "2026-12-20"),
+    ("Build", "Dial B code, alongside training", "2026-12-21", "2027-01-03"),
+    ("Build", "Dial B in both simulators; CP-SAT generalised", "2027-01-11", "2027-01-17"),
+    ("Agent", "PPO on A0, unattended over the holidays", "2026-12-21", "2027-01-03"),
+    ("Agent", "Agent on A1 and A2", "2027-01-04", "2027-01-10"),
+    ("Agent", "Agent at B2, B4; 5 seeds; combined disruptions", "2027-01-18", "2027-01-24"),
+    ("Runs alone", "Rolling CP-SAT subset, dial A timing (overnight)", "2026-12-14", "2026-12-20"),
+    ("Runs alone", "CP-SAT at B1 and B2 (overnight)", "2027-01-11", "2027-01-17"),
+    ("Paper", "Deck and draft, generated from the logged runs", "2027-01-25", "2027-02-05"),
+]
+PLAN_MILESTONES = [("G1", "2027-01-03"), ("G2", "2027-01-10"), ("G3", "2027-01-17"), ("Dry run", "2027-02-05")]
+
+
+def fig_gantt(d) -> str:
+    from datetime import date as _d, timedelta
+    P = lambda x: _d.fromisoformat(x)
+    t0, t1 = P("2026-12-07"), P("2027-02-07")
+    W, left, right, rowh, top = 900, 350, 860, 26, 52
+    span = (t1 - t0).days
+    X = lambda dt: left + (dt - t0).days / span * (right - left)
+    lanes = list(dict.fromkeys(t[0] for t in PLAN_TASKS))
+    cls = {"Build": "bar s1", "Agent": "bar s4", "Runs alone": "bar s3", "Paper": "bar s2"}
+    nrows = len(PLAN_TASKS) + len(lanes)
+    H = top + nrows * rowh + 30
+    s = [svg_open(W, H, "Schedule from December 7 to February 5: build, agent, runs that must run alone, and the "
+                        "paper, with gates G1 to G3")]
+    yb = top + nrows * rowh
+    hol0, hol1 = P("2026-12-24"), P("2027-01-02")
+    s.append(f'<rect x="{X(hol0):.1f}" y="{top - 6}" width="{X(hol1) - X(hol0):.1f}" height="{yb - top + 6}" '
+             f'style="fill:var(--g-n)"/>'
+             f'<text x="{(X(hol0) + X(hol1)) / 2:.1f}" y="{yb + 24}" class="t-c t-xs t-mut">holidays</text>')
+    wk = t0
+    n = 1
+    while wk < t1:
+        s.append(f'<line x1="{X(wk):.1f}" y1="{top - 6}" x2="{X(wk):.1f}" y2="{yb}" class="grid"/>'
+                 f'<text x="{X(wk) + 3:.1f}" y="{top - 26}" class="t-xs t-mut">{wk.strftime("%b")} {wk.day}</text>'
+                 + (f'<text x="{X(wk) + 3:.1f}" y="{top - 12}" class="t-xs t-mono">wk {n}</text>' if n <= 8 else ""))
+        wk += timedelta(days=7)
+        n += 1
+    y = top
+    for lane in lanes:
+        s.append(f'<text x="20" y="{y + 17}" class="t-b">{E(lane)}</text>')
+        y += rowh
+        for ln, lab, a, b in PLAN_TASKS:
+            if ln != lane:
+                continue
+            xa, xb = X(P(a)), X(P(b) + timedelta(days=1))
+            s.append(f'<text x="{left - 10}" y="{y + 17}" class="t-r t-s">{E(lab)}</text>'
+                     f'<rect x="{xa:.1f}" y="{y + 5}" width="{xb - xa - 2:.1f}" height="16" rx="3" class="{cls[lane]}"'
+                     f'{tip(f"{lab}: {P(a):%b %d} to {P(b):%b %d}")}/>')
+            y += rowh
+    for lab, dt in PLAN_MILESTONES:
+        x = X(P(dt) + timedelta(days=1)) - 1
+        s.append(f'<line x1="{x:.1f}" y1="{top - 6}" x2="{x:.1f}" y2="{yb}" class="req"/>'
+                 f'<path d="M{x:.1f},{yb + 2} l6,7 l-6,7 l-6,-7 z" class="warnf"{tip(f"{lab}: {P(dt):%b %d}")}/>'
+                 f'<text x="{x + 8 if x < right - 40 else x - 8:.1f}" y="{yb + 14}" class="t-xs t-warn{"" if x < right - 40 else " t-r"}" '
+                 f'style="font-weight:600">{E(lab)}</text>')
+    s.append("</svg>")
+    tbl = html_table(["Lane", "Work", "From", "To"], [[a, b, P(c).strftime("%b %d"), P(e).strftime("%b %d")]
+                                                       for a, b, c, e in PLAN_TASKS])
+    return figure("".join(s), "The eight weeks to the presentation. Runs that time a method or solve with CP-SAT must "
+                  "run alone on the laptop, so they go overnight in the weeks training is not running. If a gate "
+                  "slips, the dates after it move; its thresholds do not.", tbl, wide=True)
 
 
 def agent_section(d) -> str:
-    ro, tm, spd, sp = d.get("ro"), d["timing"], d["speed"], d["sp"]
+    tm, spd = d["timing"], d["speed"]
     n_rules = tm["n_rules"]
-    rule_s = float(np.median([v["grid_cold_s"] for v in tm["cases"].values()]))
     cp_min = C.CPSAT["rule_budget"] / 60
-    room = ""
-    if ro:
-        P = ro["patterns"].values()
-        r_lp = [r["rule_profit"] / r["lp"] for r in P]
-        b_lp = [max(r["RA"], r["LS"]) / r["lp"] for r in P]
-        nd = len({r["rule"] for r in P})
-        nP = len(ro["patterns"])
-        room = (f"<p>On the eleven known demand patterns there is little room left: the best rule for each pattern reaches "
-                f"{rng(r_lp, lambda x: pct(x, 1))} of the LP bound, and with an optimised release plan "
-                f"{rng(b_lp, lambda x: pct(x, 1))}. But <strong>{'all ' + str(nP) if nd == nP else f'{nd} of the {nP}'} "
-                f"patterns have a different best rule</strong>, so no single habit fits them all. Today we find each pattern's best rule "
-                f"by scoring all {n_rules} on demand that is known in full, which takes about {rule_s:.0f} seconds here. "
-                f"That search is cheap on the Mini-Fab; what it cannot do is score rules against a breakdown or an order "
-                f"change that has not happened yet. That is where the agent should earn its place, and where CP-SAT needs "
-                f"up to {cp_min:.0f} minutes for every re-solve.</p>")
+    a = d.get("agent0")
     per_s = lambda x: x / spd["window"]
     cards = [
         ("Speed", f"Thousands of fabs run in lockstep. The current simulator manages about {spd['main'] / 1e6:.1f} million "
-                  f"fab-ticks a second on the laptop's CPU, about {per_s(spd['main']):,.0f} four-week runs a second. An "
-                  f"exact-only variant from the speed study reached {spd['fast'] / 1e6:.1f} million "
-                  f"(about {per_s(spd['fast']):,.0f} runs a second). Learning by trial needs no slopes, so that variant "
-                  f"would serve. GPU numbers are still to be measured."),
-        ("Exact rewards", "Profit adds up tick by tick, so each shift's reward is exactly what that shift earned, and the "
+                  f"fab-ticks a second on the laptop's CPU, about {per_s(spd['main']):,.0f} four-week runs a second. "
+                  f"GPU numbers are still to be measured."),
+        ("Exact rewards", "Profit adds up tick by tick, so each decision's reward is exactly what it earned, and the "
                           "rewards sum to the run's profit. No shaped or proxy rewards (they misled the earlier SimpleFab "
                           "agent)."),
-        ("Any starting state", "The simulator can start from any fab state. That allows many opening states, asking an "
-                               "expert what it would do from a state the agent reached (DAgger), and looking ahead from "
-                               "the current state."),
-        ("Scenarios on the batch axis", "Breakdowns and order changes become per-fab inputs. One batch is many possible "
-                                        "futures, all run at once and exactly."),
-        ("A gradient where it helps", "The release-plan slope (section 7) can guide the release half of the agent, and "
-                                      "polish its proposal in a few seconds. It is real but weak, so it assists trial and "
-                                      "error rather than replacing it."),
-        ("Lookahead", "Before committing, the agent's few best choices can be simulated a few shifts ahead in parallel "
-                      "and the best taken."),
+        ("Any starting state", "The simulator can start from any fab state, so enumeration can score every option from "
+                               "the state the agent reached: the answer key the agent is checked against."),
+        ("Disruptions on the batch axis", "Breakdowns and order changes are per-fab inputs. One batch is many possible "
+                                          "futures, all run at once and exactly."),
     ]
-    card_html = "".join(f'<div class="card"><h3>{E(a)}</h3><p>{E(b)}</p></div>' for a, b in cards)
-    comp = html_table(["Comparator", "What it knows", "Time to decide", "Role"], [
-        ["Best fixed rule", "the training patterns only", "none at run time", "the simple practice"],
-        [f"Hindsight best rule", f"all {n_rules} rules scored on the realised future", f"about {rule_s:.0f} s, but only "
-         "after the fact", "how well the right rule could do"],
-        ["The agent (and with lookahead)", "the state and the demand signal so far", "a network evaluation per shift",
-         "the method"],
-        ["Rolling CP-SAT", "the state at each event", f"up to {cp_min:.0f} min per re-solve, charged",
-         "the strong practical baseline"],
-        ["Rolling release-plan optimisation", "the state at each event", "minutes per re-plan", "our own method, re-run"],
-        ["Perfect information", "the whole future, from the start", "offline", "the yardstick, not a competitor"],
-        ["LP bound", "the whole future, relaxed", "offline", "the ceiling"]])
+    card_html = "".join(f'<div class="card"><h3>{E(x)}</h3><p>{E(y)}</p></div>' for x, y in cards)
+    measured, comp = "", ""
+    if a:
+        e, K = a["e"], a["K"]
+        measured = f"""
+<h3>What the first measurements showed</h3>
+<p>Five pre-registered steps ran on 2026-12-06 (register §5.18–5.22), each replayed exactly in the independent reference
+simulator. Their question: is there room for an agent, and what must it be checked against?</p>
+<ul>
+ <li><strong>Choosing matters.</strong> One rule chosen without seeing the demand pattern loses up to
+ {a['loo_max']:.1f}% of the LP bound ({short(a['loo_arg'])}) against that pattern's own best rule.</li>
+ <li><strong>Re-scoring every rule each shift</strong> (enumeration, {a['c_dec']:.1f} s a decision here) captures a
+ median {a['c_share']:.2f} of the room that hindsight switching finds under machine failures.</li>
+ <li><strong>On known demand it captures only a median {a['d_share']:.2f}</strong>: it scores each rule as if kept to
+ month-end, so it cannot value a switch planned for later. A learned policy can.</li>
+ <li><strong>Anticipating failures pays.</strong> Scoring each rule over {K} sampled failure futures adds a mean
+ {100 * e['mean']:.2f}% of the LP bound (median {100 * e['median']:.2f}%), better on {a['e_wins']} of {a['e_n']}
+ scenarios, at {e['dec_s']:.1f} s a decision. An agent trained on random failures can learn the same anticipation
+ without simulating futures when it decides.</li>
+</ul>
+{fig_ladder(d)}
+<p><strong>What this means for the claim.</strong> On the Mini-Fab, enumeration takes seconds, well within a
+{d['shift_h']:.0f}-hour shift, so here it is the answer key rather than the rival: it confirms whether the agent decides
+well. The agent's case is reacting at once where enumeration and CP-SAT cannot recompute in time, which the two
+scalability dials test.</p>"""
+        comp = html_table(["Method", "What it knows", "Time to decide", "Role"], [
+            ["Best fixed rule", "the demand pattern", "none at run time", "the simple practice"],
+            ["Enumeration (rolling re-selection)", "the current state; assumes nothing else breaks",
+             f"{a['c_dec']:.1f} s a decision here", "the answer key on the Mini-Fab"],
+            ["Enumeration over sampled futures", f"the current state and the failure odds ({K} sampled futures)",
+             f"{e['dec_s']:.1f} s a decision here", "the profit bar for gate G1"],
+            ["Rolling CP-SAT", "the current state at each event", f"up to {cp_min:.0f} min per re-solve, charged",
+             "the optimisation baseline"],
+            ["The agent", "the current state and the demand signal", "one network evaluation (target under 50 ms)",
+             "the method"],
+            ["Hindsight switching", "the realised future, after the fact", "offline",
+             "yardstick; attainable only on known demand"],
+            ["LP bound", "the whole future, relaxed", "offline", "the ceiling"]])
+    settings = html_table(["Setting", "Value"], [
+        ["Fab", "Mini-Fab Tier 1: diffusion furnaces A and B (batching), implant C and D, litho E with "
+                f"{d['setup_min']}-minute step set-ups; six-step re-entrant route; 5-minute ticks; four weeks = "
+                f"{d['n_shifts']} shifts of {d['shift_h']:.0f} hours"],
+        ["Demand", "training draws patterns from a generator; the 11 named patterns are held out for testing"],
+        ["Disruptions", "implant breakdowns (Kempf: failure after 24–76 h of running, repair 6–8 h); litho outages "
+                        "(about one a week, 4–12 h); an order quantity change; orders pulled in. One at a time, then "
+                        "combined. Test seeds never used in training"],
+        ["When decisions happen", "at every shift start and at once after every event (a failure, a repair, a demand "
+                                  "change)"],
+        ["Thinking time", "charged as fab time: the old decision runs until the new one is ready; the break-even "
+                          "latency of each method is reported too"],
+        ["Agent", "input: lots per step, machine status and running clocks, litho set-up, orders left per week, time "
+                  "of month; output: one choice from the dial's set; reward: exact profit; warm start by imitating "
+                  "enumeration where it is cheap, then PPO"],
+        ["Metrics", "profit as a share of the LP bound; gain over the fixed rule; regret per decision against "
+                    "enumeration's best choice; decision time; profit lost while computing; training cost, once"],
+        ["Seeds", "at least 3 training seeds at G1, 5 for the final tables, 2 disruption seeds per test scenario"]])
+    dial_a = html_table(["Level", "What can differ", "Choices per decision"], [
+        ["A0", f"one rule: priority × diffusion minimum batch × litho campaign × release gate", f"{DIAL_A[0][1]:,}"],
+        ["A1", "priority per tool group", f"{DIAL_A[1][1]:,}"],
+        ["A2", "priority per machine, minimum batch per furnace, litho campaign length", f"{DIAL_A[2][1]:,}"]],
+        num_cols=(2,))
+    dial_b = html_table(["Level", "Diffusion / implant / litho tools", "Demand"], [
+        ["B1", "2 / 2 / 1 (the Mini-Fab)", "as now"], ["B2", "4 / 4 / 2", "×2"], ["B4", "8 / 8 / 4", "×4"],
+        ["B8 (stretch)", "16 / 16 / 8", "×8"]])
+    gates = html_table(["Gate", "When", "Passes if", "If it fails"], [
+        ["G1, proof of concept", "about Jan 3", "on held-out patterns with fresh disruptions the agent beats the fixed "
+         "rule; reaches at least 80% of the sampled-future gain under machine failures; keeps regret per decision "
+         "under a set bar; decides in under 50 ms; holds over 3 training seeds",
+         "a measurement paper without the agent (the ladder of methods and the release-plan result)"],
+        ["G2, dial A", "about Jan 10", "at A2 the agent keeps a set share of enumeration's gain while enumeration's "
+         f"reaction time passes CP-SAT's {cp_min:.0f} minutes", "report the crossover only if one exists"],
+        ["G3, dial B build", "about Jan 17", "the 2× fab is exact against the reference simulator and the generalised "
+         "CP-SAT model passes its checks", "the paper is parts 1 and 2; dial B is future work"]])
     them = html_table(["", "Jang et al. 2024", "This study"], [
         ["Factory", "Intel packaging and test, 115–159 machines, confidential data",
-         "Intel's Mini-Fab, a public wafer-fab benchmark"],
+         "Intel's Mini-Fab, a public wafer-fab benchmark, then coupled copies of it"],
         ["Decides", "set-up switches on each machine, one agent per operation plus a leader",
-         "releases per shift and the rule from a library, one agent"],
+         "the rule (and, along dial A, its settings per tool group or machine), one agent"],
         ["Objective", "number of late lots", "profit: revenue less production, waiting, stock and backorder costs"],
         ["Optimality", "no bound, no optimisation baseline; results only as relative %",
-         "LP bound, CP-SAT, and a perfect-information yardstick, in dollars"],
-        ["Baselines", "two RL methods choosing among 3 rules", f"the best of {n_rules} rules, chosen with hindsight"],
-        ["Re-optimisation", "not compared", "rolling CP-SAT charged its solve time"],
-        ["Simulator", "sequential, CPU (they report a GPU does not help); trained on 2-day windows",
-         "tensorised: thousands of fabs at once, the full four weeks"],
+         "LP bound, CP-SAT, enumeration and hindsight yardsticks, in dollars"],
+        ["Baselines", "two RL methods choosing among 3 rules", f"enumeration of all {n_rules} rules every shift, with "
+         "and without sampled futures"],
+        ["Re-optimisation", "not compared", "rolling CP-SAT and enumeration, thinking time charged as fab time"],
+        ["Scale", "one factory size", "two dials: more choices, then a bigger fab"],
         ["Safety layer", "a hand-written override rule, which did most of the work", "every action runs through a rule; "
          "rule-only runs are baselines"]])
-    steps = html_table(["#", "Step", "Pass mark to go on"], [
-        ["0", "Value of choosing: what one fixed rule loses against each pattern's best, and what switching rules "
-              "mid-month gains", "if both are negligible, skip straight to disruptions"],
-        ["1", "A shift-level environment with switchable rules", "exact against the reference simulator on every check"],
-        ["2", "One choice per month, from the demand alone", "beats the best fixed rule on patterns it never saw"],
-        ["3", "The per-shift agent: copy the experts, then PPO", "H1"],
-        ["4", "Disruptions: litho outages, order changes; the rolling CP-SAT protocol", "H2, H3"],
-        ["5", "What each piece contributes", "H4"]])
     return f"""
-<section id="agent"><h2><span class="num">9</span>Next: a reactive scheduling agent</h2>
-<p class="eyebrow">Proposed, set 2026-11-30 · nothing has run yet</p>
-<p>The study's lesson so far: a timetable planned in advance breaks when timing shifts, while a rule that reacts, guided
-by a release plan, holds up. The next step takes that to its end. An <strong>agent</strong> reads the fab's state and
-the demand signal once per shift, sets the lots to release and picks a dispatching rule from the library. The thesis
-to test is that it</p>
-<ol class="learn">
- <li><strong>chooses without trying every rule first</strong>, including on demand patterns it has never seen;</li>
- <li><strong>reacts at once</strong> to breakdowns and order changes, where an optimisation model must be re-solved after
- every change (CP-SAT here: up to {cp_min:.0f} minutes);</li>
- <li><strong>stays close to optimal</strong> while doing so, measured against the same yardsticks as everything above.</li>
-</ol>
-<h3>How much room there is</h3>
-{room}
+<section id="agent"><h2><span class="num">9</span>The reactive agent: plan for the journal paper</h2>
+<p class="eyebrow">Direction set 2026-11-30 · framing and schedule set 2026-12-06 · first measurements run; agent not yet trained</p>
+<p>The claim: <strong>an agent trained offline in the exact tensorised fab reacts to every change in the factory at
+once</strong>, because the work of weighing the options was done in training. Enumeration (scoring every rule in the
+simulator) and CP-SAT have to recompute after every change. On the Mini-Fab, where both can be run, they are the
+answer key that confirms the agent decides well. As the choices and the fab grow, they can no longer react in time,
+and the agent still can. Training is paid once, offline.</p>
+{measured}
+<h3>The paper in three parts</h3>
+{diagram_parts(d)}
+{fig_dial_time(d) if a else ""}
 <h3>The architecture</h3>
 {diagram_agent(d)}
 <h3>What the tensorised simulator makes possible</h3>
 <div class="card-row">{card_html}</div>
 <h3>The experiment: disruption and response</h3>
-<p>Each test run draws a demand pattern (from a generator over the four families, with the eleven campaign patterns
-held out for testing), an opening state and a disruption: none, litho down for some hours, preventive maintenance on,
-or one week's orders changed mid-month. The disruption's size and frequency is the variable we sweep.</p>
 {diagram_response(d)}
 <div class="scroll">{comp}</div>
-<p>Measured: profit and its share of the perfect-information yardstick, time to decide, profit lost while a re-solve
-runs, and the worst 5% of outcomes. At least five seeds, test scenarios never seen in training, every profit replayed
-through the exact simulator. Predictions written down before any run: <strong>H1</strong> on known-demand patterns it
-never saw, the agent matches the hindsight best rule within a margin set in advance; <strong>H2</strong> under
-disruptions it beats rolling CP-SAT once solve time is charged, above a disruption rate we measure; <strong>H3</strong>
-it stays within a set share of perfect information; <strong>H4</strong> the rule layer, the gradient and the lookahead
-each earn their place.</p>
+<h3>Settings</h3>
+<div class="scroll">{settings}</div>
+<div class="card-row">
+ <div class="card"><span class="tag">Dial A · first</span><h3>More choices, same fab</h3><div class="scroll">{dial_a}</div>
+ <p>Enumeration's time grows with the number of choices; CP-SAT's does not change, since it does not pick rules.</p></div>
+ <div class="card"><span class="tag">Dial B · second</span><h3>A bigger fab</h3><div class="scroll">{dial_b}</div>
+ <p>The copies share tool groups and one stream of orders. Separate copies would let every method solve each copy
+ alone, and nothing would get harder.</p></div>
+</div>
+<h3>Timeline</h3>
+{fig_gantt(d)}
+<div class="scroll">{gates}</div>
 <h3>Closest published work</h3>
 <p>Jang, Klabjan and colleagues at Northwestern and Intel (2024) schedule Intel packaging-and-test factories with
 multi-agent reinforcement learning: one agent per operation decides set-up switches, a leader agent coordinates them
 once per shift, and a hand-written rule overrides risky switches. It beats two RL rule-selection methods on 10 of 12
-measures, and its own ablation shows the override rule does most of the work. It is the nearest thing to this plan,
-and its gaps are the ones this study is built to close:</p>
+measures, and its own ablation shows the override rule does most of the work. It is the nearest thing to this plan:</p>
 <div class="scroll">{them}</div>
-<h3>Steps, each with a pass mark</h3>
-<div class="scroll">{steps}</div>
-<p class="callout">Sequencing: the workshop paper on the release-plan result comes first (section 3). The agent is the
-journal version's Phase 3, or a second paper. Step 0 is cheap and can run first.</p>
+<p class="callout">If the agent misses gate G1, the fallback is a measurement paper without it: the ladder of methods
+above (fixed rule, enumeration, sampled futures, hindsight, LP bound) and the release-plan result of section 7.</p>
 </section>"""
 
 
@@ -1558,9 +1796,9 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
         ["4", "Robustness", "preventive maintenance on; other opening states for the main campaign", "about a day",
          "journal"],
         ["5", "Write the workshop or conference paper", "claim, method, certified-bound results, failure diagnosis, "
-         "corrections", "1–2 weeks", "workshop / conference"],
-        ["6", "Phase 3: the reactive agent (section 9)", "step 0 first (the value of choosing); then the agent, "
-         "disruptions and the rolling CP-SAT comparison", "weeks", "journal or a second paper"]]
+         "corrections", "1–2 weeks", "workshop / conference; the fallback if the agent misses gate G1"],
+        ["6", "Phase 3: the reactive agent (section 9)", "first measurements done (2026-12-06); then the environment, "
+         "the agent, dial A and dial B, with gates G1 to G3", "eight weeks", "journal"]]
     next_tbl = html_table(["#", "Step", "What", "Compute or effort (estimate)", "Needed for"], nxt)
 
     gloss = [("Lot", "A batch of wafers that moves through the line together; the unit everything is counted in."),
@@ -1588,8 +1826,15 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
              ("Sign test", "Change one decision, replay it exactly, and check whether a slope predicted which way profit "
                            "moved. The bar to beat is always guessing the more common direction."),
              ("Pre-registration", "Predictions, probabilities and stop rules written down before a run."),
-             ("Agent", "A small neural network that, once per shift, maps the fab's state and the demand signal to a "
-                       "decision: here, the lots to release and the rule to run (proposed, section 9)."),
+             ("Agent", "A small neural network that, at every shift and after every disruption, maps the fab's state "
+                       "and the demand signal to a decision: here, the rule to run (planned, section 9)."),
+             ("Enumeration", "Scoring every option in the simulator from the current state and taking the best; here "
+                             "all 768 rules, redone every shift (also called rolling re-selection)."),
+             ("Hindsight switching", "The best rule for each shift, searched after the fact with the realised future "
+                                     "known. A yardstick under disruptions; an attainable plan when demand is known and "
+                                     "nothing breaks."),
+             ("Scalability dial", "A setting that grows the problem in one direction: dial A the choices per decision, "
+                                  "dial B the fab itself."),
              ("PPO", "Proximal policy optimisation: a standard way to improve an agent by trial and error, in small, "
                      "safe steps."),
              ("Rolling re-optimisation", "Re-solving the schedule from the current state whenever something changes; "
@@ -1616,13 +1861,13 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
   <div class="eyebrow">Research record · generated {today} from logged runs</div>
   <h1>Can a differentiable simulator schedule a wafer fab?</h1>
   <p class="lede">The whole study in one place: the Mini-Fab problem, how the line is set up, what we planned to show,
-  the methods, every experiment and test, the results, what we learned, the newest result, and the proposed next step:
-  a reactive scheduling agent.</p>
+  the methods, every experiment and test, the results, what we learned, the newest result, and the plan for the
+  journal paper: a reactive scheduling agent, its first measurements and its schedule.</p>
   <nav class="rail" aria-label="Sections">
     <a href="#glance">At a glance</a><a href="#problem">1 · The problem</a><a href="#methods">2 · Methods</a>
     <a href="#plan">3 · Plan &amp; paper</a><a href="#experiments">4 · Experiments</a><a href="#results">5 · Results</a>
     <a href="#why">6 · Why the gradient lost</a><a href="#release">7 · Release-plan gradient</a>
-    <a href="#learned">8 · What we learned</a><a href="#agent">9 · Next: the agent</a><a href="#open">10 · Open decisions</a>
+    <a href="#learned">8 · What we learned</a><a href="#agent">9 · The agent: plan</a><a href="#open">10 · Open decisions</a>
     <a href="#glossary">Glossary</a>
   </nav>
 </header>
@@ -1715,9 +1960,9 @@ and deliberately planted bugs, which every suite must catch.</p>
  <div class="card"><span class="tag">Phase 2 · active</span><h3>A recognised benchmark</h3><p>Move from our own
  4-machine line to Mini-Fab: exact reference simulator, tensor port, differentiable version, all verified, compared
  against rules, CP-SAT and an LP bound. Built; the demand campaign, its follow-ups and the release-plan work are done.</p></div>
- <div class="card"><span class="tag">Phase 3 · direction set</span><h3>Where learning should win</h3><p>Random breakdowns
+ <div class="card"><span class="tag">Phase 3 · plan set</span><h3>Where learning should win</h3><p>Random breakdowns
  and order changes, where a fixed schedule cannot cope and a reacting method might. The plan: a reactive scheduling
- agent trained on the tensorised fab (section 9).</p></div>
+ agent trained on the tensorised fab, checked against enumeration and CP-SAT, then scaled (section 9).</p></div>
 </div>
 <p>The earlier work on the simpler SimpleFab line ended with a calibration result: the differentiable simulator beat
 search wherever the schedule had slack, and CP-SAT won in every configuration tested there. On Mini-Fab that changed:
@@ -1731,7 +1976,7 @@ evaluation against a certified bound, a diagnosed failure (a gradient-planned ti
 a fix that works where it should (let a rule dispatch and optimise the release plan). What it lacks is firmness: the
 release-plan result rests on one seed and one opening state, and CP-SAT has not been given the same, smaller
 formulation. <strong>For a journal, not yet.</strong> That needs Phase 1's statistics across everything, robustness
-(preventive maintenance on, other opening states) and very likely Phase 3. A main-track machine-learning venue is not
+(preventive maintenance on, other opening states) and Phase 3, now planned in section 9. A main-track machine-learning venue is not
 a fit (no new estimator, no theory), as the plan already says.</p>
 <h3>What the paper would claim</h3>
 <div class="card-row">
@@ -1800,12 +2045,13 @@ not. It also showed the rule's own release timing leaves room.</p>
 
 <section id="open"><h2><span class="num">10</span>Open decisions</h2>
 <ul>
- <li><strong>The paper's headline claim</strong> (section 3): option 3 if the release-plan result holds up across seeds
- and opening states, otherwise option 1 with option 2 as its second half.</li>
- <li><strong>Venue and deadline</strong> for a first write-up: they set how much of the next-steps table is in scope.</li>
- <li><strong>Phase 3's direction is set</strong> (section 9): a reactive agent. Still open: whether it picks one of the
- full library's rules or sets releases and picks a dispatch rule (try both at step 2), which disruptions come first,
- and whether a lost lot or a resumed one is the right model of a breakdown.</li>
+ <li><strong>The paper's headline claim</strong>: the journal claim is set in section 9. For the fallback paper
+ (section 3): option 3 if the release-plan result holds up across seeds and opening states, otherwise option 1 with
+ option 2 as its second half.</li>
+ <li><strong>Venue and deadline</strong>: a journal-worthy presentation by early February 2027 and the 2027 INFORMS
+ talk; the journal itself is still to choose.</li>
+ <li><strong>Phase 3's framing and schedule are set</strong> (section 9). Still open: the thresholds of gates G1 to
+ G3, and how many sampled futures the enumeration bar for G1 uses.</li>
  <li><strong>Committing the work</strong>: the code, runs and register since the last commit are not yet committed.</li>
 </ul>
 </section>

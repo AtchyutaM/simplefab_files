@@ -1,0 +1,13 @@
+=== run 20261206-003742_minifab_step0_smoke ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["UNIFORM", "UNIFORM_50"], "warmup_shifts": 14, "week_sweeps": 1, "shift_sweeps": 1, "eps": 0.01, "n_rules": 768, "ro_run": "20261115-121225_minifab_release_opt", "smoke": true, "prereg": "publication_plan.md \u00a73.5.7 (2026-12-06 00:35 MST)"}
+UNIFORM: grid + C1 in 18 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 4 segment(s) changed, 7 s
+    shift sweep 1: 15 segment(s) changed, 65 s
+  UNIFORM: week search 8 s, shift search 66 s; C2 max diff 3.64e-12 (ok)
+UNIFORM_50: grid + C1 in 17 s; C1 max |straight - chained| $0.000000
+    week sweep 1: 0 segment(s) changed, 7 s
+    shift sweep 1: 32 segment(s) changed, 67 s
+  UNIFORM_50: week search 7 s, shift search 67 s; C2 max diff 1.82e-12 (ok)
+>>> Step 0 SMOKE (UNIFORM, UNIFORM_50; not a result): C1 max 0.00e+00, C2 ok=True; wall per pattern UNIFORM 91 s, UNIFORM_50 91 s
+=== done in 182.4s ===

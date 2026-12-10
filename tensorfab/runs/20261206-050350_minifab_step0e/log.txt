@@ -1,0 +1,27 @@
+=== run 20261206-050350_minifab_step0e ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"patterns": ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL", "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"], "conditions": [["D1", 0], ["D2", 0]], "K": 4, "eps": 0.01, "step0c_run": "20261206-031055_minifab_step0c", "prereg": "publication_plan.md \u00a73.5.11"}
+  ALTERNATING_92 D1 seed 0: 346 s, 25 switches, reference diff 3.6e-12
+  ALTERNATING_92 D2 seed 0: 343 s, 44 switches, reference diff 1.1e-11
+  PEAK_100 D1 seed 0: 345 s, 26 switches, reference diff 3.6e-12
+  PEAK_100 D2 seed 0: 343 s, 52 switches, reference diff 3.6e-12
+  PEAK_110 D1 seed 0: 346 s, 34 switches, reference diff 0.0e+00
+  PEAK_110 D2 seed 0: 343 s, 47 switches, reference diff 3.6e-12
+  PEAK_120 D1 seed 0: 346 s, 30 switches, reference diff 3.6e-12
+  PEAK_120 D2 seed 0: 344 s, 50 switches, reference diff 2.9e-11
+  PEAK_145 D1 seed 0: 347 s, 27 switches, reference diff 7.3e-12
+  PEAK_145 D2 seed 0: 342 s, 42 switches, reference diff 1.5e-11
+  SHAPE_LPLP D1 seed 0: 346 s, 32 switches, reference diff 7.3e-12
+  SHAPE_LPLP D2 seed 0: 343 s, 44 switches, reference diff 3.6e-12
+  SHAPE_LPPL D1 seed 0: 348 s, 37 switches, reference diff 0.0e+00
+  SHAPE_LPPL D2 seed 0: 342 s, 39 switches, reference diff 3.6e-12
+  SHAPE_PPLL D1 seed 0: 346 s, 31 switches, reference diff 5.1e-11
+  SHAPE_PPLL D2 seed 0: 340 s, 28 switches, reference diff 7.3e-12
+  RANDOM_0 D1 seed 0: 348 s, 38 switches, reference diff 0.0e+00
+  RANDOM_0 D2 seed 0: 341 s, 21 switches, reference diff 0.0e+00
+  RANDOM_1 D1 seed 0: 347 s, 30 switches, reference diff 3.6e-12
+  RANDOM_1 D2 seed 0: 342 s, 32 switches, reference diff 3.6e-12
+  RANDOM_2 D1 seed 0: 346 s, 38 switches, reference diff 3.6e-12
+  RANDOM_2 D2 seed 0: 343 s, 38 switches, reference diff 1.1e-11
+>>> Step 0e: MPC-S - MPC mean 0.80% of LP, wins 17 of 22; reference diff 5.1e-11; complete
+=== done in 7584.2s ===

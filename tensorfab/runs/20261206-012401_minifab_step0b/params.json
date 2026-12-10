@@ -1,0 +1,50 @@
+{
+  "patterns": [
+    "ALTERNATING_92",
+    "PEAK_100",
+    "PEAK_110",
+    "PEAK_120",
+    "PEAK_145",
+    "SHAPE_LPLP",
+    "SHAPE_LPPL",
+    "SHAPE_PPLL",
+    "RANDOM_0",
+    "RANDOM_1",
+    "RANDOM_2"
+  ],
+  "conditions": [
+    [
+      "D1",
+      0
+    ],
+    [
+      "D1",
+      1
+    ],
+    [
+      "D2",
+      0
+    ],
+    [
+      "D2",
+      1
+    ],
+    [
+      "Q1",
+      0
+    ],
+    [
+      "Q2",
+      0
+    ]
+  ],
+  "d2": [
+    1.0,
+    8.0
+  ],
+  "notice_days": 7,
+  "sweeps": 1,
+  "eps": 0.01,
+  "ro_run": "20261115-121225_minifab_release_opt",
+  "prereg": "publication_plan.md \u00a73.5.8"
+}

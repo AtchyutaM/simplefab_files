@@ -232,3 +232,14 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261115-120241_minifab_release_opt` | minifab_release_opt | release plan, 1 patterns, 5 s each: slope A ≥ local search on 1; beats the rule: A 1, LS 1; best of the two beats the old g3 on 1, CP-SAT on 1; median gain over the rule +$190; O0 held | 13 | cpu | 368ffbe+dirty |
 | `20261115-120302_minifab_release_opt` | minifab_release_opt | RO calibration: totals lr 0.1 $56,968, lr 0.3 $57,048, lr 1.0 $57,158; chosen lr 1.0 | 563 | cpu | 368ffbe+dirty |
 | `20261115-121225_minifab_release_opt` | minifab_release_opt | release plan, 11 patterns, 120 s each: slope A ≥ local search on 6; beats the rule: A 7, LS 11; best of the two beats the old g3 on 11, CP-SAT on 9; median gain over the rule +$86; O0 held | 1542 | cpu | 368ffbe+dirty |
+| `20261206-003742_minifab_step0_smoke` | minifab_step0_smoke | Step 0 SMOKE (UNIFORM, UNIFORM_50; not a result): C1 max 0.00e+00, C2 ok=True; wall per pattern UNIFORM 91 s, UNIFORM_50 91 s | 182 | cpu | 7966d11+dirty |
+| `20261206-005151_minifab_step0b_gate` | minifab_step0b_gate | Step 0b gate: DR-C1 0.0e+00, DR-C2 worst 2.1e-10 over 9 cases (159 repairs); PASS | 131 | cpu | 7966d11+dirty |
+| `20261206-005408_minifab_step0b_smoke` | minifab_step0b_smoke | Step 0b SMOKE (UNIFORM): wall D1 91 s, D2 86 s, Q1 150 s | 334 | cpu | 7966d11+dirty |
+| `20261206-010339_minifab_step0c_smoke` | minifab_step0c_smoke | Step 0c SMOKE: 1 scenarios; reference diff 3.6e-12 | 134 | cpu | 7966d11+dirty |
+| `20261206-004057_minifab_step0` | minifab_step0 | Step 0: fixed-rule loss median 0.49% of LP (LOO 1.61%); shift-switching gain median 1.01%; beats RO on 10/11; held ['VC2', 'VC3', 'VC4', 'VC5', 'VC6'], wrong ['VC1']; R1 negligible=False, R2 design A first | 2579 | cpu | 7966d11+dirty |
+| `20261206-012401_minifab_step0b` | minifab_step0b | Step 0b: mean room (HS - F) 3.68% of LP → G0 PASS; by condition D1 2.72%, D2 3.08%, Q1 3.16%, Q2 7.30%; reference diff 1.7e-10; complete | 6400 | cpu | 7966d11+dirty |
+| `20261206-031055_minifab_step0c` | minifab_step0c | Step 0c: 44 scenarios; reference diff 4.4e-11 | 4914 | cpu | 7966d11+dirty |
+| `20261206-043257_minifab_step0e_gate` | minifab_step0e_gate | Step 0e gate: PASS; MPC-S 348 s per scenario | 577 | cpu | 7966d11+dirty |
+| `20261206-044235_minifab_step0d` | minifab_step0d | Step 0d: rolling re-selection reaches a median 0.31 of Step 0's hindsight gain; beats RO on 2 of 11; controls ok | 1253 | cpu | 7966d11+dirty |
+| `20261206-050350_minifab_step0e` | minifab_step0e | Step 0e: MPC-S - MPC mean 0.80% of LP, wins 17 of 22; reference diff 5.1e-11; complete | 7584 | cpu | 7966d11+dirty |
+| `20261209-231424_minifab_bench` | minifab_bench | cpu: peak 2,348,838 ticks/s at B=64 (15.01x reference) | 4 | cpu | 7966d11+dirty |

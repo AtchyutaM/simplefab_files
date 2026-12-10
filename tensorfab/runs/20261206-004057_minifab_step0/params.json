@@ -1,0 +1,23 @@
+{
+  "patterns": [
+    "ALTERNATING_92",
+    "PEAK_100",
+    "PEAK_110",
+    "PEAK_120",
+    "PEAK_145",
+    "SHAPE_LPLP",
+    "SHAPE_LPPL",
+    "SHAPE_PPLL",
+    "RANDOM_0",
+    "RANDOM_1",
+    "RANDOM_2"
+  ],
+  "warmup_shifts": 14,
+  "week_sweeps": 4,
+  "shift_sweeps": 3,
+  "eps": 0.01,
+  "n_rules": 768,
+  "ro_run": "20261115-121225_minifab_release_opt",
+  "smoke": false,
+  "prereg": "publication_plan.md \u00a73.5.7 (2026-12-06 00:35 MST)"
+}

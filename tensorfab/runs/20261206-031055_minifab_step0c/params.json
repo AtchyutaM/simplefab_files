@@ -1,0 +1,40 @@
+{
+  "patterns": [
+    "ALTERNATING_92",
+    "PEAK_100",
+    "PEAK_110",
+    "PEAK_120",
+    "PEAK_145",
+    "SHAPE_LPLP",
+    "SHAPE_LPPL",
+    "SHAPE_PPLL",
+    "RANDOM_0",
+    "RANDOM_1",
+    "RANDOM_2"
+  ],
+  "conditions": [
+    [
+      "D1",
+      0
+    ],
+    [
+      "D1",
+      1
+    ],
+    [
+      "D2",
+      0
+    ],
+    [
+      "D2",
+      1
+    ]
+  ],
+  "exp_rep": {
+    "C": 84,
+    "D": 84,
+    "E": 96
+  },
+  "eps": 0.01,
+  "prereg": "publication_plan.md \u00a73.5.9"
+}

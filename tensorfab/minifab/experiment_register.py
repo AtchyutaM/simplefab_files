@@ -70,6 +70,13 @@ RQ_CHECK_RUN: Optional[str] = "20261115-114423_minifab_quota_check"  # phase RQ 
 RQ_RETEST_RUN: Optional[str] = "20261115-115227_minifab_quota_retest"  # phase RQ 8a: the fair re-test (timing moves)
 RO_CAL_RUN: Optional[str] = "20261115-120302_minifab_release_opt"                            # phase RO: step-size calibration (W = 10)
 RO_TEST_RUN: Optional[str] = "20261115-121225_minifab_release_opt"                           # phase RO: the 11-pattern optimisation test
+STEP0_RUN: Optional[str] = "20261206-004057_minifab_step0"                                  # agent Step 0: value of choosing a rule (plan §3.5.7)
+STEP0B_GATE_RUN = "20261206-005151_minifab_step0b_gate"                                     # Step 0b: disruption gate DR-C1, DR-C2, mutation
+STEP0B_RUN: Optional[str] = "20261206-012401_minifab_step0b"                                                         # agent Step 0b: room under disruptions, gate G0 (plan §3.5.8)
+STEP0C_RUN: Optional[str] = "20261206-031055_minifab_step0c"                                 # agent Step 0c: rolling re-selection baseline (plan §3.5.9)
+STEP0D_RUN: Optional[str] = "20261206-044235_minifab_step0d"                                 # agent Step 0d: rolling re-selection on known demand (plan §3.5.10)
+STEP0E_GATE_RUN: Optional[str] = "20261206-043257_minifab_step0e_gate"                       # Step 0e gate: K=1 nominal == Step 0c; sampler moments; timing
+STEP0E_RUN: Optional[str] = "20261206-050350_minifab_step0e"                                                            # agent Step 0e: sampled-future MPC vs nominal MPC (plan §3.5.11)
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
     "20261112-014452_minifab_gates": "superseded by `20261113-085627` (gates re-run after the campaign); it counted one "
@@ -104,6 +111,12 @@ NOT_RESULTS = {
     "20261115-111209_minifab_demand_check": "phase SP smoke test, PEAK_100, $4 training price (2 Adam steps; plumbing)",
     "20261115-115212_minifab_quota_retest": "phase RQ re-test smoke test, PEAK_120 only (after registration; plumbing)",
     "20261115-120241_minifab_release_opt": "phase RO smoke test, PEAK_120, 5 s per method (after registration; plumbing)",
+    "20261206-010339_minifab_step0c_smoke": "agent Step 0c timing smoke test, UNIFORM D1 seed 0 (not a test pattern; plumbing and timing)",
+    "20261206-005408_minifab_step0b_smoke": "agent Step 0b timing smoke test on UNIFORM (not a test pattern), one "
+                                            "scenario each of D1, D2, Q1 (after the gate; plumbing and timing)",
+    "20261209-231424_minifab_bench": "smoke test of the benchmark's new run logging (B = 1, 64; one repeat), Mac CPU, before the GPU machine was set up",
+    "20261206-003742_minifab_step0_smoke": "agent Step 0 smoke test on UNIFORM / UNIFORM_50 (not test patterns), one sweep "
+                                           "each (after registration; plumbing and timing)",
     "20261113-085627_minifab_gates": "superseded by `20261115-113448` (every suite re-run after the rule refactor; now 7 "
                                      "suites, 312 checks)",
 }
@@ -1931,7 +1944,17 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_rq()}
 
-{sec_ro()}"""
+{sec_ro()}
+
+{sec_step0()}
+
+{sec_step0b()}
+
+{sec_step0c()}
+
+{sec_step0d()}
+
+{sec_step0e()}"""
 
 
 def sec_ro() -> str:
@@ -2010,6 +2033,300 @@ from the rule (1,800 s, 8 cores) on {v['O5_count']} of {len(R)}, with {pr.get('b
 ({2 * pr.get('budget'):g} s for both). Caveats: one seed, one
 opening state, a step size calibrated on 3 patterns at W = 10; the release-plan methods search a smaller space (the rule
 dispatches) than CP-SAT, so beating CP-SAT says CP-SAT's search falls short at this scale, not that the space is larger."""
+
+
+def sec_step0() -> str:
+    """Agent Step 0: the value of choosing a rule per pattern / week / shift on known demand (plan §3.5.7)."""
+    head = """### 5.18 Agent Step 0: the value of choosing a rule (known demand)
+
+**Question:** with demand known in advance, how much profit depends on choosing the rule once per pattern, once per
+week, or once per shift? It bounds what the reactive agent can gain without disruptions and orders Step 2's action
+designs. Pre-registered in [[publication_plan]] §3.5.7 (2026-12-06, 00:35 MST) before `step0.py` existed.
+
+**Changed:** `step0.py`. M1 the per-pattern best of 768 rules; M2 one fixed rule for all 11 (in-sample best mean, and
+leave-one-out); M3 one rule per week and M4 one rule per shift, each by coordinate ascent (all 768 rules tried per
+segment with the others fixed, accept if better by more than $0.01; M3 from M1, at most 4 sweeps; M4 from M3, at most
+3). On a switch, litho's campaign state carries over. M3 and M4 are local searches: lower bounds on switching's value.
+**Fixed:** the 11 campaign patterns at W = 14 (one opening state); PM off; no disruptions; the 768-rule library; the
+exact tensor simulator; each pattern's LP bound as phase RO used it. Deterministic, so no seeds."""
+    m = metrics(STEP0_RUN) if STEP0_RUN else None
+    if not m:
+        return head + "\n\n**Result:** pending."
+    if not m.get("c2_all_ok"):
+        return head + "\n\n**Result:** withheld — the reference replay (VC-C2) did not match; see the run's log."
+    R, T, v, d, c = m["results"], m["table"], m["predictions"], m["decisions"], m["controls"]
+    c0 = sum(x["ok"] for x in c["c0"].values())
+    c0n = sum(x["name_same"] for x in c["c0"].values())
+    ctrl = (f"**Controls:** VC-C0 {c0} of {len(c['c0'])} patterns reproduce phase RO's best-rule profit "
+            f"({c0n} with the same rule name); VC-C1 chained = straight to ${max(c['c1'].values()):.2f}; VC-C2 every "
+            f"sequence replays in the reference to {max(max(x['abs_diff'].values()) for x in c['c2'].values()):.1e} $.")
+    f = lambda x: f"{x:.2f}%"  # noqa: E731
+    rows = [[P, money(T[P]["lp"]), R[P]["m1"], f(T[P]["m1_pct_lp"]), f(T[P]["fixed_in_loss_pct"]),
+             f(T[P]["fixed_loo_loss_pct"]), f(T[P]["week_gain_pct"]), f(T[P]["shift_gain_pct"]),
+             f(T[P]["m4_pct_lp"]), f(T[P]["ro_pct_lp"]), signed(T[P]["m4_minus_ro"]), str(R[P]["n_rules_m4"])]
+            for P in R]
+    any_p = next(iter(R))
+    fixed = f"In-sample fixed rule: `{R[any_p]['m2_in']}`."
+    def val(k):
+        x = v[k]["value"]
+        if isinstance(x, dict):
+            return ", ".join(f"{P} {100 * y:.2f}%" for P, y in x.items())
+        return f"{100 * x:.2f}%" if isinstance(x, float) else f"{x} of 11"
+    pred = [[k, v[k]["text"], f"{v[k]['p']:.2f}", f"{verdict(v[k]['held'])}: {val(k)}"] for k in v]
+    r1, r2, r3 = d["VC-R1"], d["VC-R2"], d["VC-R3"]
+    dec = (f"VC-R1: median fixed-rule loss {r1['median_fixed_loss_pct']:.2f}% and median shift-switching gain "
+           f"{r1['median_shift_gain_pct']:.2f}% of LP → known-demand case "
+           f"{'**negligible**: H1 becomes a sanity check; the claims rest on disruptions' if r1['negligible'] else '**not negligible**: H1 stays'}. "
+           f"VC-R2: shift switching beats RO's best plan on {r2['beats_ro']} of 11 → {r2['outcome']}. "
+           f"VC-R3: leave-one-out fixed-rule loss median {r3['median_loo_loss_pct']:.2f}% of LP (in-sample "
+           f"{r3['median_in_loss_pct']:.2f}%): what a demand-reading choice can recover.")
+    return head + f"""
+
+**Run** {r_(STEP0_RUN)}. {ctrl}
+
+{table(['Pattern', 'LP', 'Best rule (M1)', 'M1 % of LP', 'Fixed loss (in)', 'Fixed loss (LOO)', 'Week gain',
+        'Shift gain', 'M4 % of LP', 'RO best % of LP', 'M4 − RO', 'Rules in M4'], rows)}
+
+Losses and gains are % of the LP bound, relative to M1. {fixed}
+
+{table(['ID', 'Prediction', 'p', 'Result'], pred)}
+
+**Decisions applied:** {dec}
+
+**Not shown:** one opening state; no disruptions (Step 0b measures those); the in-sample fixed rule flatters fixing a
+rule; M3/M4 are local optima of a coordinate search, so switching may be worth more; the action space is the 768-rule
+library only (design A), not releases plus a dispatch rule (design B, phase RO's split)."""
+
+
+def sec_step0b() -> str:
+    """Agent Step 0b, gate G0: room to react under the §3.5.5 disruptions (plan §3.5.8)."""
+    g = metrics(STEP0B_GATE_RUN) or {}
+    head = f"""### 5.19 Agent Step 0b: room to react under disruptions (gate G0)
+
+**Question:** when the §3.5.5 disruptions hit, how much better than keeping the best fixed rule can a rule policy do if
+it re-chooses with hindsight? If even hindsight gains little, no agent can win on profit. Pre-registered in
+[[publication_plan]] §3.5.8 (2026-12-06, 01:00 MST) after the disruption gate and before any test-pattern scenario.
+
+**Changed:** `disrupt.py` (non-preemptive failures as a policy wrapper: a failed machine is presented as busy; D1
+implant breakdowns per Kempf on a running-time clock, D2 litho outages on a calendar clock; order-book switching at a
+demand change's announcement) and `step0b.py`. F = the undisrupted pattern's best rule kept all month; HB = the
+hindsight best single rule; HS = per-shift re-choice by coordinate ascent from HB, 1 sweep; HR = reaction-only re-choice
+after a demand change's announcement. **Fixed:** the 11 campaign patterns at W = 14; D1 and D2 two scripts each, Q1 and
+Q2 one draw each (66 scenarios); notice 7 days; D2 one outage a week on average, 4–12 h.
+
+**Gate** (run {r_(STEP0B_GATE_RUN)}): empty script = plain rule to {g.get('c1', float('nan')):.0e} $ on 768 rules;
+tensor = reference to {g.get('c2_worst', float('nan')):.0e} $ over {g.get('c2_cases', 0)} random cases with
+{g.get('c2_repairs', 0)} repairs; a reference that ignores disruptions is caught."""
+    m = metrics(STEP0B_RUN) if STEP0B_RUN else None
+    if not m:
+        return head + "\n\n**Result:** pending."
+    if m.get("status") != "complete":
+        return head + f"\n\n**Result:** {m.get('status')}."
+    rows, pred = m["rows"], m["predictions"]
+    tab = []
+    for c in ("D1", "D2", "Q1", "Q2"):
+        xs = [x for x in rows if x["cond"] == c]
+        if xs:
+            react = [x["react"] for x in xs if x["react"] is not None]
+            tab.append([c, str(len(xs)), f"{100 * np.mean([x['cost'] for x in xs]):.2f}%",
+                        f"{100 * np.mean([x['hb_gain'] for x in xs]):.2f}%", f"{100 * np.mean([x['room'] for x in xs]):.2f}%",
+                        f"{100 * np.max([x['room'] for x in xs]):.2f}%",
+                        f"{100 * np.mean(react):.2f}%" if react else "—"])
+
+    def val(k):
+        x = pred[k]["value"]
+        if isinstance(x, dict):
+            return ", ".join(f"{q} {100 * y:.2f}%" for q, y in x.items())
+        return "n/a" if x is None else f"{100 * x:.2f}%"
+    pr = [[k, pred[k]["text"], f"{pred[k]['p']:.2f}", f"{verdict(pred[k]['held'])}: {val(k)}"] for k in pred]
+    return head + f"""
+
+**Run** {r_(STEP0B_RUN)}. Every schedule replays in the reference to {m['c3_worst']:.0e} $; demand-change scenarios
+start from the original opening state: {m['same_open']}.
+
+{table(['Condition', 'Scenarios', 'F loss vs undisrupted', 'HB − F', 'HS − F (room)', 'Max room', 'HR − F'], tab)}
+
+% of each pattern's LP bound, means over scenarios.
+
+{table(['ID', 'Prediction', 'p', 'Result'], pr)}
+
+**Decision applied (G0):** mean room {100 * m['room_mean']:.2f}% of LP → {'**pass**: Steps 1–3 as scheduled' if m['g0_pass'] else '**fail**: the §3.5.6 pivot (speed claim, harder disruptions)'}.
+{_step0b_beyond(rows)}
+
+**Not shown:** HS knows machine failure times in advance (an upper reference for D1/D2; HR is the clean reaction
+measure for demand changes); one sweep and per-shift (not per-event) switching make HS a lower bound on hindsight
+switching; one opening state; conditions one at a time, not combined."""
+
+
+def _step0b_beyond(rows) -> str:
+    """Exploratory: Step 0b room minus the pattern's undisrupted switching gain (Step 0). Not pre-registered."""
+    s0 = metrics(STEP0_RUN) if STEP0_RUN else None
+    if not s0 or s0.get("status") != "complete":
+        return ""
+    from tensorfab.minifab.go_nogo import beyond_undisrupted
+    inc = beyond_undisrupted(s0, rows)
+    u = inc["undisrupted"]
+    tab = [[c, f"{100 * inc[c]['mean']:.2f}%", f"{100 * inc[c]['median']:.2f}%", f"{inc[c]['neg']} of {inc[c]['n']}"]
+           for c in ("D1", "D2", "Q1", "Q2", "all") if c in inc]
+    return f"""
+**Correction (found after the run, not pre-registered): G0's bar did not isolate disruption room.** Without any
+disruption, per-shift switching already gains a mean {100 * np.mean(u):.2f}% of LP (median {100 * np.median(u):.2f}%;
+§5.18), which clears 1% on its own. Room beyond each pattern's undisrupted gain (Step 0's three-sweep search, so this
+errs low; the two searches differ, so differences near zero are search noise):
+
+{table(['Condition', 'Mean added', 'Median added', 'Less room than undisrupted'], tab)}
+
+{100 * inc['top_share']:.0f}% of the positive added room sits in the top {inc['top_k']} of {inc['all']['n']} scenarios.
+"""
+
+
+def sec_step0c() -> str:
+    """Agent Step 0c: rolling re-selection of the best rule each shift, no foresight (plan §3.5.9)."""
+    head = """### 5.20 Agent Step 0c: the rolling-rule baseline
+
+**Question:** scoring all 768 rules takes about 6 s, so a reactive method without learning exists: every shift, score
+every rule for the rest of the month from the current state, assuming no further failures, and run the best. How much
+of Step 0b's hindsight room does it capture? Pre-registered in [[publication_plan]] §3.5.9 (2026-12-06, 01:10 MST)
+before any test-pattern scenario and before Step 0b's results were seen.
+
+**Changed:** `step0c.py` (MPC: candidates scored with future failures removed and known repairs ending at the expected
+time, D1 84 ticks, D2 96; switch if better by more than $0.01; starts from F). **Fixed:** Step 0b's 44 machine-disruption
+scenarios, identical scripts by seed. Demand changes excluded (scoring candidates before an announcement would leak
+the changed demand compiled into the simulator)."""
+    m = metrics(STEP0C_RUN) if STEP0C_RUN else None
+    if not m:
+        return head + "\n\n**Result:** pending."
+    if m.get("status") != "complete":
+        return head + f"\n\n**Result:** {m.get('status')}."
+    rows, pred = m["rows"], m["predictions"]
+    tab = []
+    for c in ("D1", "D2"):
+        xs = [x for x in rows if x["cond"] == c]
+        if xs:
+            sh = [x["share"] for x in xs if x["share"] is not None]
+            tab.append([c, str(len(xs)), f"{100 * np.mean([x['mpc_gain'] for x in xs]):.2f}%",
+                        f"{100 * np.mean([x['room'] for x in xs]):.2f}%",
+                        f"{np.median(sh):.2f}" if sh else "—", f"{sum(x['mpc_gain'] < 0 for x in xs)} of {len(xs)}"])
+
+    def val(k):
+        x = pred[k]["value"]
+        return "n/a" if x is None else (f"{100 * x:.2f}%" if k == "MR1" else f"{x:.2f}")
+    pr = [[k, pred[k]["text"], f"{pred[k]['p']:.2f}", f"{verdict(pred[k]['held'])}: {val(k)}"] for k in pred]
+    return head + f"""
+
+**Run** {r_(STEP0C_RUN)} (against Step 0b {r_(m['step0b_run'])}). F matches Step 0b on every scenario:
+{m['f_matches_step0b']}; every realised schedule replays in the reference to {m['c_ref_worst']:.0e} $. Measured decision
+time: a mean {np.mean([r['wall_s'] / len(r['seq']) for r in m['results'].values()]):.1f} s per shift decision (whole
+scenario's wall time / decisions; less late in the month), on one laptop CPU.
+
+{table(['Condition', 'Scenarios', 'MPC − F', 'HS − F (Step 0b room)', 'Median share of room', 'MPC worse than F'], tab)}
+
+{table(['ID', 'Prediction', 'p', 'Result'], pr)}
+
+**Not shown:** per-shift re-selection only (not at events); candidates assume no further failures; machine disruptions
+only; one opening state."""
+
+
+def sec_step0d() -> str:
+    """Agent Step 0d: rolling re-selection on known demand (plan §3.5.10)."""
+    head = """### 5.21 Agent Step 0d: rolling re-selection on known demand
+
+**Question:** without disruptions, how much of Step 0's hindsight per-shift gain does rolling re-selection (score all
+768 rules for the rest of the month every shift, run the best) reach with no hindsight? Pre-registered in
+[[publication_plan]] §3.5.10 (2026-12-06, 03:20 MST) after Step 0b's results, before any Step 0d run. Motivated by the
+Step 0b correction (about half of G0's room exists without disruptions).
+
+**Changed:** `step0d.py` (Step 0c's rolling re-selection with an empty script). **Fixed:** the 11 campaign patterns at
+W = 14, start F = the per-pattern best rule, switch threshold $0.01."""
+    m = metrics(STEP0D_RUN) if STEP0D_RUN else None
+    if not m:
+        return head + "\n\n**Result:** pending."
+    if m.get("status") != "complete":
+        return head + f"\n\n**Result:** {m.get('status')}."
+    rows, pred, c = m["rows"], m["predictions"], m["controls"]
+    tab = [[x["P"], f"{100 * x['hs_gain']:.2f}%", f"{100 * x['mpc_gain']:.2f}%", f"{100 * x['mpc_pct_lp']:.1f}%",
+            "—" if x["share"] is None else f"{x['share']:.2f}"] for x in rows]
+
+    def val(k):
+        x = pred[k]["value"]
+        return f"{x:.2f}" if k == "MN1" else f"{x} of 11"
+    pr = [[k, pred[k]["text"], f"{pred[k]['p']:.2f}", f"{verdict(pred[k]['held'])}: {val(k)}"] for k in pred]
+    return head + f"""
+
+**Run** {r_(STEP0D_RUN)}. F equals Step 0's to {c['c1_f_equals_step0']:.0e} $; MPC − F ≥ ${c['c2_min_mpc_minus_f']:,.2f} on
+every pattern; every schedule replays in the reference to {c['c3_ref']:.0e} $.
+
+{table(['Pattern', 'Hindsight switching − F (Step 0)', 'Rolling − F', 'Rolling, % of LP', 'Share'], tab)}
+
+{table(['ID', 'Prediction', 'p', 'Result'], pr)}
+
+**Not shown:** one opening state; rollout over single rules only (no switching inside a candidate's continuation)."""
+
+
+def sec_step0e() -> str:
+    """Agent Step 0e: sampled-future MPC vs Step 0c's nominal MPC (plan §3.5.11)."""
+    g = metrics(STEP0E_GATE_RUN) if STEP0E_GATE_RUN else {}
+    s_ = g.get("sampler", {})
+    head = f"""### 5.22 Agent Step 0e: does anticipating failures beat the rolling baseline?
+
+**Question:** Step 0c's rolling re-selection scores rules assuming no further failures. Does scoring them over sampled
+failure futures (what an agent could learn to anticipate) do better? Pre-registered in [[publication_plan]] §3.5.11
+(2026-12-06, 03:20 MST) while Step 0c was running, before its results and before the gate.
+
+**Changed:** `step0e.py` (MPC-S: each rule scored as the mean over K = 4 futures sampled from what is observable; D1
+time to failure conditioned on the elapsed running clock, D2 Poisson outages from now on, repairs of machines already
+down conditioned on elapsed time). **Fixed:** Step 0c's seed-0 scenarios (11 patterns × D1, D2 = 22), start F,
+threshold $0.01; executed under the true script.
+
+**Gate** (run {r_(STEP0E_GATE_RUN) if STEP0E_GATE_RUN else 'pending'}): K = 1 with the nominal future equals Step 0c's
+MPC to {g.get('c1', float('nan')):.0e} $ ({'same' if g.get('same_choices') else '**different**'} choices); sampler moments over
+2,000 draws: D1 time to failure mean {s_.get('ttf', float('nan')):.1f} ticks (model 600), repair {s_.get('rep', float('nan')):.2f}
+(model 84), D2 outages per window {s_.get('d2_n', float('nan')):.2f} (model {s_.get('d2_expect', float('nan')):.2f}); MPC
+{g.get('t_mpc', float('nan')):.0f} s, MPC-S {g.get('t_mpcs', float('nan')):.0f} s per scenario (UNIFORM, alone). Gate
+{'passed' if g.get('ok') else '**failed**'}."""
+    m = metrics(STEP0E_RUN) if STEP0E_RUN else None
+    if not m:
+        return head + "\n\n**Result:** pending."
+    if "rows" not in m or m.get("status") == "CONTROL FAILED":
+        return head + f"\n\n**Result:** {m.get('status')}."
+    rows, pred = m["rows"], m["predictions"]
+    tab = []
+    for cnd in ("D1", "D2"):
+        xs = [x for x in rows if x["cond"] == cnd]
+        if xs:
+            tab.append([cnd, str(len(xs)), f"{100 * np.mean([x['mpc_minus_f'] for x in xs]):.2f}%",
+                        f"{100 * np.mean([x['ms_minus_f'] for x in xs]):.2f}%",
+                        f"{100 * np.mean([x['ms_minus_mpc'] for x in xs]):.2f}%",
+                        f"{sum(x['ms_minus_mpc'] > 0 for x in xs)} of {len(xs)}"])
+
+    def val(k):
+        x = pred[k]["value"]
+        return "n/a" if x is None else (f"{100 * x:.2f}%" if k == "MS1" else f"{x}" if k == "MS2" else f"{x:.2f}")
+    pr = [[k, pred[k]["text"], f"{pred[k]['p']:.2f}", f"{verdict(pred[k]['held'])}: {val(k)}"] for k in pred]
+    d_ = [x["ms_minus_mpc"] for x in rows]
+    wst = min(rows, key=lambda x: x["ms_minus_mpc"])
+    dec_ = np.mean([r["wall_s"] / len(r["seq"]) for r in m["results"].values()])
+    dec_c = np.mean([r["wall_s"] / len(r["seq"]) for r in metrics(STEP0C_RUN)["results"].values()])
+    expl = (f"**Exploratory (after the run):** median MPC-S − MPC {100 * np.median(d_):.2f}% of LP (mean {100 * np.mean(d_):.2f}%); "
+            f"{sum(v > 0.01 for v in d_)} scenarios above 1% carry the mean; worse than MPC on {sum(v <= 0 for v in d_)}, worst "
+            f"{100 * wst['ms_minus_mpc']:.2f}% ({wst['key'].replace('|', ' ')}); below F on {sum(x['ms_minus_f'] < 0 for x in rows)}; "
+            f"above Step 0b's hindsight switching on {sum(x['ms_minus_mpc'] > x['hs_minus_mpc'] for x in rows)} (a coordinate-ascent "
+            f"yardstick, not a ceiling); {dec_:.1f} s per decision (Step 0c: {dec_c:.1f} s), under background load mean "
+            f"{m.get('load', {}).get('load_mean', float('nan')):.1f} on {m.get('load', {}).get('cpus', '?')} CPUs. Futures seeded by "
+            f"(pattern, condition, seed, 7), independent of the true script's (pattern, condition, seed).")
+    return head + f"""
+
+**Run** {r_(STEP0E_RUN)} ({m['status']}). F matches Step 0c: {m['f_matches']}; every schedule replays in the
+reference to {m['c_ref_worst']:.0e} $.
+
+{table(['Condition', 'Scenarios', 'MPC − F', 'MPC-S − F', 'MPC-S − MPC', 'MPC-S better'], tab)}
+
+{table(['ID', 'Prediction', 'p', 'Result'], pr)}
+
+{expl}
+
+**Not shown:** K = 4 futures (sample noise; a lower bound on anticipation's value); one seed per condition; per shift,
+not per event; one opening state."""
 
 
 def sec_rq() -> str:
@@ -2420,7 +2737,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN) if r}
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN) if r}
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)
@@ -2539,6 +2856,16 @@ def index_rows(D, F, S) -> List[List[str]]:
          "no: slack in a non-optimal incumbent (§5.9)"],
         ["B", "2026-11-13", "The LP bound where phase S's LP gave no answer", st(*fu("B")), "see §5.10"],
         ["EA", "2026-11-13", "Why does the gradient miss early demand?", st(*fu("EA")), "see §5.11"],
+        ["VC", "2026-12-06", "Agent Step 0: what is choosing the rule worth on known demand?",
+         ("done" if (STEP0_RUN and metrics(STEP0_RUN)) else "running"), "see §5.18"],
+        ["DR", "2026-12-06", "Agent Step 0b (gate G0): room to react under disruptions?",
+         ("done" if (STEP0B_RUN and metrics(STEP0B_RUN)) else "running"), "see §5.19"],
+        ["MR", "2026-12-06", "Agent Step 0c: how much does rolling rule re-selection capture?",
+         ("done" if (STEP0C_RUN and metrics(STEP0C_RUN)) else "running"), "see §5.20"],
+        ["MN", "2026-12-06", "Agent Step 0d: does rolling re-selection reach the known-demand room?",
+         ("done" if (STEP0D_RUN and metrics(STEP0D_RUN)) else "running"), "see §5.21"],
+        ["MS", "2026-12-06", "Agent Step 0e: does anticipating failures beat the rolling baseline?",
+         ("done" if (STEP0E_RUN and metrics(STEP0E_RUN)) else "running"), "see §5.22"],
         ["RO", "2026-11-15", "Optimise the release plan: gradient vs exact local search",
          ("done" if (RO_TEST_RUN and metrics(RO_TEST_RUN)) else "running"), "see §5.17"],
         ["RQ", "2026-11-15", "Rule dispatches, gradient plans releases: does its slope point the right way?",
