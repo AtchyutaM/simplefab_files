@@ -741,10 +741,47 @@ def diagram_config(F) -> str:
 
 
 def env_section(d) -> str:
+    """Study page §9: what the agent decides, where, when; the 768 rules; heads; every level; Step 0f. The definitions
+    and the catalogue come from env_doc, so the page and the environment document say the same thing."""
+    from tensorfab.minifab.choices import SETTINGS
+    from tensorfab.minifab.env_doc import SETTING_TEXT, and_list, rule_words
     F = d["env"]
-    rows = [[p["name"], E(p["what"]), p["heads"], p["outputs"], f"{p['combinations']:,}"] for p in F["presets"]]
-    presets = html_table(["Preset", "The agent chooses", "Heads", "Agent outputs", "Combinations"], rows,
-                         num_cols=(2, 3, 4))
+    P = {p["name"]: p for p in F["presets"]}
+    a0, a2 = P["A0"], P["A2"]
+    tick = F["tick_minutes"]
+    kinds = {"diffusion": "the diffusion furnaces", "implant": "the implanters", "litho": "the litho stepper"}
+    by_type: Dict[str, List[str]] = {}
+    for m in F["fab"]["machines"]:
+        by_type.setdefault(m["type"], []).append(m["name"])
+    who = "; ".join(f"{and_list(v)}: {kinds.get(k, k)}" for k, v in by_type.items())
+    st_rows = [[f"<strong>{E(SETTING_TEXT[s][0])}</strong>", E(F["applies"][s]),
+                md_inline(SETTING_TEXT[s][1] + (f". Off: {SETTING_TEXT[s][2]}" if SETTING_TEXT[s][2] else ""))]
+               for s in SETTINGS]
+    settings_tbl = html_table(["Setting", "Acts on", "What it does"], st_rows)
+    r768 = html_table(["Setting", "Options", "Count"],
+                      [[E(h["setting"]), E(h["options"]), h["count"]] for h in a0["head_list"]], num_cols=(2,))
+    ex = F["patterns"][0]
+    exw = rule_words(ex["rule"])
+    rows = [[f"<strong>{E(p['title'])}</strong>", E(p["what"]), p["heads"], p["outputs"], f"{p['combinations']:,}"]
+            for p in F["presets"]]
+    presets = html_table(["Level", "The agent chooses", "Heads", "Agent outputs (sum)", "Combinations (product)"],
+                         rows, num_cols=(2, 3, 4))
+    cat = []
+    for p in F["presets"]:
+        t = html_table(["Head (setting)", "For", "Options", "Count"],
+                       [[E(h["setting"]), E(h["where"]), E(h["options"]), h["count"]] for h in p["head_list"]],
+                       num_cols=(3,))
+        name = ("Level " + p["title"]) if len(p["title"]) <= 2 else p["title"]
+        cat.append(f'<details class="tbl"><summary>{E(name)}: {E(p["what"])} ({p["heads"]} heads, '
+                   f'{p["combinations"]:,} combinations)</summary><div class="scroll">{t}</div>'
+                   f'<p class="t-mut">Outputs {E(p["sum_expr"])} = {p["outputs"]}; combinations '
+                   f'{E(p["prod_expr"])} = {p["combinations"]:,}. Fixed: {E("; ".join(p["fixed"]))}.</p></details>')
+    fr = html_table(["Pattern", "Lots ordered, weeks 1–4", "Best fixed rule F", "Priority", "Min batch", "Campaign",
+                     "Look-ahead", "WIP cap"],
+                    [[E(q["name"]), " / ".join(map(str, q["weekly"])), f"<code>{E(q['rule'])}</code>", q["priority"],
+                      q["min_batch"], E(q["campaign"]), E(q["lookahead"]), E(q["wip_cap"])] for q in F["patterns"]])
+    cat.append(f'<details class="tbl"><summary>The base rule: each test pattern\'s best fixed rule F</summary>'
+               f'<div class="scroll">{fr}</div></details>')
     m = F["step0f"]
     if m and "rows" in m:
         sf = m["SF-R1"]
@@ -764,19 +801,48 @@ def env_section(d) -> str:
                f"against a teacher that plans for failures, not only against rolling enumeration.")
     else:
         s0f = f"It is running (run <code>{E(F['step0f_run'] or 'pending')}</code>)."
-    return f"""<h3>What the agent decides, and how it can be changed</h3>
-<p>At each decision the agent sets a dispatching rule, and the rule runs the fab every {F['tick_minutes']}-minute
-tick until the next decision; it never schedules individual lots. The rule has six settings: three for dispatch
-(which step each machine serves first, the furnaces' minimum batch, litho's campaign length) and three for release
-(a look-ahead on orders, a cap on lots in the line, and a quantity per shift). Built on 2026-12-09, the environment
-makes the agent's choices configuration: which settings it gets, for the whole fab, each tool group or each machine,
-and when it decides.</p>
+    t = F["timing"]
+    return f"""<h3>What the agent decides</h3>
+<p>At each decision the agent sets a <em>dispatching rule</em>, and the rule runs the fab every {tick}-minute tick
+until the next decision; the agent never schedules individual lots. The rule has six settings: three for
+<em>dispatch</em> (what a free machine does next) and three for <em>release</em> (when a new lot of raw material
+starts at step 1). The machines are those of section 1 ({E(who)}).</p>
+<div class="scroll">{settings_tbl}</div>
+<p>The release settings combine: a lot may start only when every release setting that is on allows it. Any setting
+the agent is not given stays at a <em>base rule</em>, normally the pattern's best fixed rule F (the one rule that earns
+most when kept all month).</p>
+<h3>The {a0['combinations']} rules, and how the agent answers</h3>
+<p>Steps 0–0f, and the first level of the agent (A0), use one rule for the whole fab with these options:</p>
+<div class="scroll">{r768}</div>
+<p>Every combination is one rule: {E(a0['prod_expr'])} = <strong>{a0['combinations']}</strong>; the first three
+settings make the {P['dispatch_only']['combinations']} dispatch rules, the last two the
+{P['release_only']['combinations']} release gates. Rule names read setting by setting: <code>{E(ex['rule'])}</code>
+is priority {E(exw['priority'])}, minimum batch {E(exw['min_batch'])} (<code>mb</code>), litho campaign
+{E(exw['campaign'])} (<code>camp</code>), look-ahead {E(exw['lookahead'])} (<code>L</code>), WIP cap
+{E(exw['wip_cap'])} (<code>N</code>); a missing part is off. It is {E(ex['name'])}'s best fixed rule.</p>
+<p>The agent does not pick one of {a0['combinations']} rules from a list. Each setting it chooses is a separate
+drop-down menu, called a <strong>head</strong>, and it picks one option on each: {a0['heads']} heads at A0, so its
+output is {E(a0['sum_expr'])} = {a0['outputs']} numbers. Enumeration has to score every combination,
+{E(a0['prod_expr'])} = {a0['combinations']}. The agent's work grows with the <em>sum</em> of the menu sizes,
+enumeration's with their <em>product</em>: at level A2, {a2['outputs']} outputs against {a2['combinations']:,}
+combinations. That gap is dial A.</p>
+<h3>Where each choice applies, and the ready-made levels</h3>
+<p>A dispatch setting can be chosen once for the whole fab, once per tool group ({E(', '.join(F['groups']))}), or
+once per machine; each value is one head. Priority per tool group is {len(F['groups'])} heads, per machine
+{len(F['machines'])}. Release settings always have one value, since the line has one release point. By default a
+decision comes at {'every shift start' if t['every_shifts'] == 1 else f"every {t['every_shifts']}th shift start"}
+and right after a breakdown, a repair or an order change; a slow decider's thinking time can be charged as fab time,
+with the old settings running meanwhile.</p>
 {diagram_config(F)}
 <div class="scroll">{presets}</div>
+<p>A0, A1 and A2 are dial A's steps; B is design B, release quantities instead of the gate; release only and dispatch
+only are A0's two halves, used by Step 0f. Open a level to see every head and its options:</p>
+{''.join(cat)}
+<h3>Checked, and the first measurement</h3>
 <p>All {F['gates_total']} checks of the environment pass (run <code>{E(F['gate_run'])}</code>): each of the 768
 rules given as data runs exactly like the compiled rule, Step 0c's results replay to the same profit, and random
-per-machine choices with events and thinking time give the same profit in the independent reference simulator.
-<strong>Step 0f</strong> asks which half of the decision carries the gain: switching only the release settings, only
+per-machine choices with events and thinking time give the same profit in the independent reference simulator.</p>
+<p><strong>Step 0f</strong> asks which half of the decision carries the gain: switching only the release settings, only
 the dispatch settings, or both. If releases carry at least half, they grow with dial A and design B (release
 quantities) becomes a level of the paper; below a quarter they stay as they are. {s0f}</p>"""
 
@@ -1924,6 +1990,11 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
                                          "the fab runs the old schedule until the new one is ready."),
              ("Perfect information", "A schedule computed knowing the whole future, disruptions included. Nobody can "
                                      "do this in practice; it is the yardstick.")]
+    from tensorfab.minifab.env_doc import terms as env_terms
+    have = {a.lower() for a, _ in gloss}
+    skip = {"lot", "tick, shift, month", "step (s1–s6), buffer", "dispatching rule", "set-up", "lp bound", "cp-sat",
+            "enumeration (rolling re-selection)", "dial a, dial b", "demand pattern"}
+    gloss += [(a, b) for a, b in env_terms(d["env"]) if a.lower() not in have and a.lower() not in skip]
     gloss_html = "".join(f"<dt>{E(a)}</dt><dd>{E(b)}</dd>" for a, b in gloss)
 
     rq_repro = ""

@@ -14,8 +14,9 @@ what scope; every setting it does not choose stays at a fixed base value.
   lookahead    the release point (one per fab)     release only enough to cover orders due within this   None
                                                    many shifts, net of stock and lots in the line
   wip_cap      the release point                   never more than this many lots in the line (CONWIP)   None
-  release_qty  the release point                   at most this many lots per shift, spread evenly;      None
-                                                   unused allowance carries over (phase RQ's plan rule)
+  release_qty  the release point                   at most this many lots per shift (by default the      None
+                                                   shift's allowance is open from its start, as in phase
+                                                   RO); unused allowance carries over (phase RQ's rule)
 
 The three release settings combine: a lot may start when every one that is on allows it.
 
