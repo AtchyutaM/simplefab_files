@@ -256,3 +256,5 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-125237_minifab_rule_timing` | minifab_rule_timing | 768-rule grid search: cold 9.8–10.9 s, warm 9.4–10.3 s wall; one rule in the reference sim 0.12 s | 61 | cpu | 4da3e9b+dirty |
 | `20261219-125345_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 101 | gpu | 4da3e9b+dirty |
 | `20261219-125540_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 218 | cpu | 4da3e9b+dirty |
+| `20261219-120815_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 162 | cpu | 4da3e9b+dirty |
+| `20261219-115848_minifab_gates` | minifab_gates | reference sim 54/54; tensor exact sim 47/47; differentiable sim 23/23; diff sim, setup_grad 27/27; diff sim, setup_price 27/27; release quota 21/21; CP-SAT window model 113/113; agent environment 33/33 | 724 | cpu | 4da3e9b+dirty |

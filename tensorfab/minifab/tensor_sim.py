@@ -32,6 +32,12 @@ independent reference (`minifab/sim.py`) by `verify_sim.py`. What is new:
    `pmreg[B, M, LP]`. PM is a rule, not a decision: an idle machine whose window
    is open and whose PM for this shift is not done starts PM before any run.
 
+7. **Demand per row (optional).** By default every row receives the spec's demand.
+   A state whose `dem` field holds a `RowDemand` gives each row its own orders
+   instead (lots `qty[b, e]` arriving at tick `at[b, e]`), so one batch can hold
+   many demand scenarios. Lateness is computed from the same orders. `dem=None`
+   leaves the original code path untouched.
+
 The tick order matches `minifab/sim.py` exactly:
     release -> completions -> PM -> decide -> start (A..E) -> accrue -> shift
 Policies decide after completions and PM, on the state a machine will actually
@@ -50,6 +56,14 @@ from jax import lax
 from tensorfab.minifab.spec import MiniFabSpec
 
 NEVER = -(10 ** 6)     # "last PM start" before any PM: far enough back to never bind
+
+
+class RowDemand(NamedTuple):
+    """Each row's own orders: `qty[b, e]` lots arrive at tick `at[b, e]` (unused entries: qty 0). Carried as
+    `FabState.dem`; it never changes during a run."""
+
+    at: jnp.ndarray             # [B, E] arrival tick of each order
+    qty: jnp.ndarray            # [B, E] lots
 
 
 class FabState(NamedTuple):
@@ -76,6 +90,7 @@ class FabState(NamedTuple):
     sum_fg: jnp.ndarray         # [B]  sum over ticks of fg            -> FG holding
     sum_late: jnp.ndarray       # [B]  sum over ticks of late lots     -> backorder
     sum_b: jnp.ndarray          # [B, S] sum over ticks of lots waiting in b_s -> WIP by step
+    dem: Any = None             # RowDemand: each row's own orders; None = the spec's demand on every row
 
 
 class FabTrace(NamedTuple):
@@ -155,7 +170,17 @@ class TensorMiniFab:
 
     def late(self, s: FabState, t: jnp.ndarray) -> jnp.ndarray:
         """[B] demand lots unshipped `interval` or more ticks after arriving."""
-        return jnp.maximum(self._dlag[t] - s.cum_ship, 0)
+        if s.dem is None:
+            due = self._dlag[t]
+        else:       # D(t - interval) per row: orders that arrived at or before t - interval
+            due = (s.dem.qty * (s.dem.at <= t - self.spec.demand_interval)).sum(axis=-1)
+        return jnp.maximum(due - s.cum_ship, 0)
+
+    def arrivals(self, s: FabState, t: jnp.ndarray) -> jnp.ndarray:
+        """[B] (or scalar, shared) demand lots arriving at tick t."""
+        if s.dem is None:
+            return self._demand[t]
+        return (s.dem.qty * (s.dem.at == t)).sum(axis=-1)
 
     def busy(self, s: FabState) -> jnp.ndarray:
         """[B, M] — machine occupied by a run or by PM."""
@@ -172,7 +197,7 @@ class TensorMiniFab:
         fg, backlog, cum_ship = s.fg, s.backlog, s.cum_ship
         if sp.demand_on:
             # demand arrives, then finished goods meet it at once (SimpleFab step 1)
-            backlog = backlog + self._demand[t]
+            backlog = backlog + self.arrivals(s, t)
             matched = jnp.minimum(fg, backlog)
             fg, backlog, cum_ship = fg - matched, backlog - matched, cum_ship + matched
 

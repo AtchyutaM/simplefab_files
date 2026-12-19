@@ -218,10 +218,13 @@ def split_seq(name: str, bnds) -> List[str]:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-def scenario(pattern: str, cond: str, seed: int, t_s: int, H: int, machines, week_ticks: int, d2=(1.0, 8.0)):
-    """(weekly or None, ann or None, trig, rep, description) for a condition D1 | D2 | Q1 | Q2."""
+def scenario(pattern: str, cond: str, seed: int, t_s: int, H: int, machines, week_ticks: int, d2=(1.0, 8.0),
+             weekly=None):
+    """(weekly or None, ann or None, trig, rep, description) for a condition D1 | D2 | Q1 | Q2.
+    `weekly` gives the orders of a pattern that is not in DEMAND_PATTERNS (then `pattern` is only its label, which
+    seeds the random draws)."""
     rng = np.random.default_rng([zlib.crc32(pattern.encode()), {"D1": 1, "D2": 2, "Q1": 3, "Q2": 4}[cond], seed])
-    weekly = list(DEMAND_PATTERNS[pattern])
+    weekly = list(DEMAND_PATTERNS[pattern]) if weekly is None else [int(x) for x in weekly]
     if cond in ("D1", "D2"):
         trig, rep = sample_script(machines, t_s, H, 5, rng, d1=(cond == "D1"), d2=(d2 if cond == "D2" else None))
         return None, None, trig, rep, {"cond": cond, "seed": seed}

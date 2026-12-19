@@ -16,8 +16,16 @@ verify_env — gates for the agent environment (choices.py, flexrule.py, agent_e
   E8  events              decisions fire right after each failure and repair end the reference logs, and at the
                           order-book change
   E9  mutation            a deliberately wrong reference twin (one priority for every machine) is caught by E7's check
+  E10 demand per row:     the per-row path (orders in the fab state, order book in the rule state) == the shared path,
+      same as shared      every integer of the fab and rule state, scenarios with a mid-month announcement
+  E11 warm-up per row     batched warm-ups, one rate per row == each pattern's own `Problem.open_state`, every integer
+  E12 mixed batch         a batch whose rows run different scenarios (named and custom patterns, D1, D2, Q1, Q2), random
+                          choices, events, thinking time: each row == its scenario run alone (decision ticks, every
+                          observation, every integer of the final state, profit) and == the reference simulator
+  E13 enumeration per row `score` on a mixed-batch row == on its scenario alone, before and after an announcement
+  E14 mutation            rows given each other's orders are caught by E12's comparison
 
-    python -m tensorfab.minifab.verify_env            # all, logged as a run (~2 min on the Mac)
+    python -m tensorfab.minifab.verify_env            # all, logged as a run (~5 min on the Mac)
     python -m tensorfab.minifab.verify_env --quick    # fewer cases
 """
 
@@ -26,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from dataclasses import replace
 from typing import Any, Dict, List
 
 import numpy as np
@@ -68,7 +77,13 @@ class Gates:
 
 
 def states_equal(a, b) -> bool:
-    return all(np.array_equal(np.asarray(x), np.asarray(y)) for x, y in zip(a, b))
+    """Every simulator field equal (the per-row scenario data `dem` is input, not state)."""
+    return all(np.array_equal(np.asarray(getattr(a, f)), np.asarray(getattr(b, f))) for f in a._fields if f != "dem")
+
+
+def trees_equal(a, b) -> bool:
+    la, lb = jax.tree_util.tree_leaves(a), jax.tree_util.tree_leaves(b)
+    return len(la) == len(lb) and all(np.array_equal(np.asarray(x), np.asarray(y)) for x, y in zip(la, lb))
 
 
 def run_flex(env: AgentEnv, settings, trig=None, rep=None):
@@ -283,12 +298,164 @@ def e7_e8_e9(g: Gates, n_cases: int):
     g.check("E9 mutation (one priority for all machines in the reference) is caught", mut_caught, "")
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# demand per row
+# ---------------------------------------------------------------------------------------------------------------------
+TEST_PATTERNS = ["ALTERNATING_92", "PEAK_100", "PEAK_110", "PEAK_120", "PEAK_145", "SHAPE_LPLP", "SHAPE_LPPL",
+                 "SHAPE_PPLL", "RANDOM_0", "RANDOM_1", "RANDOM_2"]
+CUSTOM = [[70, 90, 110, 72], [120, 40, 100, 82]]
+
+
+def _mid_seed(env: AgentEnv, pattern, cond: str) -> int:
+    """The first seed whose order change is announced inside the window (so the book switches mid-run)."""
+    for sd in range(50):
+        if env.t_s < env.scenario(pattern, cond, sd).ann < env.H:
+            return sd
+    raise RuntimeError(f"no mid-window announcement for {pattern} {cond}")
+
+
+def e10(g: Gates, quick: bool):
+    base = AgentEnv("PEAK_120")
+    cases = [("PEAK_120", "none", 0), ("ALTERNATING_92", "D1", 0)]
+    cases += [("SHAPE_PPLL", "Q1", _mid_seed(base, "SHAPE_PPLL", "Q1")), ("PEAK_145", "Q2", _mid_seed(base, "PEAK_145", "Q2"))]
+    if not quick:
+        cases += [("RANDOM_1", "D2", 1), (CUSTOM[0], "Q1", _mid_seed(base, CUSTOM[0], "Q1"))]
+    rng = np.random.default_rng(10)
+    book_matters = []
+    for P, cond, sd in cases:
+        env = AgentEnv(P, cond=cond, seed=sd)
+        sp = ChoiceSpace(env.spec, FULL, base="fbfs-mb2-L7")
+        B = 64
+        st = sp.decode(sp.sample_actions(rng, B))
+        tr = np.broadcast_to(env.trig, (B,) + env.trig.shape)
+        rp = np.broadcast_to(env.rep, (B,) + env.rep.shape)
+        adv = env._advance(False, False)
+        s0, p0, _ = adv(tile_state(env.open1, B), env.rule.init(env.fab, B, env.t_s, st, tr, rp), jnp.int32(env.t_s),
+                        jnp.int32(env.H))
+        dem, book = env.row_data([env.scen0] * B)
+        s1, p1, _ = adv(env.open_states([env.scen0] * B)._replace(dem=dem),
+                        env.rule.init(env.fab, B, env.t_s, st, tr, rp, book=book), jnp.int32(env.t_s), jnp.int32(env.H))
+        ok = states_equal(s0, s1) and trees_equal(p0._replace(book=None), p1._replace(book=None))
+        # enumeration at the window start, with and without foresight: per-row scoring (orders and book swapped to
+        # the known ones before the announcement) == the shared path's (the known Problem and rule)
+        es = env.reset(1, sp, Timing())
+        es_d = replace(es, s=es.s._replace(dem=None), p=es.p._replace(book=None))
+        A = sp.sample_actions(rng, 64)
+        sc = {f: env.score(es, 0, A, foresight=f) for f in (False, True)}
+        ok &= all(np.array_equal(sc[f], env.score(es_d, 0, A, foresight=f)) for f in (False, True))
+        if env.ann > env.t_s:
+            book_matters.append(not np.array_equal(sc[False], sc[True]))
+        label = P if isinstance(P, str) else "custom " + str(P)
+        g.check(f"E10 {label} {cond} seed {sd} (announced at shift {(env.ann - env.t_s) // env.S}): per-row == shared, "
+                f"{B} random settings, and enumeration of 64 choices", ok,
+                f"profit {env.profit_of(s1)[:2].round(4).tolist()}")
+    g.check("E10 before an announcement, enumeration scores with the known orders (differs from foresight)",
+            bool(book_matters) and all(book_matters), f"{sum(book_matters)}/{len(book_matters)} cases")
+
+
+def e11(g: Gates, quick: bool):
+    from minifab.config import make_demand_config
+    from tensorfab.minifab.agent_env import WARMUP, _base_rate
+    from tensorfab.minifab.demand import Problem
+    env = AgentEnv("PEAK_120")
+    pats = (TEST_PATTERNS[:4] if quick else TEST_PATTERNS) + CUSTOM
+    opened = env.open_states([env.scenario(P) for P in pats])
+    bad = []
+    for j, P in enumerate(pats):
+        ref = Problem(make_demand_config(P if isinstance(P, str) else list(P), warmup_shifts=WARMUP,
+                                         warmup_rate=_base_rate(P))).open_state(1)
+        if not states_equal(jax.tree_util.tree_map(lambda x: x[j:j + 1], opened), ref):
+            bad.append(str(P))
+    g.check(f"E11 warm-up per row: {len(pats)} rates in one batch == each pattern's own warm-up", not bad,
+            "mismatch: " + ", ".join(bad) if bad else f"{len(pats)} patterns, {len(set(map(str, pats)))} rates")
+
+
+def _mixed_cases(base: AgentEnv, quick: bool):
+    c = [("ALTERNATING_92", "D1", 0), ("SHAPE_PPLL", "Q1", _mid_seed(base, "SHAPE_PPLL", "Q1")),
+         (CUSTOM[1], "D2", 2), ("PEAK_145", "Q2", _mid_seed(base, "PEAK_145", "Q2"))]
+    if not quick:
+        c += [("PEAK_100", "none", 0), (CUSTOM[0], "Q1", _mid_seed(base, CUSTOM[0], "Q1")), ("RANDOM_1", "D2", 1),
+              ("SHAPE_LPLP", "D1", 3)]
+    return c
+
+
+def e12_e13_e14(g: Gates, quick: bool):
+    base = AgentEnv("PEAK_120")
+    cases = _mixed_cases(base, quick)
+    scens = [base.scenario(P, cond, sd) for P, cond, sd in cases]
+    B = len(scens)
+    sp = ChoiceSpace(base.spec, FULL, base="fbfs-mb2-L7")
+    tm = Timing(every_shifts=1, on_events=True, latency_ticks=3)
+    rng = np.random.default_rng(12)
+    probe_ticks = (base.t_s + 2 * base.S, base.t_s + 40 * base.S)        # before / after the mid-month announcements
+    probe_acts = sp.sample_actions(np.random.default_rng(13), 32)
+    es = base.reset(B, sp, tm, scenarios=scens)
+    dec = [[] for _ in range(B)]                                         # per row: (tick, action, observation)
+    probes = [dict() for _ in range(B)]                                  # per row: probe index -> scores
+    while not es.done:
+        obs = base.observe(es)
+        a = sp.sample_actions(rng, B)
+        for b in np.flatnonzero(es.due):
+            dec[b].append((es.t, a[b].copy(), obs[b].copy()))
+            for k, tp in enumerate(probe_ticks):
+                if k not in probes[b] and es.t >= tp:
+                    probes[b][k] = (es.t, base.score(es, int(b), probe_acts))
+        es, _ = base.step(es, a)
+    prof = base.profit(es)
+    worst_ref, bad_rows, n_dec, n_probe, bad_probe = 0.0, [], 0, 0, []
+    for b, (P, cond, sd) in enumerate(cases):
+        alone = AgentEnv(P, cond=cond, seed=sd)
+        spa = ChoiceSpace(alone.spec, FULL, base="fbfs-mb2-L7")
+        e1_ = alone.reset(1, spa, tm)
+        k, ok = 0, True
+        while not e1_.done:
+            if e1_.due[0]:
+                t, a, o = dec[b][k] if k < len(dec[b]) else (None, None, None)
+                ok &= (t == e1_.t) and np.array_equal(alone.observe(e1_)[0], o)
+                for j, tp in enumerate(probe_ticks):
+                    if j in probes[b] and probes[b][j][0] == e1_.t:
+                        n_probe += 1
+                        if not np.array_equal(alone.score(e1_, 0, probe_acts), probes[b][j][1]):
+                            bad_probe.append(f"row {b} probe {j}")
+                act = a if a is not None else spa.sample_actions(rng, 1)[0]
+                k += 1
+            else:
+                act = np.zeros(spa.n_heads, dtype=np.int32)
+            e1_, _ = alone.step(e1_, act[None, :])
+        ok &= k == len(dec[b])
+        ok &= states_equal(jax.tree_util.tree_map(lambda x: x[b:b + 1], es.s), e1_.s)
+        ok &= float(alone.profit(e1_)[0]) == float(prof[b])
+        n_dec += k
+        if not ok:
+            bad_rows.append(b)
+        worst_ref = max(worst_ref, abs(base.reference_profit(es, b) - float(prof[b])))
+    labels = ", ".join(f"{P if isinstance(P, str) else 'custom'} {c}" for P, c, _ in cases)
+    g.check(f"E12 mixed batch of {B} scenarios == each alone ({n_dec} decisions: ticks, observations, final state, "
+            f"profit)", not bad_rows, f"rows: {labels}" + (f"; FAILED rows {bad_rows}" if bad_rows else ""))
+    g.check(f"E12 mixed batch == reference simulator ({B} rows)", worst_ref <= TOL, f"max |tensor - reference| "
+            f"${worst_ref:.1e}")
+    g.check(f"E13 enumeration on a mixed-batch row == alone ({n_probe} probes x {len(probe_acts)} choices, before and "
+            f"after announcements)", n_probe >= B and not bad_probe, ", ".join(bad_probe))
+    # E14: the same batch with every row given the next row's orders (book unchanged) must not match
+    st0 = sp.decode(sp.sample_actions(np.random.default_rng(14), B))
+    dem, book = base.row_data(scens)
+    p0 = base.rule.init(base.fab, B, base.t_s, st0, np.stack([s.trig for s in scens]),
+                        np.stack([s.rep for s in scens]), book=book)
+    o = base.open_states(scens)
+    adv = base._advance(False, False)
+    right, _, _ = adv(o._replace(dem=dem), p0, jnp.int32(base.t_s), jnp.int32(base.H))
+    wrong, _, _ = adv(o._replace(dem=dem._replace(qty=jnp.roll(dem.qty, 1, axis=0))), p0, jnp.int32(base.t_s),
+                      jnp.int32(base.H))
+    diff = int(np.sum(base.profit_of(right, o) != base.profit_of(wrong, o)))
+    g.check("E14 mutation (rows given each other's orders) changes the outcome", diff > 0, f"{diff}/{B} rows differ")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args()
     with Run("minifab_env_gate", params=vars(args).copy(),
-             note="agent environment gates E1-E9 (choices, FlexRule, AgentEnv)") as run:
+             note="agent environment gates E1-E14 (choices, FlexRule, AgentEnv, demand per row)") as run:
         g = Gates(run.log)
         e1(g)
         e2_e3(g, ["ALTERNATING_92"] if args.quick else ["ALTERNATING_92", "PEAK_120"],
@@ -300,6 +467,9 @@ def main() -> int:
         e5(g, [("PEAK_120", "fbfs-mb2-camp6", "start"), ("ALTERNATING_92", "lbfs-full", "even")])
         e6(g, args.quick)
         e7_e8_e9(g, 4 if args.quick else 10)
+        e10(g, args.quick)
+        e11(g, args.quick)
+        e12_e13_e14(g, args.quick)
         run.set_metrics(gates=g.rows, passed=g.ok, total=g.n, all_ok=g.ok == g.n)
         run.log(f"{g.ok}/{g.n} gates")
         run.headline(f"agent environment: {g.ok}/{g.n} gates" + ("" if g.ok == g.n else " — FAILURES"))

@@ -16,6 +16,10 @@ What a FlexRule does each tick, in order:
   4. dispatch: per machine, its own priority, minimum batch and campaign (exactly `DispatchRule.core` per row);
   5. events: whether, after this tick, a machine has just gone down, comes back up, or the order book changes.
 
+Order books: by default every row reads the books given to the constructor. A state whose `book` field holds a
+`RowBook` gives each row its own (orders before and after its own announcement tick), the rule's half of per-row
+demand (the fab's half is `tensor_sim.RowDemand`). `book=None` leaves the original code path untouched.
+
 Its reference twin `FlexPolicy` (bottom) is written separately on the reference simulator's dict state, so the two can
 be checked against each other (`verify_env.py`).
 """
@@ -31,6 +35,16 @@ import numpy as np
 from tensorfab.minifab.choices import BIG, PRIORITIES, Settings
 from tensorfab.minifab.disrupt import CALENDAR, K_SLOTS, RUNNING
 from tensorfab.minifab.spec import MiniFabSpec
+
+
+class RowBook(NamedTuple):
+    """Each row's own order book: lots `old[b, e]` (as known before tick `ann[b]`) or `new[b, e]` (from `ann[b]` on)
+    arriving at tick `at[b, e]`. The book at tick u is the cumulative orders arriving at or before u."""
+
+    at: Any                 # [B, E]
+    old: Any                # [B, E]
+    new: Any                # [B, E]
+    ann: Any                # [B] announcement tick
 
 
 class FlexState(NamedTuple):
@@ -51,6 +65,7 @@ class FlexState(NamedTuple):
     pending: Any            # [B, M] failure requested, job still running
     down_until: Any         # [B, M] down while t < down_until
     event: Any              # [B] after this tick: a machine went down or comes back, or the order book changes
+    book: Any = None        # RowBook: each row's own order book; None = the constructor's books on every row
 
 
 def _bcast(flag, arr):
@@ -83,7 +98,8 @@ class FlexRule:
         self._setup_tool = [bool(np.asarray(spec.setup[m]).max() > 0) for m in range(spec.M)]
 
     # -- state ---------------------------------------------------------------------------------------------------------
-    def init(self, fab, B: int, t0: int, settings: Settings, trig=None, rep=None) -> FlexState:
+    def init(self, fab, B: int, t0: int, settings: Settings, trig=None, rep=None, book: Optional[RowBook] = None
+             ) -> FlexState:
         dt, M = fab.dtype, self.spec.M
         st = Settings(*[jnp.asarray(x, dtype=dt) for x in settings])
         if trig is None:
@@ -94,7 +110,8 @@ class FlexRule:
         zb, zbm = jnp.zeros((B,), dt), jnp.zeros((B, M), dt)
         return FlexState(cur=st, new=st, switch_at=jnp.full((B,), t0, dt), run_k=zbm, run_n=zbm, released=zb,
                          allowed=zb, t=jnp.full((B,), t0, dt), trig=trig, rep=rep, idx=zbm, clock=zbm,
-                         pending=zbm.astype(bool), down_until=zbm - 1, event=zb.astype(bool))
+                         pending=zbm.astype(bool), down_until=zbm - 1, event=zb.astype(bool),
+                         book=None if book is None else RowBook(*[jnp.asarray(x, dtype=dt) for x in book]))
 
     # -- one tick ------------------------------------------------------------------------------------------------------
     def __call__(self, fab, s, p: FlexState):
@@ -122,7 +139,7 @@ class FlexRule:
 
         # release allowance: gate and plan
         started = s.b[:, 1:, :].sum(axis=(1, 2)) + s.reg.sum(axis=(1, 2, 3, 4))
-        gate = self.gate(cur, s, t, started, dt)
+        gate = self.gate(cur, s, t, started, dt, p.book)
         q = cur.release_qty
         S = sp.shift_ticks
         tau = (t - self.t_s) % S
@@ -139,18 +156,24 @@ class FlexRule:
         clock = clock + ((kinds == RUNNING) & running).astype(dt)
 
         t1 = t + 1
-        event = start_rep.any(axis=1) | (down_until == t1[:, None]).any(axis=1) | (t1 == self.ann)
+        ann = self.ann if p.book is None else p.book.ann
+        event = start_rep.any(axis=1) | (down_until == t1[:, None]).any(axis=1) | (t1 == ann)
         return acts, FlexState(cur=cur, new=p.new, switch_at=p.switch_at, run_k=run_k, run_n=run_n,
                                released=released, allowed=allowed, t=t1, trig=p.trig, rep=p.rep, idx=idx, clock=clock,
-                               pending=pending, down_until=down_until, event=event)
+                               pending=pending, down_until=down_until, event=event, book=p.book)
 
-    def gate(self, cur: Settings, s, t, started, dt):
+    def gate(self, cur: Settings, s, t, started, dt, book: Optional[RowBook] = None):
         """[B] step-1 starts the look-ahead and WIP cap allow this tick (as `DispatchRule.allowance`, per row)."""
-        old, new = (jnp.asarray(b, dtype=dt) for b in self.books)
-        H = old.shape[0]
         la = cur.lookahead
-        i = jnp.minimum(t + jnp.maximum(la, 0), H - 1)
-        ahead = jnp.where(t >= self.ann, new[i] - new[t], old[i] - old[t])
+        if book is None:
+            old, new = (jnp.asarray(b, dtype=dt) for b in self.books)
+            H = old.shape[0]
+            i = jnp.minimum(t + jnp.maximum(la, 0), H - 1)
+            ahead = jnp.where(t >= self.ann, new[i] - new[t], old[i] - old[t])
+        else:
+            i = jnp.minimum(t + jnp.maximum(la, 0), int(self.spec.H) - 1)
+            q = jnp.where((t >= book.ann)[:, None], book.new, book.old)                 # [B, E] the book in force
+            ahead = (q * ((book.at <= i[:, None]) & (book.at > t[:, None]))).sum(axis=-1)
         ip = s.fg + started - s.backlog
         dem = jnp.where(la >= 0, ahead - ip, BIG)
         return jnp.maximum(0, jnp.minimum(dem, cur.wip_cap - started)).astype(dt)

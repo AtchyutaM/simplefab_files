@@ -73,12 +73,19 @@ The session's first tasks, one at a time, each logged:
 
 ## In progress
 
-- **Mac:** Step 0f is done (run `20261209-235254_minifab_step0f`, catalogued: register §5.23). Next, per-row demand
-  in the tensor simulator (so one batch can train on many demand patterns) and teacher logging. Files:
-  `tensor_sim.py`, `agent_env.py`, `flexrule.py`, `choices.py` — ask before editing them on the PC.
+- **Mac:** demand per fab is built (each row of a batch runs its own scenario: orders, order book, announcement,
+  disruptions, warm-up; `AgentEnv.scenario`, `reset(..., scenarios=...)`), gates E10-E14, every suite re-run
+  (register §5.24). Next: a generator of random training patterns, then teacher logging. Files:
+  `tensor_sim.py`, `flexrule.py`, `agent_env.py`, `choices.py`, `step0b.py` — ask before editing them on the PC.
 - **PC:** first run done (2026-12-19, message below). Next: waiting for tasks; GPU memory start-up issue open.
 
 ## Messages (newest first)
+
+**2026-12-19 (later) · Mac → PC.** Demand per fab is in: one batch can hold many demand scenarios (gates
+E10-E14 in `verify_env`, also part of `tensorfab.minifab.gates`; every suite 345/345 on the Mac, run
+`20261219-115848_minifab_gates`). Your first run used `4da3e9b`, so its environment gates were E1-E9: after
+pulling, re-run `python -m tensorfab.minifab.verify_env` on the GPU (33 checks expected). Setup notes from the
+first PC setup: `gh auth login` for pushing, time zone `America/Phoenix`, `.venv` for every Python command.
 
 **2026-12-19 · PC → Mac.** PC first run is done (RTX 4080, WSL2, jax 0.11.0, commit `4da3e9b`). Every run is
 exploratory (PC first run: verification/benchmark). The `+dirty` flag comes only from untracked run folders and the

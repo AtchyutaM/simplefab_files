@@ -79,6 +79,16 @@ STEP0E_GATE_RUN: Optional[str] = "20261206-043257_minifab_step0e_gate"          
 STEP0E_RUN: Optional[str] = "20261206-050350_minifab_step0e"                                                            # agent Step 0e: sampled-future MPC vs nominal MPC (plan §3.5.11)
 ENV_GATE_RUN: Optional[str] = "20261209-235017_minifab_env_gate"                              # agent environment gates E1-E9 (plan §3.5.13)
 STEP0F_RUN: Optional[str] = "20261209-235254_minifab_step0f"                                                            # agent Step 0f: release vs dispatch (plan §3.5.13)
+ROWDEM_ENV_GATE_RUN: Optional[str] = "20261219-120815_minifab_env_gate"                       # environment gates E1-E14 (demand per fab)
+ROWDEM_GATES_RUN: Optional[str] = "20261219-115848_minifab_gates"                             # every suite after demand per fab
+LATEST_ENV_GATE_RUN: Optional[str] = ROWDEM_ENV_GATE_RUN or ENV_GATE_RUN                       # what the environment doc reports
+# the GPU machine's first run (RTX 4080, WSL2; exploratory: verification and benchmarks, expectations sent beforehand)
+PC1_RUNS: Dict[str, str] = {
+    "gates": "20261219-114932_minifab_gates", "env_gate": "20261219-120546_minifab_env_gate",
+    "bench_gpu": "20261219-122004_minifab_bench", "bench_cpu": "20261219-122944_minifab_bench",
+    "rules_gpu": "20261219-125109_minifab_rule_timing", "rules_cpu": "20261219-125237_minifab_rule_timing",
+    "env_gpu": "20261219-125345_minifab_step0f_smoke", "env_cpu": "20261219-125540_minifab_step0f_smoke",
+}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
     "20261112-014452_minifab_gates": "superseded by `20261113-085627` (gates re-run after the campaign); it counted one "
@@ -1963,7 +1973,11 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_step0e()}
 
-{sec_step0f()}"""
+{sec_step0f()}
+
+{sec_rowdemand()}
+
+{sec_pc_first()}"""
 
 
 def sec_ro() -> str:
@@ -2416,6 +2430,87 @@ running: not a timing claim).
 halves' gains are not additive (each arm re-selects on its own)."""
 
 
+def sec_rowdemand() -> str:
+    """Demand per fab: one batch, many demand scenarios (code, no result)."""
+    head = """### 5.24 Demand per fab (built 2026-12-19, code, no result)
+
+**Changed:** every fab (row) in a batch can run its own demand scenario: its own orders (`tensor_sim.RowDemand`, in
+the fab state), its own order book and announcement tick (`flexrule.RowBook`, in the rule state), its own disruption
+script (as before) and its own warm-up (batched, one release rate per row). `AgentEnv.scenario(pattern, cond, seed)`
+makes a scenario from a named pattern or any list of weekly orders (Steps 0b-0f's draws);
+`reset(..., scenarios=[...])` gives one per row. Without per-row data the code takes the old path unchanged. Needed
+before training: one batch can hold many demand months instead of one.
+
+**Fixed:** the simulator's dynamics, prices, timeline (14-shift warm-up, 4 weeks), the choice spaces."""
+    if not (ROWDEM_ENV_GATE_RUN and ROWDEM_GATES_RUN):
+        return head + "\n\n**Gates:** pending."
+    g, f = metrics(ROWDEM_ENV_GATE_RUN), metrics(ROWDEM_GATES_RUN)
+    new = [x for x in g.get("gates", []) if x["gate"].split(" ", 1)[0] in ("E10", "E11", "E12", "E13", "E14")]
+    esc = lambda s: s.replace("|", "\\|")                       # a pipe inside a cell would split the table
+    gl = [[x["gate"].split(" ", 1)[0], esc(x["gate"].split(" ", 1)[1]), "pass" if x["pass"] else "**FAIL**",
+           esc(x["detail"])] for x in new]
+    su = f.get("suites", {})
+    tot = sum(v["passed"] for v in su.values()), sum(v["total"] for v in su.values())
+    suites = "; ".join(f"{k} {v['passed']}/{v['total']}" for k, v in su.items())
+    return head + f"""
+
+**Gates** (run {r_(ROWDEM_ENV_GATE_RUN)}): {g.get('passed', '?')}/{g.get('total', '?')} environment checks passed, of
+which the new ones:
+
+{table(['Gate', 'Check', 'Verdict', 'Detail'], gl)}
+
+**Every suite re-run** (run {r_(ROWDEM_GATES_RUN)}, Mac CPU): {tot[0]}/{tot[1]} checks ({suites}).
+
+**Not shown:** speed at training batch sizes (the GPU machine's first run measures the simulator; per-row data adds a
+few numbers per fab); random training patterns (the generator is the next step)."""
+
+
+def sec_pc_first() -> str:
+    """The GPU machine's first run: gates and timings on the RTX 4080 and the same box's CPU (exploratory)."""
+    R = PC1_RUNS
+    head = """### 5.25 The GPU machine's first run (2026-12-19, exploratory)
+
+**What:** the RTX 4080 PC (WSL2 Ubuntu, JAX 0.11.0, commit `4da3e9b`, before demand per fab) ran every verification
+suite on the GPU, then three timings on the GPU and again on the same box's CPU (`JAX_PLATFORMS=cpu`), one job at a
+time. Not a result run: no hypotheses; the Mac session's expectations were sent to the PC before it ran (the PC's
+HANDOFF message of 2026-12-19 records them and the verdicts)."""
+    try:
+        g = metrics(R["gates"])
+        bg, bc = metrics(R["bench_gpu"]), metrics(R["bench_cpu"])
+        tg, tc = metrics(R["rules_gpu"]), metrics(R["rules_cpu"])
+        eg, ec = metrics(R["env_gpu"]), metrics(R["env_cpu"])
+    except Exception:
+        return head + "\n\n**Runs:** not yet pulled."
+    su = g.get("suites", {})
+    tot = sum(v["passed"] for v in su.values()), sum(v["total"] for v in su.values())
+    cpu = {x["B"]: x["ticks_per_s"] for x in bc["rows"]}
+    rows = [[f"{x['B']:,}", f"{x['ticks_per_s']:,}", f"{cpu[x['B']]:,}" if x["B"] in cpu else "not run",
+             f"{x['ticks_per_s'] / cpu[x['B']]:.1f}×" if x["B"] in cpu else ""] for x in bg["rows"]]
+    warm = lambda m: (min(v["grid_warm_s"] for v in m["cases"].values()), max(v["grid_warm_s"] for v in m["cases"].values()))
+    dec = lambda m, a: float(np.median([r[a]["decision_s"] for r in m["results"].values()]))
+    (g0, g1), (c0, c1) = warm(tg), warm(tc)
+    env = [[a, n, f"{dec(eg, a):.2f} s", f"{dec(ec, a):.2f} s"] for a, n in (("RD", "768"), ("R", "64"), ("D", "12"))]
+    return head + f"""
+
+**Gates on the GPU** (run {r_(R['gates'])}): {tot[0]}/{tot[1]} checks; agent environment run {r_(R['env_gate'])}.
+
+**Simulator throughput**, ticks per second, release mode (runs {r_(R['bench_gpu'])}, {r_(R['bench_cpu'])}):
+
+{table(['Fabs in the batch', 'GPU', 'same box, CPU', 'GPU / CPU'], rows)}
+
+**The 768-rule search** (12 compiled rules one after another, 64 gates each; runs {r_(R['rules_gpu'])},
+{r_(R['rules_cpu'])}): warm {g0:.1f}–{g1:.1f} s on the GPU, {c0:.1f}–{c1:.1f} s on the same box's CPU. Batches of 64
+are where the GPU gains nothing.
+
+**One agent decision**, scoring every choice from the window start in the agent environment, one batch (Step 0f's
+smoke scenario; runs {r_(R['env_gpu'])}, {r_(R['env_cpu'])}):
+
+{table(['Arm', 'Choices', 'GPU', 'same box, CPU'], env)}
+
+**Open:** every GPU process fails JAX's default memory preallocation under WSL2 (it retries down to about 4 GiB), so
+the large batches may have run short of memory; a logged check with other allocator settings is under way on the PC."""
+
+
 def sec_rq() -> str:
     """Phase RQ: the rule dispatches, a release plan sets lots per shift; steps 1-2 (build, slope check)."""
     gq, gf = metrics(RQ_GATES_RUN), metrics(RQ_FULL_GATES_RUN)
@@ -2824,7 +2919,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN) if r}
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN) if r} | set(PC1_RUNS.values())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

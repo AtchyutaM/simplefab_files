@@ -25,7 +25,7 @@ from tensorfab.logbook import RUNS_DIR  # noqa: E402
 from tensorfab.minifab.agent_env import AgentEnv, Timing  # noqa: E402
 from tensorfab.minifab.choices import MACHINE_SETTINGS, PRESETS, SETTINGS, applies_to, base_values, preset  # noqa: E402
 from tensorfab.minifab.choices import tool_groups  # noqa: E402
-from tensorfab.minifab.experiment_register import ENV_GATE_RUN, STEP0F_RUN  # noqa: E402
+from tensorfab.minifab.experiment_register import LATEST_ENV_GATE_RUN as ENV_GATE_RUN, STEP0F_RUN  # noqa: E402
 from tensorfab.minifab.step0 import RO_RUN  # noqa: E402
 
 # (name, what it does, what "off" means or ""): the one place these settings are explained, also used by the study page
@@ -235,6 +235,11 @@ GATE_TEXT = {
     "E7": "Random per-machine choices with events and thinking time: same profit as the reference simulator",
     "E8": "Decisions fire right after every failure, every repair end and every order change",
     "E9": "A deliberately wrong reference simulator policy is caught",
+    "E10": "Demand per fab: giving each fab its own orders and order book changes nothing when they are all the same",
+    "E11": "Each fab's warm-up, run together in one batch, equals that pattern's own warm-up",
+    "E12": "A batch of fabs running different scenarios: each fab behaves exactly as its scenario run alone",
+    "E13": "Enumeration on one fab of a mixed batch scores exactly as on its scenario alone",
+    "E14": "Giving fabs each other's orders is caught",
 }
 
 
@@ -264,6 +269,18 @@ def gate_summary(gates: List[Dict[str, Any]]) -> List[List[Any]]:
             ev = g[0]["gate"].split("(", 1)[1].rstrip(")") + " checked"
         elif gid == "E1":
             ev = g[0]["detail"].replace('"', "").replace("{", "").replace("}", "")
+        elif gid == "E10":
+            cases = [x for x in g if "per-row == shared" in x["gate"]]
+            mid = sum("announced at shift 0)" not in x["gate"] for x in cases)
+            ev = (f"{len(cases)} scenarios ({mid} with an order change announced mid-month) × 64 random settings and "
+                  f"64 scored choices: fab and rule state equal")
+        elif gid == "E11":
+            ev = g[0]["detail"]
+        elif gid == "E12":
+            ev = (g[0]["gate"].split("(", 1)[1].rstrip(")") + "; reference simulator: "
+                  + g[-1]["detail"].replace("max |tensor - reference|", "largest difference"))
+        elif gid == "E13":
+            ev = g[0]["gate"].split("(", 1)[1].rstrip(")")
         else:
             ev = "caught" if ok == len(g) else "not caught"
         rows.append([gid, text, f"{ok} of {len(g)}", ev])
@@ -464,7 +481,7 @@ backorder costs). It is computed from integer counters, so an episode's rewards 
 from tensorfab.minifab.agent_env import AgentEnv, Timing
 from tensorfab.minifab.choices import ChoiceSpace, Knob, preset
 
-env = AgentEnv("PEAK_120", cond="D1", seed=0)          # pattern + disruption scenario
+env = AgentEnv("PEAK_120", cond="D1", seed=0)          # pattern + disruption scenario (the default)
 
 space = preset(env.spec, "A2", base="fbfs-mb2-camp6-L14")   # a ready-made level
 
@@ -475,7 +492,11 @@ space = ChoiceSpace(env.spec, [                        # or your own
 ], base="fbfs-mb2-camp6-L14")                          # everything else fixed here
 
 timing = Timing(every_shifts=1, on_events=True, latency_ticks=0)
-es = env.reset(B=1024, space=space, timing=timing)     # 1,024 fabs side by side
+es = env.reset(B=1024, space=space, timing=timing)     # 1,024 fabs side by side, all on the default scenario
+
+scens = [env.scenario("SHAPE_PPLL", "Q1", 1),          # or one scenario per fab: a named pattern,
+         env.scenario([70, 90, 110, 72], "D2", 3)]     # or any orders per week, with its own disruptions
+es = env.reset(B=2, space=space, timing=timing, scenarios=scens)
 while not es.done:
     actions = agent(env.observe(es))                   # one option index per head, per fab
     es, reward = env.step(es, actions)                 # only fabs due for a decision take theirs
@@ -497,13 +518,14 @@ Run `{F['gate_run']}`: **{F['gates_passed']} of {F['gates_total']} checks passed
 
     out["limits"] = """## Limits and next steps
 
-- **One demand pattern per batch.** Fabs run side by side share their demand (each has its own disruptions and
-  settings). Training on random patterns needs the simulator to take demand per fab: the next build step.
+- **Demand per fab is built** (checks E10–E14). Each fab in a batch can run its own scenario: its own orders, order
+  book and announcement, breakdown script and warm-up. Still to come: a generator of random training patterns.
 - **A fab that is still thinking skips an event** that happens meanwhile (matters only for slow methods).
 - **Events are status changes**: a breakdown counts when the machine stops (after its current job), not when the
   fault first occurs.
-- **Next:** teacher logging (enumeration's score for every choice at every decision), demand per fab, the PPO learner
-  on the RTX 4080 machine, and the dial A timing runs. Step 0f adds one: a teacher that plans for breakdowns."""
+- **Next:** teacher logging (enumeration's score for every choice at every decision), random training patterns, the
+  PPO learner on the RTX 4080 machine, and the dial A timing runs. Step 0f adds one: a teacher that plans for
+  breakdowns."""
 
     out["files"] = """## Where the code is
 

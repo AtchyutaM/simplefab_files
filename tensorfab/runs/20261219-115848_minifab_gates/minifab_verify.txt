@@ -1,0 +1,114 @@
+Mini-Fab reference simulator, Tier 1 — verification
+
+C1  configuration
+  [PASS] occupancy per step in 5-min ticks   {1: 57, 2: 12, 3: 15, 4: 16, 5: 63, 6: 6}
+  [PASS] load + process + unload sums to the 845-min anchor   845 min
+  [PASS] E bottleneck formula reproduces 6.38 lots/shift   6.3810
+  [PASS] eligibility: A,B->S1,S5  C,D->S2,S4  E->S3,S6   {'A': (1, 5), 'B': (1, 5), 'C': (2, 4), 'D': (2, 4), 'E': (3, 6)}
+  [PASS] a tick that does not divide the spec times is refused
+  [PASS] constant 6.18 lots/shift releases exactly 1,854 lots in 300 shifts   1854
+  [PASS] pm=False removes PM and changes nothing else in the config   PM on {'duration': 6, 'min_gap': 72}, PM off None; default: PM off
+
+C2  one lot through an empty fab
+  [PASS] 845 min  (no setups, no PM: the [T97] anchor)   TPT 845
+  [PASS] 855 min  (+10 min E step change S3->S6)   TPT 855
+  [PASS] 865 min  (+10 min E cold start)   TPT 865
+  [PASS] 895 min  (+30 min PM at shift start)   TPT 895
+
+C4  fuzz: 200 random action tapes, setups, PM and cold start toggled
+  [PASS] independent checker finds no discrepancy   200 runs (94 with PM off), 572,158 infeasible requests correctly refused
+
+C9  demand mode: SimpleFab's ledger (raw material, demand, FG, shipping, backorders, costs)
+  [PASS] demand 1 at t=10, due by t=60: ships at 173, late on ticks 60-172   profit $50.35 (hand: $50.35)
+  [PASS] 1 lot in FG at start, demand 2 at t=10: FG ships at 10, the lot at 173   profit $130.25 (hand: $130.25)
+  [PASS] window opens at 200: the lot leaves at 173, demand at 200 is never met   profit $-25.90 (hand: $-25.90)
+  [PASS] no demand: the lot waits in FG from 173 to the end (115 ticks)   profit $-25.15 (hand: $-25.15)
+  [PASS] ledger rebuilt exactly: 2 patterns x warm-up 0/3 shifts x 5 rules (push, gated, CONWIP)   20 runs over 4 weeks
+  [PASS] fuzz: 150 random tapes with random demand, windows, FG and prices   2,271 shipments, 395,770 late lot-ticks rebuilt exactly
+
+----------------------------------------------------------------
+PREVENTIVE MAINTENANCE OFF
+
+C3  full checker on every policy x release rate (300 shifts each, PM off)
+  [PASS] lbfs               rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] fifo               rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] fbfs               rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] lbfs-full          rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] fifo-full          rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] lbfs-full-camp6    rates [3.0, 5.0, 6.18, 6.36, 8.0]
+
+C5  Little's-law accounting (PM off)
+  [PASS] sum of WIP over ticks == sum of lots' time in system (exact)   386,880 == 386,880
+  [PASS] average WIP ~ throughput x average TPT (finite-horizon edges < 2%)   L=8.96  lambda*W=8.93
+
+C6  determinism (PM off)
+  [PASS] two identical runs produce identical histories
+
+C7  capacity under saturating release (8 lots/shift, shifts 50-300, PM off)
+        lbfs-full-camp6  outs/shift 6.648  E setups/shift 2.22  E idle   0.0 min/shift  E budget 6.646  buffer growth/shift b1..b6 [+0.18 +0.00 +1.17 +0.00 +0.00 -0.01]
+        lbfs-full        outs/shift 6.456  E setups/shift 4.30  E idle   0.0 min/shift  E budget 6.447  buffer growth/shift b1..b6 [+0.00 +0.00 +1.55 -0.00 -0.01 -0.00]
+        fifo-full-camp6  outs/shift 6.024  E setups/shift 2.00  E idle   0.0 min/shift  E budget 6.666  buffer growth/shift b1..b6 [+0.25 +0.00 +0.82 +0.00 +0.22 +0.70]
+        lbfs             outs/shift 4.712  E setups/shift 2.36  E idle 201.3 min/shift  E budget 6.633  buffer growth/shift b1..b6 [+3.28 -0.00 -0.00 -0.00 -0.00 +0.00]
+  [PASS] E saturated and output matches E's time budget (lbfs-full-camp6)   6.648 vs 6.646, E idle 0.0 min/shift
+  [PASS] at ~2 setups per shift, output ~ (720 - 20)/105 = 6.67 lots/shift (derived; [T97] ran with PM)   2.22 setups -> 6.648
+  [PASS] excess work queues upstream of E, never in b5/b6: E is the binding machine   growth/shift b5 +0.004, b6 -0.007, b1-b3 +1.35
+  [PASS] greedy partial batches make A/B the bottleneck; output matches A/B's time budget   4.712 vs 4.720 at mean batch S1 3.00, S5 1.50; A/B idle 0 min/shift, E idle 201
+  [PASS] no machine spends any time in PM, and no PM job exists   PM ticks per machine [0], PM jobs 0
+
+C8  [T97] simple-pull experiment, 300 shifts from empty buffers (PM off)
+        [T97] does not define its pull rule exactly; LBFS with full batches (the
+        built-in Commander) is the standard pull rule for re-entrant lines.
+        [T97] ran with PM. Without it the test moves up one capacity step:
+        6.36 must now be stable, and 6.64 (6.36 x 6.667/6.381) unstable.
+        lbfs-full        6.36: outs 6.32  E setups 4.22/shift  b3 end   0.7  WIP trend -0.000/shift  |  6.64: outs 6.41  E setups 4.28/shift  b3 end  57.0  WIP trend +0.192/shift
+        fifo-full        6.36: outs 6.32  E setups 3.17/shift  b3 end   0.6  WIP trend +0.000/shift  |  6.64: outs 6.32  E setups 4.19/shift  b3 end  43.0  WIP trend +0.286/shift
+        lbfs-full-camp6  6.36: outs 6.32  E setups 3.17/shift  b3 end   0.6  WIP trend +0.000/shift  |  6.64: outs 6.59  E setups 2.31/shift  b3 end   0.9  WIP trend +0.000/shift
+        lbfs             6.36: outs 4.69  E setups 3.13/shift  b3 end   0.8  WIP trend +1.638/shift  |  6.64: outs 4.69  E setups 2.34/shift  b3 end   0.7  WIP trend +1.918/shift
+  [PASS] pull at 6.36 lots/shift is stable   WIP trend -0.000 lots/shift
+  [PASS] pull at 6.64 lots/shift is unstable, buffer 3 growing   WIP trend +0.192, b3 trend +0.192 lots/shift
+  [PASS] mechanism: setups cut E below 6.64 (T97's explanation)   4.28 setups/shift -> E capacity 6.45 lots/shift
+  [PASS] capping setups with E campaigns makes 6.64 stable again   WIP trend +0.000 lots/shift
+
+----------------------------------------------------------------
+PREVENTIVE MAINTENANCE ON
+
+C3  full checker on every policy x release rate (300 shifts each, PM on)
+  [PASS] lbfs               rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] fifo               rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] fbfs               rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] lbfs-full          rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] fifo-full          rates [3.0, 5.0, 6.18, 6.36, 8.0]
+  [PASS] lbfs-full-camp6    rates [3.0, 5.0, 6.18, 6.36, 8.0]
+
+C5  Little's-law accounting (PM on)
+  [PASS] sum of WIP over ticks == sum of lots' time in system (exact)   394,476 == 394,476
+  [PASS] average WIP ~ throughput x average TPT (finite-horizon edges < 2%)   L=9.13  lambda*W=9.11
+
+C6  determinism (PM on)
+  [PASS] two identical runs produce identical histories
+
+C7  capacity under saturating release (8 lots/shift, shifts 50-300, PM on)
+        lbfs-full-camp6  outs/shift 6.372  E setups/shift 2.12  E idle   0.0 min/shift  E budget 6.369  buffer growth/shift b1..b6 [+0.52 -0.00 +1.11 +0.00 -0.01 +0.00]
+        lbfs-full        outs/shift 6.192  E setups/shift 4.02  E idle   0.0 min/shift  E budget 6.189  buffer growth/shift b1..b6 [+0.32 +0.00 +1.50 +0.00 -0.00 -0.00]
+        fifo-full-camp6  outs/shift 5.616  E setups/shift 1.87  E idle   0.0 min/shift  E budget 6.393  buffer growth/shift b1..b6 [+0.46 +0.00 +0.84 -0.00 +0.38 +0.70]
+        lbfs             outs/shift 4.536  E setups/shift 3.71  E idle 177.8 min/shift  E budget 6.218  buffer growth/shift b1..b6 [+3.47 +0.00 +0.00 +0.00 +0.00 +0.00]
+  [PASS] E saturated and output matches E's time budget (lbfs-full-camp6)   6.372 vs 6.369, E idle 0.0 min/shift
+  [PASS] at ~2 setups per shift, output ~ the [T97] 6.38 lots/shift   2.12 setups -> 6.372
+  [PASS] excess work queues upstream of E, never in b5/b6: E is the binding machine   growth/shift b5 -0.005, b6 +0.004, b1-b3 +1.63
+  [PASS] greedy partial batches make A/B the bottleneck; output matches A/B's time budget   4.536 vs 4.520 at mean batch S1 3.00, S5 1.50; A/B idle 0 min/shift, E idle 178
+  [PASS] every machine spends exactly 6 ticks per shift in PM (1,800 over 300 shifts)   PM ticks per machine [1800], PM jobs 6,000
+
+C8  [T97] simple-pull experiment, 300 shifts from empty buffers (PM on)
+        [T97] does not define its pull rule exactly; LBFS with full batches (the
+        built-in Commander) is the standard pull rule for re-entrant lines.
+        lbfs-full        6.18: outs 6.14  E setups 4.10/shift  b3 end   1.5  WIP trend +0.001/shift  |  6.36: outs 6.14  E setups 4.10/shift  b3 end  53.8  WIP trend +0.181/shift
+        fifo-full        6.18: outs 6.13  E setups 4.07/shift  b3 end   1.1  WIP trend +0.002/shift  |  6.36: outs 6.05  E setups 4.00/shift  b3 end  40.3  WIP trend +0.270/shift
+        lbfs-full-camp6  6.18: outs 6.14  E setups 3.11/shift  b3 end   0.6  WIP trend +0.000/shift  |  6.36: outs 6.31  E setups 2.25/shift  b3 end   1.1  WIP trend -0.000/shift
+        lbfs             6.18: outs 5.86  E setups 4.38/shift  b3 end   2.3  WIP trend +0.180/shift  |  6.36: outs 5.47  E setups 3.76/shift  b3 end   2.6  WIP trend +0.865/shift
+  [PASS] pull at 6.18 lots/shift is stable   WIP trend +0.001 lots/shift
+  [PASS] pull at 6.36 lots/shift is unstable, buffer 3 growing ([T97] Fig. 6)   WIP trend +0.181, b3 trend +0.181 lots/shift
+  [PASS] mechanism: setups cut E below 6.36 (T97's explanation)   4.10 setups/shift -> E capacity 6.18 lots/shift
+  [PASS] capping setups with E campaigns makes 6.36 stable again   WIP trend -0.000 lots/shift
+
+================================================================
+MINIFAB VERIFICATION PASSED  (54/54 gates)
