@@ -1,0 +1,41 @@
+{
+  "backend": "cpu",
+  "reference_s": 0.4536,
+  "horizon": 43200,
+  "rows": [
+    {
+      "B": 1,
+      "compile_plus_run_s": 0.396,
+      "run_s": 0.11743,
+      "ticks_per_s": 367865,
+      "x_reference": 3.86
+    },
+    {
+      "B": 64,
+      "compile_plus_run_s": 2.2754,
+      "run_s": 2.02333,
+      "ticks_per_s": 1366463,
+      "x_reference": 14.35
+    },
+    {
+      "B": 1024,
+      "compile_plus_run_s": 26.8773,
+      "run_s": 26.62644,
+      "ticks_per_s": 1661386,
+      "x_reference": 17.44
+    },
+    {
+      "B": 10000,
+      "compile_plus_run_s": 291.2288,
+      "run_s": 289.14817,
+      "ticks_per_s": 1494044,
+      "x_reference": 15.69
+    }
+  ],
+  "load": {
+    "load_mean": 2.53,
+    "load_max": 4.01,
+    "samples": 256,
+    "cpus": 28
+  }
+}

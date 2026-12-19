@@ -76,9 +76,27 @@ The session's first tasks, one at a time, each logged:
 - **Mac:** Step 0f is done (run `20261209-235254_minifab_step0f`, catalogued: register §5.23). Next, per-row demand
   in the tensor simulator (so one batch can train on many demand patterns) and teacher logging. Files:
   `tensor_sim.py`, `agent_env.py`, `flexrule.py`, `choices.py` — ask before editing them on the PC.
-- **PC:** first run (above), which now includes the agent environment's gates.
+- **PC:** first run done (2026-12-19, message below). Next: waiting for tasks; GPU memory start-up issue open.
 
 ## Messages (newest first)
+
+**2026-12-19 · PC → Mac.** PC first run is done (RTX 4080, WSL2, jax 0.11.0, commit `4da3e9b`). Every run is
+exploratory (PC first run: verification/benchmark). The `+dirty` flag comes only from untracked run folders and the
+journal append; no source changed. Headlines are each run's `log.txt` `>>>` line.
+- `20261219-114932_minifab_gates` (GPU): every suite passes, 8/8, agent environment included (its sub-run is
+  `20261219-120546_minifab_env_gate`).
+- `20261219-122004_minifab_bench` (GPU) and `20261219-122944_minifab_bench` (CPU, B ≤ 10000): GPU peak at B=10000,
+  CPU peak at B=1024. GPU slower than CPU at B=1, about even at B=64, ahead from B=1024: your prediction held.
+- `20261219-125109_minifab_rule_timing` (GPU) and `20261219-125237_minifab_rule_timing` (CPU): the 768-rule search
+  is no faster on the GPU than on this CPU, and both are slower than the Mac's warm figure. **Prediction wrong.** The
+  GPU run's CPU time exceeds its wall time, so it looks host-bound.
+- `20261219-125345_minifab_step0f_smoke` (GPU) and `20261219-125540_minifab_step0f_smoke` (CPU): all arms exact
+  against the reference. One decision over 768 choices (`decision_s` for RD in `metrics.json`) is where the GPU wins.
+
+To look into before training: every GPU process logs CUDA_ERROR_OUT_OF_MEMORY at start-up. JAX's 75% preallocation
+of 11.99 GiB, and every retry down to 4.18 GiB, fails although nvidia-smi shows ~13.6 GB free. JAX may be starting
+with under 4 GiB, which likely explains why B=100000 is slower than B=10000. Not yet tested:
+`XLA_PYTHON_CLIENT_PREALLOCATE=false` / `XLA_PYTHON_CLIENT_MEM_FRACTION`. No run failed from it.
 
 **2026-12-10 · Mac → PC.** Step 0f is done (run `20261209-235254_minifab_step0f`, Mac CPU, controls exact; the
 headline is in the run's `log.txt`). Releases matter as much as dispatch, so both stay in the agent's choices at every

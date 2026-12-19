@@ -1,0 +1,68 @@
+{
+  "cases": {
+    "ALTERNATING_92@14": {
+      "pattern": "ALTERNATING_92",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb2-camp6-L14",
+      "best_profit": 18074.9875,
+      "reference_profit": 18074.987499999996,
+      "problem_setup_s": 0.1398859540004196,
+      "grid_cold_s": 10.860912524000014,
+      "grid_cold_cpu_s": 28.975992871000003,
+      "grid_warm_s": 10.260118206999323,
+      "grid_warm_cpu_s": 27.505321838,
+      "one_rule_reference_s": 0.14654914699895016,
+      "one_rule_reference_cpu_s": 0.1498911020000051,
+      "load": {
+        "load_mean": 1.92,
+        "load_max": 2.82,
+        "samples": 5,
+        "cpus": 28
+      }
+    },
+    "PEAK_100@14": {
+      "pattern": "PEAK_100",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb2-L3-N15",
+      "best_profit": 19254.399833333333,
+      "reference_profit": 19254.399833333333,
+      "problem_setup_s": 0.001416545999745722,
+      "grid_cold_s": 10.61156332199971,
+      "grid_cold_cpu_s": 28.847191861000006,
+      "grid_warm_s": 9.923316391999833,
+      "grid_warm_cpu_s": 27.250823405000006,
+      "one_rule_reference_s": 0.11709759699988354,
+      "one_rule_reference_cpu_s": 0.11857908499999326,
+      "load": {
+        "load_mean": 3.89,
+        "load_max": 4.63,
+        "samples": 5,
+        "cpus": 28
+      }
+    },
+    "SHAPE_PPLL@14": {
+      "pattern": "SHAPE_PPLL",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb3-camp6-L0-N18",
+      "best_profit": 16656.856499999998,
+      "reference_profit": 16656.856499999918,
+      "problem_setup_s": 0.0013151989987818524,
+      "grid_cold_s": 9.76322665799853,
+      "grid_cold_cpu_s": 27.625439884000016,
+      "grid_warm_s": 9.44468390000111,
+      "grid_warm_cpu_s": 26.51541083699999,
+      "one_rule_reference_s": 0.12295596699914313,
+      "one_rule_reference_cpu_s": 0.1242320359999951,
+      "load": {
+        "load_mean": 3.66,
+        "load_max": 3.83,
+        "samples": 4,
+        "cpus": 28
+      }
+    }
+  },
+  "n_rules": 768
+}

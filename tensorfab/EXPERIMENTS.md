@@ -248,3 +248,11 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261209-234815_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 102 | cpu | 3172a10+dirty |
 | `20261209-235017_minifab_env_gate` | minifab_env_gate | agent environment: 21/21 gates | 121 | cpu | 3172a10+dirty |
 | `20261209-235254_minifab_step0f` | minifab_step0f | Step 0f: 66 scenarios; SF1 held, SF2 held, SF3 WRONG, SF4 held; SF-R1: releases grow with dial A; design B becomes a level in part 2; complete | 6075 | cpu | 3172a10+dirty |
+| `20261219-120546_minifab_env_gate` | minifab_env_gate | agent environment: 21/21 gates | 851 | gpu | 4da3e9b+dirty |
+| `20261219-114932_minifab_gates` | minifab_gates | reference sim 54/54; tensor exact sim 47/47; differentiable sim 23/23; diff sim, setup_grad 27/27; diff sim, setup_price 27/27; release quota 21/21; CP-SAT window model 113/113; agent environment 21/21 | 1826 | gpu | 4da3e9b+dirty |
+| `20261219-122004_minifab_bench` | minifab_bench | gpu: peak 89,647,116 ticks/s at B=10000 (950.64x reference) | 566 | gpu | 4da3e9b+dirty |
+| `20261219-122944_minifab_bench` | minifab_bench | cpu: peak 1,661,386 ticks/s at B=1024 (17.44x reference) | 1277 | cpu | 4da3e9b+dirty |
+| `20261219-125109_minifab_rule_timing` | minifab_rule_timing | 768-rule grid search: cold 12.1–12.6 s, warm 11.3–11.5 s wall; one rule in the reference sim 0.11 s | 72 | gpu | 4da3e9b+dirty |
+| `20261219-125237_minifab_rule_timing` | minifab_rule_timing | 768-rule grid search: cold 9.8–10.9 s, warm 9.4–10.3 s wall; one rule in the reference sim 0.12 s | 61 | cpu | 4da3e9b+dirty |
+| `20261219-125345_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 101 | gpu | 4da3e9b+dirty |
+| `20261219-125540_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 218 | cpu | 4da3e9b+dirty |

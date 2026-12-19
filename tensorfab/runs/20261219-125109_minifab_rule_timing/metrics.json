@@ -1,0 +1,68 @@
+{
+  "cases": {
+    "ALTERNATING_92@14": {
+      "pattern": "ALTERNATING_92",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb2-camp6-L14",
+      "best_profit": 18074.9875,
+      "reference_profit": 18074.987499999996,
+      "problem_setup_s": 0.20285991600030684,
+      "grid_cold_s": 12.589545183000155,
+      "grid_cold_cpu_s": 20.620083284,
+      "grid_warm_s": 11.346662358000685,
+      "grid_warm_cpu_s": 18.652733566000002,
+      "one_rule_reference_s": 0.11432004800008144,
+      "one_rule_reference_cpu_s": 0.1143613249999973,
+      "load": {
+        "load_mean": 1.96,
+        "load_max": 2.19,
+        "samples": 5,
+        "cpus": 28
+      }
+    },
+    "PEAK_100@14": {
+      "pattern": "PEAK_100",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb2-L3-N15",
+      "best_profit": 19254.399833333333,
+      "reference_profit": 19254.399833333333,
+      "problem_setup_s": 0.0024102450006466825,
+      "grid_cold_s": 12.108513528999538,
+      "grid_cold_cpu_s": 19.919988202,
+      "grid_warm_s": 11.488106424998477,
+      "grid_warm_cpu_s": 18.811728887,
+      "one_rule_reference_s": 0.11850818600032653,
+      "one_rule_reference_cpu_s": 0.11853902500000402,
+      "load": {
+        "load_mean": 1.64,
+        "load_max": 1.73,
+        "samples": 5,
+        "cpus": 28
+      }
+    },
+    "SHAPE_PPLL@14": {
+      "pattern": "SHAPE_PPLL",
+      "warmup": 14,
+      "n_rules": 768,
+      "best_rule": "fbfs-mb3-camp6-L0-N18",
+      "best_profit": 16656.856499999998,
+      "reference_profit": 16656.856499999918,
+      "problem_setup_s": 0.0029360620010265848,
+      "grid_cold_s": 12.18922096100141,
+      "grid_cold_cpu_s": 19.968071898999995,
+      "grid_warm_s": 11.515330332998928,
+      "grid_warm_cpu_s": 18.829799002,
+      "one_rule_reference_s": 0.12071192300027178,
+      "one_rule_reference_cpu_s": 0.12075423699999988,
+      "load": {
+        "load_mean": 1.54,
+        "load_max": 1.6,
+        "samples": 5,
+        "cpus": 28
+      }
+    }
+  },
+  "n_rules": 768
+}

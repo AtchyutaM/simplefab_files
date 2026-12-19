@@ -1,0 +1,8 @@
+=== run 20261219-125237_minifab_rule_timing ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"cases": ["ALTERNATING_92@14", "PEAK_100@14", "SHAPE_PPLL@14"]}
+ALTERNATING_92@14: 768 rules (expected 768); best fbfs-mb2-camp6-L14 $18,074.99 (reference $18,074.99); problem set-up (warm-up, shared by every method) 0.1 s; grid cold 10.9 s wall / 29.0 s CPU, warm 10.3 s / 27.5 s; one rule in the reference sim 0.15 s; load {'load_mean': 1.92, 'load_max': 2.82, 'samples': 5, 'cpus': 28}
+PEAK_100@14: 768 rules (expected 768); best fbfs-mb2-L3-N15 $19,254.40 (reference $19,254.40); problem set-up (warm-up, shared by every method) 0.0 s; grid cold 10.6 s wall / 28.8 s CPU, warm 9.9 s / 27.3 s; one rule in the reference sim 0.12 s; load {'load_mean': 3.89, 'load_max': 4.63, 'samples': 5, 'cpus': 28}
+SHAPE_PPLL@14: 768 rules (expected 768); best fbfs-mb3-camp6-L0-N18 $16,656.86 (reference $16,656.86); problem set-up (warm-up, shared by every method) 0.0 s; grid cold 9.8 s wall / 27.6 s CPU, warm 9.4 s / 26.5 s; one rule in the reference sim 0.12 s; load {'load_mean': 3.66, 'load_max': 3.83, 'samples': 4, 'cpus': 28}
+>>> 768-rule grid search: cold 9.8–10.9 s, warm 9.4–10.3 s wall; one rule in the reference sim 0.12 s
+=== done in 61.5s ===

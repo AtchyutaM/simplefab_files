@@ -1,0 +1,112 @@
+{
+  "gates": [
+    {
+      "gate": "E1 preset sizes",
+      "pass": true,
+      "detail": "{\"A0\": 768, \"A1\": 3072, \"A2\": 92160, \"B\": 132, \"release_only\": 64, \"dispatch_only\": 12}"
+    },
+    {
+      "gate": "E1 A0 order = Steps 0-0e rule order",
+      "pass": true,
+      "detail": "every 37th of 768 rules"
+    },
+    {
+      "gate": "E1 per-machine space",
+      "pass": true,
+      "detail": "heads ['priority[A]', 'priority[B]', 'priority[C]', 'priority[D]', 'priority[E]', 'min_batch[A]', 'min_batch[B]', 'campaign[E]', 'lookahead', 'wip_cap', 'release_qty']"
+    },
+    {
+      "gate": "E2 ALTERNATING_92 none: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E3 ALTERNATING_92 D1 seed 0: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E3 ALTERNATING_92 D2 seed 0: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E2 PEAK_120 none: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E3 PEAK_120 D1 seed 0: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E3 PEAK_120 D2 seed 0: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E4 PEAK_120 D1: lbfs-full-L7 -> fbfs-mb2-camp6-N12, latency 0 ticks",
+      "pass": true,
+      "detail": "profit 17466.9857 vs 17466.9857"
+    },
+    {
+      "gate": "E4 PEAK_120 D1: lbfs-full-L7 -> fbfs-mb2-camp6-N12, latency 5 ticks",
+      "pass": true,
+      "detail": "profit 17466.9857 vs 17466.9857"
+    },
+    {
+      "gate": "E4 SHAPE_PPLL D2: fbfs-mb1-camp6-L14-N18 -> lbfs-mb3-L3, latency 0 ticks",
+      "pass": true,
+      "detail": "profit 13519.5860 vs 13519.5860"
+    },
+    {
+      "gate": "E4 SHAPE_PPLL D2: fbfs-mb1-camp6-L14-N18 -> lbfs-mb3-L3, latency 37 ticks",
+      "pass": true,
+      "detail": "profit 13665.4640 vs 13665.4640"
+    },
+    {
+      "gate": "E4 latency changes the outcome in at least one case (the check is sensitive)",
+      "pass": true,
+      "detail": "1 case(s)"
+    },
+    {
+      "gate": "E5 PEAK_120 fbfs-mb2-camp6 spread=start: plan of 56 shifts == QuotaRule",
+      "pass": true,
+      "detail": "profit 17613.7225 vs 17613.7225"
+    },
+    {
+      "gate": "E5 ALTERNATING_92 lbfs-full spread=even: plan of 56 shifts == QuotaRule",
+      "pass": true,
+      "detail": "profit 17323.3362 vs 17323.3362"
+    },
+    {
+      "gate": "E6 Step 0c's rolling sequences replayed (44 scenarios)",
+      "pass": true,
+      "detail": "max |env - MPC| $0.0e+00"
+    },
+    {
+      "gate": "E6 Step 0c's fixed rule F (44 scenarios)",
+      "pass": true,
+      "detail": "max |env - F| $0.0e+00"
+    },
+    {
+      "gate": "E7 tensor == reference, random choices (20 rows, 10 scenarios, events on, latency 0/3/12)",
+      "pass": true,
+      "detail": "max |tensor - reference| $3.2e-10"
+    },
+    {
+      "gate": "E8 decisions fire at every failure, repair end and order change (115 events)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "gate": "E9 mutation (one priority for all machines in the reference) is caught",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "passed": 21,
+  "total": 21,
+  "all_ok": true
+}

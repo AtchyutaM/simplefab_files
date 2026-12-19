@@ -1,0 +1,13 @@
+=== run 20261219-114932_minifab_gates ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"quick": false, "only": null}
+  reference sim          54/54 PASS  (57s, python -m minifab.verify)
+  tensor exact sim       47/47 PASS  (244s, python -m tensorfab.minifab.verify_sim)
+  differentiable sim     23/23 PASS  (83s, python -m tensorfab.minifab.verify_diff)
+  diff sim, setup_grad   27/27 PASS  (93s, python -m tensorfab.minifab.verify_diff)
+  diff sim, setup_price  27/27 PASS  (92s, python -m tensorfab.minifab.verify_diff)
+  release quota          21/21 PASS  (48s, python -m tensorfab.minifab.verify_quota)
+  CP-SAT window model    113/113 PASS  (355s, python -m minifab.verify_cpsat)
+  agent environment      21/21 PASS  (853s, python -m tensorfab.minifab.verify_env)
+>>> reference sim 54/54; tensor exact sim 47/47; differentiable sim 23/23; diff sim, setup_grad 27/27; diff sim, setup_price 27/27; release quota 21/21; CP-SAT window model 113/113; agent environment 21/21
+=== done in 1826.1s ===
