@@ -89,6 +89,14 @@ PC1_RUNS: Dict[str, str] = {
     "rules_gpu": "20261219-125109_minifab_rule_timing", "rules_cpu": "20261219-125237_minifab_rule_timing",
     "env_gpu": "20261219-125345_minifab_step0f_smoke", "env_cpu": "20261219-125540_minifab_step0f_smoke",
 }
+# the PC's follow-up (allocator settings per its HANDOFF message of 2026-12-19) and the same timings on the Mac
+PC2_RUNS: Dict[str, str] = {
+    "bench_noprealloc": "20261219-130056_minifab_bench",      # XLA_PYTHON_CLIENT_PREALLOCATE=false
+    "bench_frac06": "20261219-130949_minifab_bench",          # XLA_PYTHON_CLIENT_MEM_FRACTION=0.6
+    "env_gate": "20261219-131846_minifab_env_gate",           # E1-E14 on the GPU, after demand per fab
+    "sweep": "20261219-133238_minifab_bench",                 # B = 10k..100k, PREALLOCATE=false
+}
+MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
     "20261112-014452_minifab_gates": "superseded by `20261113-085627` (gates re-run after the campaign); it counted one "
@@ -459,6 +467,9 @@ SUITE_WHAT = {
     "diff sim, setup_price": "the same gates with the training-only setup price ($4), plus: forward identical to "
                              "the default bit for bit; the differentiable setup count equals E's; the value returned "
                              "is the true profit; gradient finite and different from the default's",
+    "agent environment": "the agent's choice spaces, its flexible rule against the compiled rules, thinking time, "
+                         "release plans, Step 0c replayed, random choices against the reference simulator, events, "
+                         "and demand per fab (a mixed batch equals each scenario alone); planted errors caught",
     "release quota": "the release-plan rule (phase RQ): an unlimited plan equals the base rule; tensor equals "
                      "reference on the rule's own, zero and random plans; the differentiable rule's forward equals the "
                      "tensor rule tick for tick, hard and straight-through; plan gradient zero in hard mode, finite "
@@ -2484,31 +2495,49 @@ HANDOFF message of 2026-12-19 records them and the verdicts)."""
     su = g.get("suites", {})
     tot = sum(v["passed"] for v in su.values()), sum(v["total"] for v in su.values())
     cpu = {x["B"]: x["ticks_per_s"] for x in bc["rows"]}
-    rows = [[f"{x['B']:,}", f"{x['ticks_per_s']:,}", f"{cpu[x['B']]:,}" if x["B"] in cpu else "not run",
-             f"{x['ticks_per_s'] / cpu[x['B']]:.1f}×" if x["B"] in cpu else ""] for x in bg["rows"]]
+    mb = metrics(MAC_CMP_RUNS["bench"]) if MAC_CMP_RUNS.get("bench") else None
+    mac = {x["B"]: x["ticks_per_s"] for x in mb["rows"]} if mb else {}
+    gpu = {x["B"]: x["ticks_per_s"] for x in bg["rows"]}
+    sw = metrics(PC2_RUNS["sweep"]) if PC2_RUNS.get("sweep") else None
+    if sw:
+        gpu.update({x["B"]: x["ticks_per_s"] for x in sw["rows"] if x["B"] not in gpu})
+    f = lambda d, B: f"{d[B]:,}" if B in d else "not run"
+    ratio = lambda x: f"{x:.1f}×" if x >= 1 else f"{x:.2f}×"
+    rows = [[f"{B:,}", f(gpu, B), f(cpu, B), f(mac, B), ratio(gpu[B] / mac[B]) if B in mac else ""]
+            for B in sorted(gpu)]
     warm = lambda m: (min(v["grid_warm_s"] for v in m["cases"].values()), max(v["grid_warm_s"] for v in m["cases"].values()))
     dec = lambda m, a: float(np.median([r[a]["decision_s"] for r in m["results"].values()]))
     (g0, g1), (c0, c1) = warm(tg), warm(tc)
-    env = [[a, n, f"{dec(eg, a):.2f} s", f"{dec(ec, a):.2f} s"] for a, n in (("RD", "768"), ("R", "64"), ("D", "12"))]
+    em = metrics(MAC_CMP_RUNS["env"]) if MAC_CMP_RUNS.get("env") else None
+    env = [[a, n, f"{dec(eg, a):.2f} s", f"{dec(ec, a):.2f} s", f"{dec(em, a):.2f} s" if em else "not run"]
+           for a, n in (("RD", "768"), ("R", "64"), ("D", "12"))]
+    eg2 = metrics(PC2_RUNS["env_gate"]) if PC2_RUNS.get("env_gate") else {}
     return head + f"""
 
 **Gates on the GPU** (run {r_(R['gates'])}): {tot[0]}/{tot[1]} checks; agent environment run {r_(R['env_gate'])}.
 
-**Simulator throughput**, ticks per second, release mode (runs {r_(R['bench_gpu'])}, {r_(R['bench_cpu'])}):
+**Simulator throughput**, ticks per second, release mode (runs {r_(R['bench_gpu'])}, {r_(R['bench_cpu'])}; GPU
+20k–50k from the sweep {r_(PC2_RUNS['sweep'])}; Mac: the same command on the Mac's M5 Pro CPU,
+{r_(MAC_CMP_RUNS['bench'])}, run alone):
 
-{table(['Fabs in the batch', 'GPU', 'same box, CPU', 'GPU / CPU'], rows)}
+{table(['Fabs in the batch', 'GPU', 'PC CPU', 'Mac CPU', 'GPU / Mac'], rows)}
 
 **The 768-rule search** (12 compiled rules one after another, 64 gates each; runs {r_(R['rules_gpu'])},
-{r_(R['rules_cpu'])}): warm {g0:.1f}–{g1:.1f} s on the GPU, {c0:.1f}–{c1:.1f} s on the same box's CPU. Batches of 64
+{r_(R['rules_cpu'])}): warm {g0:.1f}–{g1:.1f} s on the GPU, {c0:.1f}–{c1:.1f} s on the same box's CPU,
+{warm(metrics(TIMING_RUN))[0]:.1f}–{warm(metrics(TIMING_RUN))[1]:.1f} s on the Mac (run {r_(TIMING_RUN)}). Batches of 64
 are where the GPU gains nothing.
 
 **One agent decision**, scoring every choice from the window start in the agent environment, one batch (Step 0f's
-smoke scenario; runs {r_(R['env_gpu'])}, {r_(R['env_cpu'])}):
+smoke scenario; runs {r_(R['env_gpu'])}, {r_(R['env_cpu'])}; Mac {r_(MAC_CMP_RUNS['env'])}):
 
-{table(['Arm', 'Choices', 'GPU', 'same box, CPU'], env)}
+{table(['Arm', 'Choices', 'GPU', 'PC CPU', 'Mac CPU'], env)}
 
-**Open:** every GPU process fails JAX's default memory preallocation under WSL2 (it retries down to about 4 GiB), so
-the large batches may have run short of memory; a logged check with other allocator settings is under way on the PC."""
+**Follow-up on the PC.** JAX's default memory preallocation fails under WSL2 (it retries down to about 4 GiB). With
+`XLA_PYTHON_CLIENT_PREALLOCATE=false` the start-up errors are gone, but large batches are no faster (run
+{r_(PC2_RUNS['bench_noprealloc'])}; `MEM_FRACTION=0.6`, run {r_(PC2_RUNS['bench_frac06'])}, still fails at start-up).
+The plain simulator peaks at 10,000 fabs per call and halves by 20,000 (sweep above); a cache limit is a hypothesis,
+not tested. Environment gates on the GPU after demand per fab: {eg2.get('passed', '?')}/{eg2.get('total', '?')} (run
+{r_(PC2_RUNS['env_gate'])})."""
 
 
 def sec_rq() -> str:
@@ -2919,7 +2948,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN) if r} | set(PC1_RUNS.values())
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

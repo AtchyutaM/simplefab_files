@@ -99,6 +99,7 @@ def gather() -> Dict[str, Any]:
         out["sp_gate"] = metrics(L["SP-sig"]["run"])
         out["sp_gate_run"] = L["SP-sig"]["run"]
     for k, attr in (("rq", "RQ_CHECK_RUN"), ("rq_gates", "RQ_GATES_RUN"), ("full_gates", "RQ_FULL_GATES_RUN"),
+                    ("full_gates", "ROWDEM_GATES_RUN"),       # the latest full re-run wins
                     ("rt", "RQ_RETEST_RUN"), ("ro", "RO_TEST_RUN"), ("ro_cal", "RO_CAL_RUN")):
         run = getattr(ER, attr, None)
         if run and metrics(run):
@@ -112,6 +113,16 @@ def gather() -> Dict[str, Any]:
     pk = metrics(sp_run)["peak"]
     out["speed"] = {"run": sp_run, "main": float(pk["baseline"]), "fast": float(max(pk.values())),
                     "fast_name": max(pk, key=pk.get), "window": int(out["n_shifts"] * sp.shift_ticks)}
+    # the GPU machine's first run (RTX 4080): simulator throughput and one agent decision, GPU vs the same box's CPU
+    pc = getattr(ER, "PC1_RUNS", {})
+    if pc and metrics(pc.get("bench_gpu", "")) and metrics(pc.get("bench_cpu", "")):
+        bg, bc = metrics(pc["bench_gpu"])["rows"], {x["B"]: x["ticks_per_s"] for x in metrics(pc["bench_cpu"])["rows"]}
+        top = max(bg, key=lambda x: x["ticks_per_s"])
+        dec = lambda run: float(np.median([r["RD"]["decision_s"] for r in metrics(run)["results"].values()]))
+        out["gpu"] = {"peak": float(top["ticks_per_s"]), "B": int(top["B"]),
+                      "x_cpu": float(top["ticks_per_s"] / bc[top["B"]]) if top["B"] in bc else None,
+                      "dec_gpu": dec(pc["env_gpu"]), "dec_cpu": dec(pc["env_cpu"]),
+                      "runs": (pc["bench_gpu"], pc["bench_cpu"], pc["env_gpu"], pc["env_cpu"])}
     # the agent's first measurements (Steps 0-0e, 2026-12-06), read through the go/no-go generator
     from tensorfab.minifab import go_nogo as GN
     runs = {k: GN.latest(f"minifab_{k}") for k in ("step0", "step0b", "step0c", "step0d", "step0e")}
@@ -841,7 +852,9 @@ only are A0's two halves, used by Step 0f. Open a level to see every head and it
 <h3>Checked, and the first measurement</h3>
 <p>All {F['gates_total']} checks of the environment pass (run <code>{E(F['gate_run'])}</code>): each of the 768
 rules given as data runs exactly like the compiled rule, Step 0c's results replay to the same profit, and random
-per-machine choices with events and thinking time give the same profit in the independent reference simulator.</p>
+per-machine choices with events and thinking time give the same profit in the independent reference simulator.
+Each fab in a batch can also run its own demand month (its own orders, order book, breakdowns and warm-up), so one
+batch can hold many different months; a mixed batch gives every fab exactly the result of its month run alone.</p>
 <p><strong>Step 0f</strong> asks which half of the decision carries the gain: switching only the release settings, only
 the dispatch settings, or both. If releases carry at least half, they grow with dial A and design B (release
 quantities) becomes a level of the paper; below a quarter they stay as they are. {s0f}</p>"""
@@ -923,7 +936,12 @@ def agent_section(d) -> str:
     cards = [
         ("Speed", f"Thousands of fabs run in lockstep. The current simulator manages about {spd['main'] / 1e6:.1f} million "
                   f"fab-ticks a second on the laptop's CPU, about {per_s(spd['main']):,.0f} four-week runs a second. "
-                  f"GPU numbers are still to be measured."),
+                  + (f"On the RTX 4080 it reaches about {d['gpu']['peak'] / 1e6:.0f} million at "
+                     f"{d['gpu']['B']:,} fabs at once"
+                     + (f", {d['gpu']['x_cpu']:.0f}× the same machine's CPU" if d['gpu']['x_cpu'] else "")
+                     + f"; scoring all 768 choices for one decision takes {d['gpu']['dec_gpu']:.2f} s there against "
+                       f"{d['gpu']['dec_cpu']:.2f} s on its CPU. With only a few fabs at once the GPU gains nothing."
+                     if d.get("gpu") else "GPU numbers are still to be measured.")),
         ("Exact rewards", "Profit adds up tick by tick, so each decision's reward is exactly what it earned, and the "
                           "rewards sum to the run's profit. No shaped or proxy rewards (they misled the earlier SimpleFab "
                           "agent)."),

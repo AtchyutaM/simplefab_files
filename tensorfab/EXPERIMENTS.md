@@ -262,3 +262,5 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-130949_minifab_bench` | minifab_bench | gpu: peak 88,966,030 ticks/s at B=10000 (931.9x reference) | 529 | gpu | b70ef5c+dirty |
 | `20261219-131846_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 810 | gpu | 13e300d+dirty |
 | `20261219-133238_minifab_bench` | minifab_bench | gpu: peak 89,906,768 ticks/s at B=10000 (940.83x reference) | 1000 | gpu | 13e300d+dirty |
+| `20261219-161122_minifab_bench` | minifab_bench | cpu: peak 3,156,973 ticks/s at B=1024 (20.09x reference) | 702 | cpu | 13e300d+dirty |
+| `20261219-162348_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 95 | cpu | 13e300d+dirty |
