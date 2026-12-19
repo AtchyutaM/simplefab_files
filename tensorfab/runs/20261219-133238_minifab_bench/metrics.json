@@ -1,0 +1,48 @@
+{
+  "backend": "gpu",
+  "reference_s": 0.4521,
+  "horizon": 43200,
+  "rows": [
+    {
+      "B": 10000,
+      "compile_plus_run_s": 5.3218,
+      "run_s": 4.80498,
+      "ticks_per_s": 89906768,
+      "x_reference": 940.83
+    },
+    {
+      "B": 20000,
+      "compile_plus_run_s": 20.0172,
+      "run_s": 19.42209,
+      "ticks_per_s": 44485438,
+      "x_reference": 465.52
+    },
+    {
+      "B": 30000,
+      "compile_plus_run_s": 35.3134,
+      "run_s": 34.95229,
+      "ticks_per_s": 37079116,
+      "x_reference": 388.01
+    },
+    {
+      "B": 50000,
+      "compile_plus_run_s": 63.8417,
+      "run_s": 63.25311,
+      "ticks_per_s": 34148520,
+      "x_reference": 357.35
+    },
+    {
+      "B": 100000,
+      "compile_plus_run_s": 126.8383,
+      "run_s": 126.10127,
+      "ticks_per_s": 34258179,
+      "x_reference": 358.49
+    }
+  ],
+  "load": {
+    "load_mean": 0.98,
+    "load_max": 1.08,
+    "samples": 200,
+    "cpus": 28
+  }
+}

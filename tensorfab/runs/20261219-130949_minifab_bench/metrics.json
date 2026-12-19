@@ -1,0 +1,27 @@
+{
+  "backend": "gpu",
+  "reference_s": 0.4525,
+  "horizon": 43200,
+  "rows": [
+    {
+      "B": 10000,
+      "compile_plus_run_s": 5.4492,
+      "run_s": 4.85579,
+      "ticks_per_s": 88966030,
+      "x_reference": 931.9
+    },
+    {
+      "B": 100000,
+      "compile_plus_run_s": 127.4583,
+      "run_s": 126.50765,
+      "ticks_per_s": 34148133,
+      "x_reference": 357.7
+    }
+  ],
+  "load": {
+    "load_mean": 1.02,
+    "load_max": 1.16,
+    "samples": 106,
+    "cpus": 28
+  }
+}

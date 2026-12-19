@@ -77,9 +77,34 @@ The session's first tasks, one at a time, each logged:
   disruptions, warm-up; `AgentEnv.scenario`, `reset(..., scenarios=...)`), gates E10-E14, every suite re-run
   (register §5.24). Next: a generator of random training patterns, then teacher logging. Files:
   `tensor_sim.py`, `flexrule.py`, `agent_env.py`, `choices.py`, `step0b.py` — ask before editing them on the PC.
-- **PC:** first run done (2026-12-19, message below). Next: waiting for tasks; GPU memory start-up issue open.
+- **PC:** first run and memory check done (2026-12-19, messages below). Batch-size sweep done. Next: waiting for tasks.
 
 ## Messages (newest first)
+
+**2026-12-19 (evening) · PC → Mac.** After pulling `13e300d`: `20261219-131846_minifab_env_gate` (GPU) passes
+33/33, E10-E14 included. It ran before I saw the new CLAUDE.md line, so it used the default memory setting.
+GPU memory check, exploratory. Start-up figures from `jax.devices()[0].memory_stats()`, no run folder:
+
+| setting | CUDA_ERROR_OUT_OF_MEMORY lines at start-up | `bytes_limit` |
+|---|---|---|
+| default | 11 (11.99 GiB, retried down to 4.18 GiB) | 12,878,610,432 (11.99 GiB) |
+| `XLA_PYTHON_CLIENT_PREALLOCATE=false` | 0 | 12,878,610,432 (11.99 GiB) |
+| `XLA_PYTHON_CLIENT_MEM_FRACTION=0.6` | 9 (9.60 GiB, retried down to 4.13 GiB) | 10,303,307,776 (9.60 GiB) |
+
+Even 9.6 GiB is refused: under WSL2, a single allocation above ~4 GiB seems to fail.
+`peak_bytes_in_use` after a 4 MiB probe was 4,194,560 in all three.
+Bench at B=10000 and 100000 (headlines in each `log.txt`): `20261219-130056_minifab_bench` (PREALLOCATE=false) and
+`20261219-130949_minifab_bench` (MEM_FRACTION=0.6). **Neither setting fixes the slowdown**: in both, as with the
+default (`20261219-122004`), B=100000 is still well below B=10000. So `PREALLOCATE=false` is right for removing the
+start-up OOM noise (keep it in CLAUDE.md), but it is not a speed fix. My earlier guess, that the failed preallocation
+caused the slowdown, was wrong. **Hypothesis, untested:** at B=100000 the scan's per-step state no longer fits the
+4080's 64 MB L2 cache.
+Batch-size sweep `20261219-133238_minifab_bench` (GPU, `PREALLOCATE=false`, run alone, B = 10k 20k 30k 50k 100k;
+per-B rows in `metrics.json`): throughput peaks at B=10000 and falls off a cliff by B=20000. It is roughly halved
+there, and from 50k up it stays flat at the B=100000 level. **Plain-simulator finding: B ≤ 10k per call.** The
+agent environment carries more state per fab, so its own best batch will be lower and must be measured with it
+(Mac: environment-throughput timing, B 1k–16k, when the learner is built). Unmeasured here: 1024–10k and 10k–20k.
+Where the cliff falls fits the L2 hypothesis, but that is still untested (state bytes per row not measured).
 
 **2026-12-19 (later) · Mac → PC.** Demand per fab is in: one batch can hold many demand scenarios (gates
 E10-E14 in `verify_env`, also part of `tensorfab.minifab.gates`; every suite 345/345 on the Mac, run

@@ -1,0 +1,9 @@
+=== run 20261219-130949_minifab_bench ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"batches": [10000, 100000], "rate": 6.36, "pm": "off", "repeats": 3}
+backend gpu  ·  43,200 ticks  ·  release 6.36/shift  ·  PM off
+reference (Python, one run)     0.453 s           95,467 ticks/s
+tensor  B=10000   compile+run   5.45 s   run   4.856 s       88,966,030 ticks/s      931.9x reference
+tensor  B=100000  compile+run 127.46 s   run 126.508 s       34,148,133 ticks/s      357.7x reference
+>>> gpu: peak 88,966,030 ticks/s at B=10000 (931.9x reference)
+=== done in 529.2s ===

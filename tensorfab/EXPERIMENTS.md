@@ -258,3 +258,7 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-125540_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 218 | cpu | 4da3e9b+dirty |
 | `20261219-120815_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 162 | cpu | 4da3e9b+dirty |
 | `20261219-115848_minifab_gates` | minifab_gates | reference sim 54/54; tensor exact sim 47/47; differentiable sim 23/23; diff sim, setup_grad 27/27; diff sim, setup_price 27/27; release quota 21/21; CP-SAT window model 113/113; agent environment 33/33 | 724 | cpu | 4da3e9b+dirty |
+| `20261219-130056_minifab_bench` | minifab_bench | gpu: peak 89,650,918 ticks/s at B=10000 (930.45x reference) | 525 | gpu | b70ef5c |
+| `20261219-130949_minifab_bench` | minifab_bench | gpu: peak 88,966,030 ticks/s at B=10000 (931.9x reference) | 529 | gpu | b70ef5c+dirty |
+| `20261219-131846_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 810 | gpu | 13e300d+dirty |
+| `20261219-133238_minifab_bench` | minifab_bench | gpu: peak 89,906,768 ticks/s at B=10000 (940.83x reference) | 1000 | gpu | 13e300d+dirty |
