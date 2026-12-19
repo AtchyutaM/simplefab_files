@@ -73,10 +73,10 @@ The session's first tasks, one at a time, each logged:
 
 ## In progress
 
-- **Mac:** demand per fab is built (each row of a batch runs its own scenario: orders, order book, announcement,
-  disruptions, warm-up; `AgentEnv.scenario`, `reset(..., scenarios=...)`), gates E10-E14, every suite re-run
-  (register §5.24). Next: a generator of random training patterns, then teacher logging. Files:
-  `tensor_sim.py`, `flexrule.py`, `agent_env.py`, `choices.py`, `step0b.py` — ask before editing them on the PC.
+- **Mac:** the training and test months are built (`months.py`, gates `verify_months` M1-M9; load x shape, the
+  single spike held out, test sets T1/T1-old/T2/T3/T4) and the warm-up is capped at capacity above 100%. Next:
+  batched baselines and teacher logging, then the learner. Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`,
+  `choices.py`, `step0b.py`, `months.py` — ask before editing them on the PC.
 - **PC:** first run and memory check done (2026-12-19, messages below). Batch-size sweep done. Next: waiting for tasks.
 
 ## Messages (newest first)

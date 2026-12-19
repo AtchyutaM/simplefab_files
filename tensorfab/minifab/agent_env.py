@@ -54,7 +54,8 @@ import jax  # noqa: E402
 import jax.numpy as jnp  # noqa: E402
 from jax import lax  # noqa: E402
 
-from minifab.config import DEMAND_PATTERNS, constant_rate_schedule, make_demand_config  # noqa: E402
+from minifab.config import (DEMAND_PATTERNS, E_CAPACITY_PER_SHIFT_PM_OFF, SHIFTS_PER_WEEK,  # noqa: E402
+                            constant_rate_schedule, make_demand_config)
 from tensorfab.minifab.choices import ChoiceSpace, Settings  # noqa: E402
 from tensorfab.minifab.demand import WARM_RULE, Problem, tile_state  # noqa: E402
 from tensorfab.minifab.disrupt import DisruptedPolicy, empty_script, kinds_for  # noqa: E402
@@ -110,10 +111,15 @@ class EnvState:
     scen: Optional[List[Scenario]] = None   # each row's scenario
 
 
+RAW_PER_WEEK = int(E_CAPACITY_PER_SHIFT_PM_OFF * SHIFTS_PER_WEEK // 3) * 3   # raw lots a week = capacity (93)
+
+
 def _base_rate(pattern) -> float:
-    """Warm-up release rate (lots per shift): the pattern's mean weekly orders / 14 shifts."""
+    """Warm-up release rate (lots per shift): the pattern's mean weekly orders / 14 shifts, capped at the fab's
+    capacity (the raw material delivered a week), so a month above 100% does not flood the line before it starts.
+    The cap binds only above 100% load; every pattern at or below it keeps its warm-up."""
     w = DEMAND_PATTERNS[pattern] if isinstance(pattern, str) else pattern
-    return sum(w) / len(w) / 14
+    return min(sum(w) / len(w), RAW_PER_WEEK) / SHIFTS_PER_WEEK
 
 
 def _take(tree, b: int, n: int):

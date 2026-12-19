@@ -96,6 +96,10 @@ PC2_RUNS: Dict[str, str] = {
     "env_gate": "20261219-131846_minifab_env_gate",           # E1-E14 on the GPU, after demand per fab
     "sweep": "20261219-133238_minifab_bench",                 # B = 10k..100k, PREALLOCATE=false
 }
+MONTHS_GATE_RUN: Optional[str] = "20261219-164102_minifab_months_gate"                         # training and test months, gates M1-M9
+MONTHS_FULL_RUNS: Dict[str, str] = {"gates": "20261219-164114_minifab_gates",                  # every suite after the months
+                                    "env_gate": "20261219-165046_minifab_env_gate",            # its environment sub-run
+                                    "months_gate": "20261219-165335_minifab_months_gate"}      # its months sub-run
 MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
@@ -135,6 +139,8 @@ NOT_RESULTS = {
     "20261206-005408_minifab_step0b_smoke": "agent Step 0b timing smoke test on UNIFORM (not a test pattern), one "
                                             "scenario each of D1, D2, Q1 (after the gate; plumbing and timing)",
     "20261209-234617_minifab_env_gate": "quick variant of the environment gates (fewer cases), before the full run",
+    "20261219-164045_minifab_months_gate": "quick variant of the months gates (fewer draws, 4 rows in M9), before the "
+                                           "full run `20261219-164102`; its M9 label overstated the conditions covered",
     "20261209-234715_minifab_env_gate": "full environment gates, superseded by `20261209-235017`, which adds the check "
                                         "that latency changes the outcome (all passed in both)",
     "20261209-234815_minifab_step0f_smoke": "agent Step 0f timing smoke test on UNIFORM D1 seed 0 (not a test pattern), "
@@ -470,6 +476,9 @@ SUITE_WHAT = {
     "agent environment": "the agent's choice spaces, its flexible rule against the compiled rules, thinking time, "
                          "release plans, Step 0c replayed, random choices against the reference simulator, events, "
                          "and demand per fab (a mixed batch equals each scenario alone); planted errors caught",
+    "training and test months": "load x shape months: totals, shares, the held-out single-spike family and the test "
+                                "patterns never trained on, disjoint seeds, set sizes, Steps 0b-0f reproduced, the "
+                                "warm-up cap, and new extreme months against the reference simulator",
     "release quota": "the release-plan rule (phase RQ): an unlimited plan equals the base rule; tensor equals "
                      "reference on the rule's own, zero and random plans; the differentiable rule's forward equals the "
                      "tensor rule tick for tick, hard and straight-through; plan gradient zero in hard mode, finite "
@@ -1988,7 +1997,9 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_rowdemand()}
 
-{sec_pc_first()}"""
+{sec_pc_first()}
+
+{sec_months()}"""
 
 
 def sec_ro() -> str:
@@ -2540,6 +2551,48 @@ not tested. Environment gates on the GPU after demand per fab: {eg2.get('passed'
 {r_(PC2_RUNS['env_gate'])})."""
 
 
+def sec_months() -> str:
+    """The training and test months: load x shape (plan §3.5.14; code, no result)."""
+    from tensorfab.minifab import months as MO
+    d = MO.describe()
+    fam = [[f, d["family_names"][f], ", ".join("/".join(f"{x:g}" for x in v) for v in s.values()) if f != "F10"
+            else "40, 55 or 70% in one week, the rest equal (12 shapes)"] for f, s in MO.FAMILIES.items()]
+    fam.append(["F11", d["family_names"]["F11"], "Dirichlet, alpha " + ", ".join(f"{a:g}" for a in d["alphas"])])
+    sets = [[k, str(v)] for k, v in d["sizes"].items()]
+    head = f"""### 5.26 Training and test months: load x shape (built 2026-12-19, code, no result)
+
+**Changed:** `months.py` makes every month the agent trains, is validated and is tested on (plan [[publication_plan]]
+§3.5.14, approved by the user 2026-12-19). Load: the month's orders as a share of capacity, {d['cap_week']} lots a week
+= {d['cap_month']} a month; training loads {d['loads_train'][0]}–{d['loads_train'][-1]}% in steps of 2 ({len(d['loads_train'])} levels).
+Shape: the weekly split, from {len(MO.FAMILIES) + 1} families; {d['held_out']} (single spike) is held out of training
+and validation, random shapes within L1 {d['radius']:g} of it are redrawn, and no training month equals a test pattern
+exactly. Warm-up capped at capacity above 100% (`agent_env._base_rate`). Seeds: test {d['seeds']['test']}, validation
+{d['seeds']['val']}, training {d['seeds']['train']}.
+
+{table(['Family', 'Shape', 'Weekly shares, %'], fam)}
+
+{table(['Set', 'Months'], sets)}"""
+    if not MONTHS_GATE_RUN:
+        return head + "\n\n**Gates:** pending."
+    g = metrics(MONTHS_GATE_RUN)
+    esc = lambda s: s.replace("|", "\\|")
+    gl = [[x["gate"].split(" ", 1)[0], esc(x["gate"].split(" ", 1)[1]), "pass" if x["pass"] else "**FAIL**",
+           esc(x["detail"])] for x in g.get("gates", [])]
+    full = ""
+    if MONTHS_FULL_RUNS.get("gates") and metrics(MONTHS_FULL_RUNS["gates"]):
+        su = metrics(MONTHS_FULL_RUNS["gates"]).get("suites", {})
+        tot = sum(v["passed"] for v in su.values()), sum(v["total"] for v in su.values())
+        suites = "; ".join(f"{k} {v['passed']}/{v['total']}" for k, v in su.items())
+        full = (f"\n\n**Every suite re-run** after the months and the warm-up cap (run {r_(MONTHS_FULL_RUNS['gates'])}, "
+                f"Mac CPU): {tot[0]}/{tot[1]} checks ({suites}); its sub-runs {r_(MONTHS_FULL_RUNS['env_gate'])} and "
+                f"{r_(MONTHS_FULL_RUNS['months_gate'])}.")
+    return head + f"""
+
+**Gates** (run {r_(MONTHS_GATE_RUN)}): {g.get('passed', '?')}/{g.get('total', '?')} passed.
+
+{table(['Gate', 'Check', 'Verdict', 'Detail'], gl)}{full}"""
+
+
 def sec_rq() -> str:
     """Phase RQ: the rule dispatches, a release plan sets lots per shift; steps 1-2 (build, slope check)."""
     gq, gf = metrics(RQ_GATES_RUN), metrics(RQ_FULL_GATES_RUN)
@@ -2948,7 +3001,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values())
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

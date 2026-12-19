@@ -16,6 +16,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
+import numpy as np
+
 from tensorfab import device
 
 device.configure()
@@ -26,6 +28,8 @@ from tensorfab.minifab.agent_env import AgentEnv, Timing  # noqa: E402
 from tensorfab.minifab.choices import MACHINE_SETTINGS, PRESETS, SETTINGS, applies_to, base_values, preset  # noqa: E402
 from tensorfab.minifab.choices import tool_groups  # noqa: E402
 from tensorfab.minifab.experiment_register import LATEST_ENV_GATE_RUN as ENV_GATE_RUN, STEP0F_RUN  # noqa: E402
+from tensorfab.minifab import experiment_register as ER  # noqa: E402
+from tensorfab.minifab import months as MO  # noqa: E402
 from tensorfab.minifab.step0 import RO_RUN  # noqa: E402
 
 # (name, what it does, what "off" means or ""): the one place these settings are explained, also used by the study page
@@ -157,7 +161,30 @@ def facts() -> Dict[str, Any]:
     s0f = None
     if STEP0F_RUN and (RUNS_DIR / STEP0F_RUN / "metrics.json").exists():
         s0f = json.loads((RUNS_DIR / STEP0F_RUN / "metrics.json").read_text())
+    # the training and test months (months.py) and their gates
+    mo = MO.describe()
+    mo["gate_run"] = ER.MONTHS_GATE_RUN
+    mo["gates"] = json.loads((RUNS_DIR / ER.MONTHS_GATE_RUN / "metrics.json").read_text()) if ER.MONTHS_GATE_RUN else None
+    mo["T1"] = [{"pattern": m.pattern, "cond": m.cond, "seed": m.seed} for m in MO.test_sets()["T1"][:6]]
+    # speed on each machine: the same commands on the GPU, the PC's CPU and the Mac (register 5.25)
+    met = lambda r: json.loads((RUNS_DIR / r / "metrics.json").read_text())
+    rows = lambda r: {x["B"]: x["ticks_per_s"] for x in met(r)["rows"]}
+    gpu = rows(ER.PC1_RUNS["bench_gpu"])
+    gpu.update({k: v for k, v in rows(ER.PC2_RUNS["sweep"]).items() if k not in gpu})
+    dec = lambda r, a: float(np.median([x[a]["decision_s"] for x in met(r)["results"].values()]))
+    wall = lambda r, a: float(np.median([x[a]["wall_s"] for x in met(r)["results"].values()]))
+    warm = lambda r: [v["grid_warm_s"] for v in met(r)["cases"].values()]
+    speed = {"gpu": gpu, "pc": rows(ER.PC1_RUNS["bench_cpu"]), "mac": rows(ER.MAC_CMP_RUNS["bench"]),
+             "dec": {a: {"gpu": dec(ER.PC1_RUNS["env_gpu"], a), "pc": dec(ER.PC1_RUNS["env_cpu"], a),
+                         "mac": dec(ER.MAC_CMP_RUNS["env"], a)} for a in ("RD", "R", "D")},
+             "month_wall": {"gpu": wall(ER.PC1_RUNS["env_gpu"], "RD"), "mac": wall(ER.MAC_CMP_RUNS["env"], "RD")},
+             "rules": {"gpu": warm(ER.PC1_RUNS["rules_gpu"]), "pc": warm(ER.PC1_RUNS["rules_cpu"]),
+                       "mac": warm(ER.TIMING_RUN)},
+             "runs": {**ER.PC1_RUNS, **{"sweep": ER.PC2_RUNS["sweep"]}, **{"mac_" + k: v for k, v in ER.MAC_CMP_RUNS.items()},
+                      "rules_mac": ER.TIMING_RUN},
+             "window_ticks": int((env.H - env.t_s))}
     return {"machines": list(sp.machines), "groups": groups, "applies": applies, "presets": presets, "fab": fab,
+            "months": mo, "speed": speed,
             "patterns": patterns, "ro_run": RO_RUN,
             "timing": {"every_shifts": t.every_shifts, "on_events": t.on_events, "latency_ticks": t.latency_ticks},
             "tick_minutes": tick, "shift_ticks": int(sp.shift_ticks),
@@ -214,6 +241,23 @@ def terms(F: Dict[str, Any]) -> List[List[str]]:
         ["Steps 0–0f", "Measurements made before training, each pre-registered (predictions and decision rules "
                        "written before the run): is choosing the rule worth anything, when, and (0f) which half of "
                        "the choice matters."],
+        ["Load (utilisation)", f"A month's orders as a share of what the fab can make: {F['months']['cap_week']} lots "
+                               f"a week, {F['months']['cap_month']} a month, is 100%."],
+        ["Shape family", "A way of splitting a month's orders over its four weeks (uniform, ramps, peaks, alternating, "
+                         "hump, valley, spike, random), each at a mild, strong and extreme setting."],
+        ["Held-out family", "A shape the agent never trains on (the single spike), kept to test whether what it "
+                            "learned carries over to something new."],
+        ["Training, validation, test", "Training months teach the agent; a fixed validation set picks which saved "
+                                       "version to keep; the test sets are run once, at the end, and never used "
+                                       "for any choice before that."],
+        ["Teacher logging", "Recording enumeration's score for every choice at every decision of many training "
+                            "months: the data the agent first learns to imitate."],
+        ["Imitation (warm start)", "Training the agent to reproduce the teacher's choices before it learns from "
+                                   "rewards, so it does not start from random behaviour."],
+        ["PPO", "Proximal policy optimisation: a standard reinforcement-learning method that improves the agent from "
+                "the profit its choices earn, in small, safe steps."],
+        ["Regret", "At one decision, how much less the agent's choice is worth than the best choice, as scored by "
+                   "enumeration from that same state."],
     ]
 
 
@@ -516,16 +560,20 @@ Run `{F['gate_run']}`: **{F['gates_passed']} of {F['gates_total']} checks passed
 
     out["step0f"] = step0f_md(F)
 
+    out["months"] = months_md(F)
+
+    out["speed"] = speed_md(F)
+
     out["limits"] = """## Limits and next steps
 
 - **Demand per fab is built** (checks E10–E14). Each fab in a batch can run its own scenario: its own orders, order
-  book and announcement, breakdown script and warm-up. Still to come: a generator of random training patterns.
+  book and announcement, breakdown script and warm-up. The training and test months are built too (checks M1–M9).
 - **A fab that is still thinking skips an event** that happens meanwhile (matters only for slow methods).
 - **Events are status changes**: a breakdown counts when the machine stops (after its current job), not when the
   fault first occurs.
-- **Next:** teacher logging (enumeration's score for every choice at every decision), random training patterns, the
-  PPO learner on the RTX 4080 machine, and the dial A timing runs. Step 0f adds one: a teacher that plans for
-  breakdowns."""
+- **Next:** baselines on the test months, teacher logging (enumeration's score for every choice at every decision),
+  imitation and the PPO learner on the RTX 4080 machine, and the dial A timing runs. Step 0f adds one: a teacher that
+  plans for breakdowns."""
 
     out["files"] = """## Where the code is
 
@@ -534,10 +582,137 @@ Run `{F['gate_run']}`: **{F['gates_passed']} of {F['gates_total']} checks passed
 | `tensorfab/minifab/choices.py` | settings, knobs, scopes, heads, levels |
 | `tensorfab/minifab/flexrule.py` | the rule that reads its settings per fab and machine; its reference twin |
 | `tensorfab/minifab/agent_env.py` | the environment: timing, observation, reward, enumeration, reference replay |
-| `tensorfab/minifab/verify_env.py` | the checks |
+| `tensorfab/minifab/verify_env.py` | the environment's checks |
+| `tensorfab/minifab/months.py` | the training, validation and test months: load × shape |
+| `tensorfab/minifab/verify_months.py` | the months' checks |
 | `tensorfab/minifab/step0f.py` | Step 0f: release vs dispatch |
 | `tensorfab/minifab/env_doc.py` | generates this document's numbers and tables |"""
     return out
+
+
+def months_md(F: Dict[str, Any]) -> str:
+    """The months the agent trains, is validated and is tested on (months.py)."""
+    d = F["months"]
+    pct = lambda v: "/".join(f"{x:g}" for x in v)
+    fam = []
+    for f, s in MO.FAMILIES.items():
+        if f == MO.HELD_OUT:
+            cells = ["40 in one week, 20 in the others", "55 / 15", "70 / 10"]
+        elif f == "F1":
+            cells = [pct(s["only"]), "–", "–"]
+        else:
+            cells = [pct(s["mild"]), pct(s["strong"]), pct(s["extreme"])]
+        ex = d["example_92"][f]
+        fam.append([f, d["family_names"][f]] + cells + [", ".join(map(str, ex))])
+    fam.append(["F11", d["family_names"]["F11"], "Dirichlet, alpha " + ", ".join(f"{a:g}" for a in d["alphas"]) +
+                " (smooth to spiky)", "", "", "drawn"])
+    sz = d["sizes"]
+    lt, lv = d["loads_train"], d["loads_val"]
+    t1 = ", ".join(f"{c} seed {s}" for c, s in d["t1_conds"])
+    sets = [
+        ["Training", "a fresh stream", f"loads {lt[0]}–{lt[-1]}% in steps of 2 × families F1–F9 and F11 × settings × "
+                                        "5 conditions", "learning"],
+        ["Validation", str(sz["val"]), f"loads {lv[0]}, {lv[1]}, …, {lv[-1]}% × 12 shapes (F1–F9 strong, 3 random), "
+                                        "conditions in turn", "choosing which saved version to keep"],
+        ["T1", str(sz["T1"]), f"the 11 test patterns × 6 conditions with fresh seeds ({t1})", "the main test"],
+        ["T1-old", str(sz["T1-old"]), "the same with the seeds of Steps 0b–0f", "continuity only, reported apart"],
+        ["T2", str(sz["T2"]), f"loads {', '.join(map(str, d['loads_t2']))}% × F1–F9 strong × 5 conditions",
+         "loads between the training levels"],
+        ["T3", str(sz["T3"]), f"the single spike (4 weeks × 3 settings) × loads {', '.join(map(str, d['loads_t3']))}% "
+                              "× 5 conditions", "a shape never trained on"],
+        ["T4", str(sz["T4"]), f"loads {' and '.join(map(str, d['loads_t4']))}% × F1–F9 strong, no disruption",
+         "outside the training range"],
+    ]
+    g = d.get("gates")
+    gates = ""
+    if g:
+        rows = [[x["gate"].split(" ", 1)[0], x["gate"].split(" ", 1)[1], "passed" if x["pass"] else "**failed**",
+                 x["detail"]] for x in g["gates"]]
+        gates = f"""
+
+**Checked** (run `{d['gate_run']}`, `python -m tensorfab.minifab.verify_months`): **{g['passed']} of {g['total']}
+checks passed**.
+
+{table(['Check', 'What it checks', 'Result', 'Evidence'], rows)}"""
+    return f"""## The months it trains and is tested on
+
+Every month is four weekly orders, described by two things: its **load**, how busy it is, and its **shape**, how its
+orders are split over the weeks. Holding every month at the test patterns' 342 lots would fix the load at about 92%;
+the agent has to learn to run a half-empty fab, a full one and an overloaded one, so both vary.
+
+**Load.** What the fab can make is the raw material delivered each week, {d['cap_week']} lots (litho's ceiling with
+maintenance off, rounded down to whole furnace batches): {d['cap_month']} lots a month is 100%. A month at load u has
+round(u × {d['cap_month']}) lots. Training uses {len(lt)} loads, {lt[0]}%, {lt[1]}%, …, {lt[-1]}%. Above 100% some
+orders must be late however the fab is run, so the agent also learns which to let slip.
+
+**Shape.** Each family gives the four weeks' shares of the month, at three settings. The last column is the strong
+setting at 92% load (342 lots), for comparison with the test patterns:
+
+{table(['Family', 'Shape', 'Mild, %', 'Strong, %', 'Extreme, %', 'Lots per week at 92%'], fam)}
+
+Weekly orders are rounded so that the four weeks add up to the month's total exactly.
+
+**What the agent never trains on.** The single spike (F10) is held out of training and validation entirely: a random
+training shape that comes within L1 distance {d['radius']:g} of any spike shape is drawn again, and the named families
+are all further away. A training month whose weekly orders equal one of the eleven test patterns exactly is drawn
+again too (the mild late peak at 92% is PEAK_110), so those patterns are never trained on.
+
+**Warm-up.** Each month starts from a fab warmed for {F['fab']['warmup_shifts']} shifts at the month's average weekly
+orders, capped at {d['cap_week']} lots a week, so a month above 100% does not flood the line before it starts.
+
+**Disruptions.** Each month gets one condition: none, implant breakdowns (D1), litho outages (D2), an order change
+(Q1) or orders pulled in (Q2), drawn by the generator of Steps 0b–0f. Seeds never overlap between sets: test
+{d['seeds']['test']}, validation {d['seeds']['val']}, training {d['seeds']['train']}.
+
+**The sets.**
+
+{table(['Set', 'Months', 'What is in it', 'Used for'], sets)}{gates}
+
+```python
+from tensorfab.minifab.months import training_months, validation_set, test_sets
+batch = training_months(np.random.default_rng(0), 1024)        # 1,024 training months, one per fab
+es = env.reset(1024, space, timing, scenarios=[m.scenario(env) for m in batch])
+```"""
+
+
+def speed_md(F: Dict[str, Any]) -> str:
+    """Speed on each machine: the same commands on the GPU, the PC's CPU and the Mac."""
+    s = F["speed"]
+    g, p, m = s["gpu"], s["pc"], s["mac"]
+    f = lambda d, B: f"{d[B] / 1e6:.2f}" if B in d else "–"
+    ratio = lambda x: f"{x:.1f}×" if x >= 1 else f"{x:.2f}×"
+    rows = [[f"{B:,}", f(g, B), f(p, B), f(m, B), ratio(g[B] / m[B]) if B in m else ""] for B in sorted(g)]
+    gb, mb = max(g, key=g.get), max(m, key=m.get)
+    d = s["dec"]
+    drows = [[n, f"{d[a]['gpu']:.2f} s", f"{d[a]['pc']:.2f} s", f"{d[a]['mac']:.2f} s", ratio(d[a]["mac"] / d[a]["gpu"])]
+             for a, n in (("RD", "all 768 (level A0)"), ("R", "release only, 64"), ("D", "dispatch only, 12"))]
+    W = s["window_ticks"]
+    r = s["rules"]
+    R = s["runs"]
+    return f"""## Speed on each machine
+
+The same commands, run alone, on the PC's RTX 4080 (GPU), the same PC's processor (CPU) and the Mac's M5 Pro (CPU).
+Simulator speed, in million fab-ticks a second (runs `{R['bench_gpu']}`, `{R['bench_cpu']}`, `{R['sweep']}`,
+`{R['mac_bench']}`):
+
+{table(['Fabs at once', 'GPU', 'PC CPU', 'Mac CPU', 'GPU vs Mac'], rows)}
+
+At its best the GPU runs {g[gb] / m[mb]:.0f} times the Mac's best ({g[gb] / 1e6:.1f} against {m[mb] / 1e6:.2f} million,
+at {gb:,} and {mb:,} fabs): about {g[gb] / W * 3600 / 1e6:.0f} million four-week months an hour against
+{m[mb] / W * 3600 / 1e6:.1f} million. With few fabs at once it is slower, and past about {gb:,} fabs per call its speed
+halves. This is the bare simulator; training adds the agent's own work on both machines, so its gain will be smaller and
+is measured when the learner is built.
+
+**One decision by enumeration**, every choice scored from the month's start (runs `{R['env_gpu']}`, `{R['env_cpu']}`,
+`{R['mac_env']}`):
+
+{table(['Choices scored', 'GPU', 'PC CPU', 'Mac CPU', 'GPU vs Mac'], drows)}
+
+768 choices are too few fabs for the GPU to pull ahead far; a whole month of rolling enumeration took
+{s['month_wall']['gpu']:.0f} s on the GPU and {s['month_wall']['mac']:.0f} s on the Mac. Scoring many months' decisions
+in one batch (possible now that each fab can run its own month) is how the baselines and the teacher will fill the GPU.
+The older 768-rule search, which runs twelve small batches one after another, took {min(r['gpu']):.1f}–{max(r['gpu']):.1f} s
+on the GPU and {min(r['mac']):.1f}–{max(r['mac']):.1f} s on the Mac: small jobs stay on the Mac."""
 
 
 def step0f_md(F: Dict[str, Any]) -> str:
@@ -640,7 +815,7 @@ def unwrap(md: str) -> str:
 
 
 def markdown(F: Dict[str, Any]) -> str:
-    return unwrap("# Agent environment: what it decides, where and when\n\n" + "\n\n".join(sections(F).values())) + "\n"
+    return unwrap("# Agent training: environment, months and speed\n\n" + "\n\n".join(sections(F).values())) + "\n"
 
 
 def main() -> int:

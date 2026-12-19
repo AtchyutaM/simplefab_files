@@ -264,3 +264,8 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-133238_minifab_bench` | minifab_bench | gpu: peak 89,906,768 ticks/s at B=10000 (940.83x reference) | 1000 | gpu | 13e300d+dirty |
 | `20261219-161122_minifab_bench` | minifab_bench | cpu: peak 3,156,973 ticks/s at B=1024 (20.09x reference) | 702 | cpu | 13e300d+dirty |
 | `20261219-162348_minifab_step0f_smoke` | minifab_step0f_smoke | Step 0f SMOKE: 1 scenario(s) | 95 | cpu | 13e300d+dirty |
+| `20261219-164045_minifab_months_gate` | minifab_months_gate | training and test months: 9/9 gates | 2 | cpu | 6af860f+dirty |
+| `20261219-164102_minifab_months_gate` | minifab_months_gate | training and test months: 9/9 gates | 4 | cpu | 6af860f+dirty |
+| `20261219-165046_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 168 | cpu | 6af860f+dirty |
+| `20261219-165335_minifab_months_gate` | minifab_months_gate | training and test months: 9/9 gates | 4 | cpu | 6af860f+dirty |
+| `20261219-164114_minifab_gates` | minifab_gates | reference sim 54/54; tensor exact sim 47/47; differentiable sim 23/23; diff sim, setup_grad 27/27; diff sim, setup_price 27/27; release quota 21/21; CP-SAT window model 113/113; agent environment 33/33; training and test months 9/9 | 721 | cpu | 6af860f+dirty |

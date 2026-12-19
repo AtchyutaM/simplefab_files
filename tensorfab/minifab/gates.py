@@ -30,7 +30,8 @@ SUITES = [("reference sim", "minifab.verify", []), ("tensor exact sim", "tensorf
           ("diff sim, setup_price", "tensorfab.minifab.verify_diff", ["--setup-price", "4"]),
           ("release quota", "tensorfab.minifab.verify_quota", []),
           ("CP-SAT window model", "minifab.verify_cpsat", []),
-          ("agent environment", "tensorfab.minifab.verify_env", [])]
+          ("agent environment", "tensorfab.minifab.verify_env", []),
+          ("training and test months", "tensorfab.minifab.verify_months", [])]
 COUNT = re.compile(r"(\d+)/(\d+) gates")
 
 

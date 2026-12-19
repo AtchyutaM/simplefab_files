@@ -1,0 +1,15 @@
+=== run 20261219-165335_minifab_months_gate ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"quick": false}
+  [PASS] M1 weekly orders add up to round(u x 372) (20843 months)  loads 25-125%
+  [PASS] M2 family tables add up to 100%; weeks within one lot of total x share  largest deviation 0.75 lots
+  [PASS] M3 F10 only in T3; no training or validation month near it; no test pattern trained on  F10 in ['T3']; 0 near; 0 test patterns; named families' closest L1 to F10 0.20
+  [PASS] M4 seeds disjoint by set; T1's seeds are fresh  test 0-3, validation 1000-1119, training >= 44179
+  [PASS] M5 set sizes  {'val': 120, 'T1': 66, 'T1-old': 66, 'T2': 405, 'T3': 300, 'T4': 18}
+  [PASS] M6 T1-old reproduces Steps 0b-0f's 66 scenarios exactly  0 differ
+  [PASS] M7 warm-up rate = mean weekly orders / 14, capped at capacity / 14 above 100%  140 months checked, 27 above 100%
+  [PASS] M8 the same seeded generator gives the same months
+  [PASS] M9 new months (loads [25.0, 30.0, 35.0, 42.0, 54.0, 66.0, 108.0, 115.0, 120.0, 125.0]%, conditions ['D1', 'D2', 'Q1', 'Q2', 'none']) == reference simulator (10 rows, random choices, events, thinking time)  max |tensor - reference| $2.3e-10
+9/9 gates
+>>> training and test months: 9/9 gates
+=== done in 3.8s ===
