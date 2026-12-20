@@ -1,0 +1,64 @@
+{
+  "gates": [
+    {
+      "gate": "TL9 every A0 rule as an A2 action: same settings, same whole-month profit (3 months x 768 rules)",
+      "pass": true,
+      "detail": "settings equal; largest profit difference $0.0e+00"
+    },
+    {
+      "gate": "TL1 unperturbed logger == stage 1's teacher (3 months, 200 decisions)",
+      "pass": true,
+      "detail": "largest profit difference $0.0e+00; every tick and choice equal"
+    },
+    {
+      "gate": "TL2 logged 768 scores == single-fab scoring (30 decisions: 11 at events, 11 before an announcement, 19 after)",
+      "pass": true,
+      "detail": "largest difference $0.0e+00"
+    },
+    {
+      "gate": "TL10 logged scores of the 25 A2 changes == single-fab scoring (30 decisions)",
+      "pass": true,
+      "detail": "largest difference $0.0e+00; 25 changes a decision"
+    },
+    {
+      "gate": "TL5 last decision's score of the applied choice == realised profit (1 months without a disruption)",
+      "pass": true,
+      "detail": "largest difference $0.0e+00"
+    },
+    {
+      "gate": "TL3 replaying the logged choices reproduces every observation and profit (3 perturbed months, 199 decisions, 50 perturbed)",
+      "pass": true,
+      "detail": "observations equal; largest profit difference $0.0e+00"
+    },
+    {
+      "gate": "TL4 logged months replay in the reference simulator (6 months, half perturbed)",
+      "pass": true,
+      "detail": "largest difference $3.6e-11"
+    },
+    {
+      "gate": "TL6 the logged months: 3120 (120 validation, 3000 training), regenerated; no validation or test month among the training months; every third perturbed",
+      "pass": true,
+      "detail": "1000 perturbed; training seeds >= 10000"
+    },
+    {
+      "gate": "TL7 one batch logged twice gives identical arrays (2 perturbed months)",
+      "pass": true,
+      "detail": "25 arrays, 112 decisions"
+    },
+    {
+      "gate": "TL8 planted errors are caught: observations one decision late (TL3), another fab's scores (TL2)",
+      "pass": true,
+      "detail": "late observations caught; another fab's scores differ by up to $17003.85"
+    }
+  ],
+  "passed": 10,
+  "total": 10,
+  "all_ok": true,
+  "timing": {
+    "unperturbed_wall_s": 347.3,
+    "perturbed_wall_s": 288.3,
+    "calls": 88,
+    "decisions": 200,
+    "months": 3
+  }
+}

@@ -1,7 +1,7 @@
 """
 verify_env — gates for the agent environment (choices.py, flexrule.py, agent_env.py; plan §3.5.13).
 
-  E1  choice spaces       preset sizes (A0 768, A1 3,072, A2 92,160, B 132, release_only 64, dispatch_only 12); A0's
+  E1  choice spaces       preset sizes (A0 768, A1 46,080, A2 1,382,400, B 132, release_only 64, dispatch_only 12); A0's
                           order is Steps 0-0e's rule order; decode(action_for(rule)) is the rule
   E2  same as the old     FlexRule with each of the 768 rules as data == the 12 compiled DispatchRules x 64 gates,
       rules               every integer of the final fab state, no disruptions (2 patterns)
@@ -125,7 +125,7 @@ def seg_runner(env: AgentEnv, rule):
 # ---------------------------------------------------------------------------------------------------------------------
 def e1(g: Gates):
     env = AgentEnv("PEAK_120")
-    want = {"A0": 768, "A1": 3072, "A2": 92160, "B": 132, "release_only": 64, "dispatch_only": 12}
+    want = {"A0": 768, "A1": 46080, "A2": 1382400, "B": 132, "release_only": 64, "dispatch_only": 12}
     got = {n: preset(env.spec, n, base="fbfs-mb2-camp6-L14").n_choices for n in want}
     g.check("E1 preset sizes", got == want, json.dumps(got))
     a0 = preset(env.spec, "A0")

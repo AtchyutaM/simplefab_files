@@ -282,3 +282,6 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-174324_minifab_lp_bounds` | minifab_lp_bounds | LP bounds: control pass; 159 profiles, 159 optimal | 35638 | cpu | 14a14ca+dirty |
 | `20261220-092919_minifab_a2_grid_probe_smoke` | minifab_a2_grid_probe_smoke | A2 grid probe: 2 training months; controls pass; look-ahead [None, 0, 3, 4, 7, 14, 21, 28, 42]; WIP cap [None, 6, 9, 12, 15, 18, 24, 36]; quota grid 0-10 | 16 | cpu | 7c8e472+dirty |
 | `20261220-092949_minifab_a2_grid_probe` | minifab_a2_grid_probe | A2 grid probe: 200 training months; controls pass; look-ahead [None, 0, 3, 4, 7, 10, 14, 21, 28, 42]; WIP cap [None, 6, 9, 12, 15, 18, 24, 36]; quota grid 0-10 | 1417 | cpu | 7c8e472+dirty |
+| `20261220-100145_minifab_teacher_log_smoke` | minifab_teacher_log_smoke | teacher log: 3 months, 178 decisions, 1 shards (complete) | 227 | cpu | d0f47f6+dirty |
+| `20261220-100545_minifab_teacher_log_gate` | minifab_teacher_log_gate | teacher logger: 10/10 gates | 1248 | cpu | d0f47f6+dirty |
+| `20261220-102736_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 194 | cpu | d0f47f6+dirty |

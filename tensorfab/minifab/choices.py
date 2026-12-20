@@ -271,19 +271,25 @@ class ChoiceSpace:
 # named levels (plan §3.5.12 dial A; §3.5.13 release split and design B)
 # ---------------------------------------------------------------------------------------------------------------------
 GATE_KNOBS = (Knob("lookahead", LOOK_SHIFTS), Knob("wip_cap", CAPS))
-RELEASE_QTY = tuple(range(0, 11))          # lots per shift; the line's capacity is about 6.4 a shift
+RELEASE_QTY = tuple(range(0, 11))          # lots per shift (design B); the line makes about 6.6 a shift, PM off
+# A1 and A2's release point (plan §3.5.17, approved 2026-12-20 after run 20261220-092949_minifab_a2_grid_probe):
+# A0's look-aheads plus 4 and 10 shifts, A0's WIP caps, and a release quantity (off or 0-10 lots a shift). Every A0
+# value is kept, so every A0 rule is also an A1 and an A2 rule (the agent's A0 heads are A2's, tied).
+LOOK_A2 = (None, 0, 3, 4, 7, 10, 14, 21, 28, 42)
+QTY_A2 = (None,) + RELEASE_QTY
+RELEASE_A2 = (Knob("lookahead", LOOK_A2), Knob("wip_cap", CAPS), Knob("release_qty", QTY_A2))
 
 
 def preset(spec: MiniFabSpec, name: str, base: Union[str, Dict[str, Any]] = "lbfs-full") -> ChoiceSpace:
     """Named choice spaces. `base` fixes whatever the level does not choose (the best fixed rule, usually)."""
     if name == "A0":        # one rule of 768: the library of Steps 0-0e, in their order
         knobs = [Knob("priority", PRIORITIES), Knob("min_batch", (1, 2, 3)), Knob("campaign", (None, 6)), *GATE_KNOBS]
-    elif name == "A1":      # priority per tool group
+    elif name == "A1":      # priority per tool group; A2's release point
         knobs = [Knob("priority", PRIORITIES, "group"), Knob("min_batch", (1, 2, 3)), Knob("campaign", (None, 6)),
-                 *GATE_KNOBS]
-    elif name == "A2":      # priority per machine, min batch per furnace, finer campaigns
+                 *RELEASE_A2]
+    elif name == "A2":      # priority per machine, min batch per furnace, finer campaigns; look-ahead 4 and 10, quota
         knobs = [Knob("priority", PRIORITIES, "machine"), Knob("min_batch", (1, 2, 3), "machine"),
-                 Knob("campaign", (None, 3, 6, 9, 12), "machine"), *GATE_KNOBS]
+                 Knob("campaign", (None, 3, 6, 9, 12), "machine"), *RELEASE_A2]
     elif name == "B":       # design B: lots per shift + one of 12 dispatch rules; the gate stays off
         knobs = [Knob("priority", PRIORITIES), Knob("min_batch", (1, 2, 3)), Knob("campaign", (None, 6)),
                  Knob("release_qty", RELEASE_QTY)]

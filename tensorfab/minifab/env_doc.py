@@ -52,8 +52,9 @@ UNITS = {"priority": "", "min_batch": " lots", "campaign": " runs", "lookahead":
          "release_qty": " lots per shift"}
 PRESET_TEXT = {
     "A0": "one rule of the 768 used in Steps 0–0f",
-    "A1": "as A0, but priority set separately for each tool group",
-    "A2": "priority for each machine, minimum batch for each furnace, more campaign lengths",
+    "A1": "as A0, but priority set separately for each tool group, and A2's release point",
+    "A2": "priority for each machine, minimum batch for each furnace, more campaign lengths, two more look-aheads and a "
+          "release quantity per shift",
     "B": "design B, how many lots to release this shift, plus one of the 12 dispatch rules (no gate)",
     "release_only": "the release gate alone (dispatch stays at the base rule)",
     "dispatch_only": "dispatch alone (the release gate stays at the base rule)",

@@ -1053,6 +1053,23 @@ gain is zero by construction.</p>
 <div class="scroll">{html_table(["Prediction", "Measured", "Verdict"], prow)}</div>{reading}"""
 
 
+def progress_html() -> str:
+    """Where the training stands: every step, done or to do (tensorfab/minifab/progress.py, the same list as the
+    summary and master documents' charts)."""
+    from tensorfab.minifab import progress as PG
+    rs = PG.rows()
+    c = PG.counts(rs)
+    return f"""
+<h3>Where the training stands</h3>
+{figure(PG.svg(rs), f"<strong>{c['done']} of {c['total']} steps done</strong> (as of {PG.AS_OF}). In progress: "
+        f"{E(', '.join(r['name'] for r in c['active']) or 'nothing')}. Next: "
+        f"{E(', '.join(r['name'] for r in c['next']) or 'nothing')}. Finished steps show their result, read from the "
+        "logged run; filled markers are done, the outlined blue one is in progress, grey ones are still to do, the "
+        "square is a decision for the project lead and the diamonds are gates. Drawn from "
+        "<code>tensorfab/minifab/progress.py</code>, the same list as the progress charts in the training documents.",
+        wide=True)}"""
+
+
 def training_html(d) -> str:
     return """
 <h3>How the training runs</h3>
@@ -1224,8 +1241,9 @@ scalability dials test.</p>"""
         ["Seeds", "at least 3 training seeds at G1, 5 for the final tables, 2 disruption seeds per test scenario"]])
     dial_a = html_table(["Level", "What can differ", "Choices per decision"], [
         ["A0", f"one rule: priority × diffusion minimum batch × litho campaign × release gate", f"{dl['A0']:,}"],
-        ["A1", "priority per tool group", f"{dl['A1']:,}"],
-        ["A2", "priority per machine, minimum batch per furnace, litho campaign length", f"{dl['A2']:,}"]],
+        ["A1", "priority per tool group; A2's release point", f"{dl['A1']:,}"],
+        ["A2", "priority per machine, minimum batch per furnace, litho campaign length; look-ahead 4 and 10 shifts "
+               "added, and a release quantity per shift", f"{dl['A2']:,}"]],
         num_cols=(2,))
     dial_b = html_table(["Level", "Diffusion / implant / litho tools", "Demand"], [
         ["B1", "2 / 2 / 1 (the Mini-Fab)", "as now"], ["B2", "4 / 4 / 2", "×2"], ["B4", "8 / 8 / 4", "×4"],
@@ -1262,6 +1280,7 @@ once</strong>, because the work of weighing the options was done in training. En
 simulator) and CP-SAT have to recompute after every change. On the Mini-Fab, where both can be run, they are the
 answer key that confirms the agent decides well. As the choices and the fab grow, they can no longer react in time,
 and the agent still can. Training is paid once, offline.</p>
+{progress_html()}
 {measured}
 <h3>The paper in three parts</h3>
 {diagram_parts(d)}

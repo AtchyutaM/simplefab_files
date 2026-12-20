@@ -81,7 +81,8 @@ ENV_GATE_RUN: Optional[str] = "20261209-235017_minifab_env_gate"                
 STEP0F_RUN: Optional[str] = "20261209-235254_minifab_step0f"                                                            # agent Step 0f: release vs dispatch (plan §3.5.13)
 ROWDEM_ENV_GATE_RUN: Optional[str] = "20261219-120815_minifab_env_gate"                       # environment gates E1-E14 (demand per fab)
 ROWDEM_GATES_RUN: Optional[str] = "20261219-115848_minifab_gates"                             # every suite after demand per fab
-LATEST_ENV_GATE_RUN: Optional[str] = ROWDEM_ENV_GATE_RUN or ENV_GATE_RUN                       # what the environment doc reports
+A2_ENV_GATE_RUN: Optional[str] = "20261220-102736_minifab_env_gate"                          # E1-E14 with A1/A2's release settings
+LATEST_ENV_GATE_RUN: Optional[str] = A2_ENV_GATE_RUN or ROWDEM_ENV_GATE_RUN or ENV_GATE_RUN                       # what the environment doc reports
 # the GPU machine's first run (RTX 4080, WSL2; exploratory: verification and benchmarks, expectations sent beforehand)
 PC1_RUNS: Dict[str, str] = {
     "gates": "20261219-114932_minifab_gates", "env_gate": "20261219-120546_minifab_env_gate",
@@ -103,6 +104,8 @@ MONTHS_FULL_RUNS: Dict[str, str] = {"gates": "20261219-164114_minifab_gates",   
 BASELINES_RUN: Optional[str] = "20261219-174215_minifab_baselines"   # stage 1 baselines, 855 test months (PC GPU)
 LP_BOUNDS_RUN: Optional[str] = "20261219-174324_minifab_lp_bounds"   # LP bounds of the test months' profiles (Mac)
 A2_PROBE_RUN: Optional[str] = "20261220-092949_minifab_a2_grid_probe"   # A2's release settings probe (Mac, plan §3.5.17)
+TEACHER_LOG_GATE_RUN: Optional[str] = "20261220-100545_minifab_teacher_log_gate"   # teacher-logger checks TL1-TL10 (Mac, --quick)
+TEACHER_LOG_RUN: Optional[str] = None                                              # stage 4: the logging run (PC GPU)
 # the PC's runs pulled with the baselines (14a14ca)
 PC3_RUNS: Dict[str, str] = {"months_gate_gpu": "20261219-165435_minifab_months_gate",
                             "env_speed_1": "20261219-170048_minifab_env_speed",      # interrupted on request; rows in log
@@ -150,6 +153,8 @@ NOT_RESULTS = {
     "20261209-234617_minifab_env_gate": "quick variant of the environment gates (fewer cases), before the full run",
     "20261219-165715_minifab_env_speed_smoke": "environment speed test smoke on the Mac that crashed at start-up (a "
                                                "wrong load-monitor call), no data; re-run as `20261219-165725`",
+    "20261220-100145_minifab_teacher_log_smoke": "teacher-logger smoke on the Mac (2 validation + 1 training month), plumbing "
+                                                 "before the checks; not a result",
     "20261220-092919_minifab_a2_grid_probe_smoke": "A2 grid probe smoke on the Mac (2 training months), plumbing before the "
                                                    "registered probe; seen before it ran (disclosed in plan §3.5.17)",
     "20261219-171913_minifab_baselines_smoke": "baselines smoke on the Mac (one month per set, 3 replays), plumbing before the PC run; its "
@@ -497,6 +502,10 @@ SUITE_WHAT = {
     "training and test months": "load x shape months: totals, shares, the held-out single-spike family and the test "
                                 "patterns never trained on, disjoint seeds, set sizes, Steps 0b-0f reproduced, the "
                                 "warm-up cap, and new extreme months against the reference simulator",
+    "teacher logging": "the logger == stage 1's teacher; logged scores (the 768 and the A2 changes) == one fab "
+                       "scored alone; replaying the logged choices reproduces every observation and profit; reference "
+                       "replays; scores == realised profit without disruptions; the months regenerate, none a "
+                       "validation or test month; deterministic; planted errors caught; every A0 rule is an A2 rule",
     "batched baselines": "the 768 rule names in A0's order; batched scoring == one fab at a time; fixed-rule tables "
                          "independent of batching; the batched teacher == each month alone; F == phase RO's best "
                          "rule; the shift-only teacher == Step 0c's logged results",
@@ -2024,7 +2033,9 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_baselines()}
 
-{sec_a2_grid()}"""
+{sec_a2_grid()}
+
+{sec_teacher_log()}"""
 
 
 def sec_ro() -> str:
@@ -2728,6 +2739,38 @@ Best quota per month: {counts}. Edges of the fine grid: best look-ahead 49 in {p
 WIP cap 48 in {pct(e['wip_cap_at_48'])}, WIP cap 3 in {pct(e['wip_cap_at_3'])}."""
 
 
+def sec_teacher_log() -> str:
+    """Stage 4: the teacher's scores at every decision of training months (plan §3.5.16)."""
+    head = """### 5.29 Stage 4: teacher logging (design approved by the user 2026-12-20, plan §3.5.16)
+
+**What it records:** at every decision of the 120 validation months and 3,000 training months (seed 20261220; every
+third training month follows a perturbed teacher, one A0 head changed with probability 0.25 per decision), the 42
+observations, the teacher's score for all 768 A0 rules and for the 25 single-setting A2 changes of the rule in force,
+the rule in force, the teacher's and the applied choice, and the profit so far. No predictions (the run tests no
+claim); its descriptive spread summary is the evidence for G1's bar (c). **Changed:** `teacher_log.py`,
+`verify_teacher_log.py`; `agent_env.score_rows` takes per-row choices; levels A1 and A2 carry the release settings of
+§3.5.17 (`choices.py`)."""
+    ge = (metrics(A2_ENV_GATE_RUN) if A2_ENV_GATE_RUN else None) or {}
+    if ge:
+        head += (f" The environment's checks re-run with the new levels: {ge['passed']} of {ge['total']} pass (run "
+                 f"{r_(A2_ENV_GATE_RUN)}, Mac).")
+    g = (metrics(TEACHER_LOG_GATE_RUN) if TEACHER_LOG_GATE_RUN else None) or {}
+    gate = ""
+    if g.get("gates"):
+        rows = [[x["gate"].split(" ")[0], " ".join(x["gate"].split(" ")[1:]), "pass" if x["pass"] else "**FAIL**",
+                 x["detail"]] for x in g["gates"]]
+        gate = (f"\n\n**Checks** (run {r_(TEACHER_LOG_GATE_RUN)}, Mac, `--quick`, 3 months): "
+                f"{g['passed']} of {g['total']} pass.\n\n" + table(["Check", "What", "Result", "Evidence"], rows))
+    m = (metrics(TEACHER_LOG_RUN) if TEACHER_LOG_RUN else None) or {}
+    if not m.get("shards"):
+        tail = ("\n\n**The logging run:** " + (f"running ({r_(TEACHER_LOG_RUN)})." if TEACHER_LOG_RUN else
+                "not started; the PC runs it after its own checks pass (HANDOFF.md)."))
+    else:
+        tail = (f"\n\n**The logging run** ({r_(TEACHER_LOG_RUN)}, {m['status']}): {len(m['months'])} months, "
+                f"{m['decisions']:,} decisions in {len(m['shards'])} shards.")
+    return head + gate + tail
+
+
 def sec_rq() -> str:
     """Phase RQ: the rule dispatches, a release plan sets lots per shift; steps 1-2 (build, slope check)."""
     gq, gf = metrics(RQ_GATES_RUN), metrics(RQ_FULL_GATES_RUN)
@@ -3136,7 +3179,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set())
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN) if r}
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

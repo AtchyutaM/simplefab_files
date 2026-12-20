@@ -4,7 +4,7 @@ flexrule — one dispatching rule whose settings live in the data, per row, and 
 `DispatchRule` compiles its priority, minimum batch and campaign into the program, so switching rules meant switching
 compiled programs (Steps 0-0e ran 12 of them). `FlexRule` reads every setting from its policy state instead:
 `choices.Settings`, one rule per row and per machine. One compiled rollout then serves any choice space (768 rules,
-92,160, per-machine priorities, release quantities), and a decision is just new numbers in the state.
+1,382,400, per-machine priorities, release quantities), and a decision is just new numbers in the state.
 
 What a FlexRule does each tick, in order:
   1. the settings in force: the previous ones until `switch_at`, the decided ones from then on (thinking time);

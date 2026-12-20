@@ -4,7 +4,7 @@ agent_env — the environment the agent acts in (publication plan §3.5.13).
 Three things are configurable, independently:
 
   WHAT it chooses   a `choices.ChoiceSpace`: which rule settings, which options, for which machines
-                    (presets A0 768 / A1 3,072 / A2 92,160 / B / release_only / dispatch_only, or your own knobs)
+                    (presets A0 768 / A1 46,080 / A2 1,382,400 / B / release_only / dispatch_only, or your own knobs)
   WHEN it chooses   `Timing`: every n-th shift start, and/or right after an event (a machine goes down or comes
                     back up, or the order book changes)
   HOW LONG it takes `Timing.latency_ticks`: thinking time charged as fab time; the previous settings keep running
@@ -402,18 +402,24 @@ class AgentEnv:
                    ) -> np.ndarray:
         """[len(rows), N] the same as `score(es, row, actions)` for each row, in ONE batch of len(rows) x N fabs, so
         many fabs' decisions (e.g. many months in lockstep) fill the GPU together. Rows before their own announcement
-        are scored with their orders and book as known (per row), exactly as `score` does for one row."""
+        are scored with their orders and book as known (per row), exactly as `score` does for one row.
+        `actions` [N, n_heads] scores the same N choices for every row; [len(rows), N, n_heads] gives each row its own N
+        choices (e.g. changes around each row's rule in force)."""
         rows = np.asarray(rows, dtype=np.int64)
+        actions = np.asarray(actions)
+        per_row = actions.ndim == 3
         if es.p.book is None:                       # the shared path (no per-row data): one row at a time
-            return np.stack([self.score(es, int(r), actions, foresight) for r in rows])
-        R, N = len(rows), int(actions.shape[0])
+            return np.stack([self.score(es, int(r), actions[i] if per_row else actions, foresight)
+                             for i, r in enumerate(rows)])
+        R, N = len(rows), int(actions.shape[1] if per_row else actions.shape[0])
         idx = jnp.asarray(np.repeat(rows, N))
         take = lambda tree: jax.tree_util.tree_map(lambda x: x[idx], tree)
         s, p = take(es.s), take(es.p)
         open_ = None if es.open is None else take(es.open)
         if not foresight:
             p = nominal(p, self.exp_rep)
-        p = decide(p, np.ones(R * N, dtype=bool), es.space.decode(np.tile(actions, (R, 1))), 0)
+        flat = actions.reshape(R * N, -1) if per_row else np.tile(actions, (R, 1))
+        p = decide(p, np.ones(R * N, dtype=bool), es.space.decode(flat), 0)
         if not foresight:
             known = jnp.asarray(np.repeat(es.t < np.asarray(es.p.book.ann)[rows], N))           # [R x N]
             s = s._replace(dem=s.dem._replace(qty=jnp.where(known[:, None], p.book.old, s.dem.qty)))

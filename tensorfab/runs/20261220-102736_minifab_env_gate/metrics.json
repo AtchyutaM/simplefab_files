@@ -1,0 +1,172 @@
+{
+  "gates": [
+    {
+      "gate": "E1 preset sizes",
+      "pass": true,
+      "detail": "{\"A0\": 768, \"A1\": 46080, \"A2\": 1382400, \"B\": 132, \"release_only\": 64, \"dispatch_only\": 12}"
+    },
+    {
+      "gate": "E1 A0 order = Steps 0-0e rule order",
+      "pass": true,
+      "detail": "every 37th of 768 rules"
+    },
+    {
+      "gate": "E1 per-machine space",
+      "pass": true,
+      "detail": "heads ['priority[A]', 'priority[B]', 'priority[C]', 'priority[D]', 'priority[E]', 'min_batch[A]', 'min_batch[B]', 'campaign[E]', 'lookahead', 'wip_cap', 'release_qty']"
+    },
+    {
+      "gate": "E2 ALTERNATING_92 none: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E3 ALTERNATING_92 D1 seed 0: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E3 ALTERNATING_92 D2 seed 0: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E2 PEAK_120 none: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E3 PEAK_120 D1 seed 0: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E3 PEAK_120 D2 seed 0: 768 rules as data == compiled",
+      "pass": true,
+      "detail": "all state integers equal; max profit diff 0.0e+00"
+    },
+    {
+      "gate": "E4 PEAK_120 D1: lbfs-full-L7 -> fbfs-mb2-camp6-N12, latency 0 ticks",
+      "pass": true,
+      "detail": "profit 17466.9857 vs 17466.9857"
+    },
+    {
+      "gate": "E4 PEAK_120 D1: lbfs-full-L7 -> fbfs-mb2-camp6-N12, latency 5 ticks",
+      "pass": true,
+      "detail": "profit 17466.9857 vs 17466.9857"
+    },
+    {
+      "gate": "E4 SHAPE_PPLL D2: fbfs-mb1-camp6-L14-N18 -> lbfs-mb3-L3, latency 0 ticks",
+      "pass": true,
+      "detail": "profit 13519.5860 vs 13519.5860"
+    },
+    {
+      "gate": "E4 SHAPE_PPLL D2: fbfs-mb1-camp6-L14-N18 -> lbfs-mb3-L3, latency 37 ticks",
+      "pass": true,
+      "detail": "profit 13665.4640 vs 13665.4640"
+    },
+    {
+      "gate": "E4 latency changes the outcome in at least one case (the check is sensitive)",
+      "pass": true,
+      "detail": "1 case(s)"
+    },
+    {
+      "gate": "E5 PEAK_120 fbfs-mb2-camp6 spread=start: plan of 56 shifts == QuotaRule",
+      "pass": true,
+      "detail": "profit 17613.7225 vs 17613.7225"
+    },
+    {
+      "gate": "E5 ALTERNATING_92 lbfs-full spread=even: plan of 56 shifts == QuotaRule",
+      "pass": true,
+      "detail": "profit 17323.3362 vs 17323.3362"
+    },
+    {
+      "gate": "E6 Step 0c's rolling sequences replayed (44 scenarios)",
+      "pass": true,
+      "detail": "max |env - MPC| $0.0e+00"
+    },
+    {
+      "gate": "E6 Step 0c's fixed rule F (44 scenarios)",
+      "pass": true,
+      "detail": "max |env - F| $0.0e+00"
+    },
+    {
+      "gate": "E7 tensor == reference, random choices (20 rows, 10 scenarios, events on, latency 0/3/12)",
+      "pass": true,
+      "detail": "max |tensor - reference| $3.2e-10"
+    },
+    {
+      "gate": "E8 decisions fire at every failure, repair end and order change (115 events)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "gate": "E9 mutation (one priority for all machines in the reference) is caught",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "gate": "E10 PEAK_120 none seed 0 (announced at shift 0): per-row == shared, 64 random settings, and enumeration of 64 choices",
+      "pass": true,
+      "detail": "profit [18163.9717, 18292.2223]"
+    },
+    {
+      "gate": "E10 ALTERNATING_92 D1 seed 0 (announced at shift 0): per-row == shared, 64 random settings, and enumeration of 64 choices",
+      "pass": true,
+      "detail": "profit [14487.0577, 17268.316]"
+    },
+    {
+      "gate": "E10 SHAPE_PPLL Q1 seed 1 (announced at shift 28): per-row == shared, 64 random settings, and enumeration of 64 choices",
+      "pass": true,
+      "detail": "profit [3886.208, 15225.0515]"
+    },
+    {
+      "gate": "E10 PEAK_145 Q2 seed 1 (announced at shift 14): per-row == shared, 64 random settings, and enumeration of 64 choices",
+      "pass": true,
+      "detail": "profit [-8812.1873, 5336.1337]"
+    },
+    {
+      "gate": "E10 RANDOM_1 D2 seed 1 (announced at shift 0): per-row == shared, 64 random settings, and enumeration of 64 choices",
+      "pass": true,
+      "detail": "profit [-11701.1155, 18445.0505]"
+    },
+    {
+      "gate": "E10 custom [70, 90, 110, 72] Q1 seed 0 (announced at shift 28): per-row == shared, 64 random settings, and enumeration of 64 choices",
+      "pass": true,
+      "detail": "profit [13793.7825, 10994.5005]"
+    },
+    {
+      "gate": "E10 before an announcement, enumeration scores with the known orders (differs from foresight)",
+      "pass": true,
+      "detail": "3/3 cases"
+    },
+    {
+      "gate": "E11 warm-up per row: 13 rates in one batch == each pattern's own warm-up",
+      "pass": true,
+      "detail": "13 patterns, 13 rates"
+    },
+    {
+      "gate": "E12 mixed batch of 8 scenarios == each alone (512 decisions: ticks, observations, final state, profit)",
+      "pass": true,
+      "detail": "rows: ALTERNATING_92 D1, SHAPE_PPLL Q1, custom D2, PEAK_145 Q2, PEAK_100 none, custom Q1, RANDOM_1 D2, SHAPE_LPLP D1"
+    },
+    {
+      "gate": "E12 mixed batch == reference simulator (8 rows)",
+      "pass": true,
+      "detail": "max |tensor - reference| $8.4e-11"
+    },
+    {
+      "gate": "E13 enumeration on a mixed-batch row == alone (16 probes x 32 choices, before and after announcements)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "gate": "E14 mutation (rows given each other's orders) changes the outcome",
+      "pass": true,
+      "detail": "8/8 rows differ"
+    }
+  ],
+  "passed": 33,
+  "total": 33,
+  "all_ok": true
+}

@@ -1,0 +1,17 @@
+=== run 20261220-100545_minifab_teacher_log_gate ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"quick": true}
+  3 validation months at 90-100% load: 90% F2 Q1, 90% F4 none, 90% F5 D1
+  [PASS] TL9 every A0 rule as an A2 action: same settings, same whole-month profit (3 months x 768 rules)  settings equal; largest profit difference $0.0e+00
+  [PASS] TL1 unperturbed logger == stage 1's teacher (3 months, 200 decisions)  largest profit difference $0.0e+00; every tick and choice equal
+  [PASS] TL2 logged 768 scores == single-fab scoring (30 decisions: 11 at events, 11 before an announcement, 19 after)  largest difference $0.0e+00
+  [PASS] TL10 logged scores of the 25 A2 changes == single-fab scoring (30 decisions)  largest difference $0.0e+00; 25 changes a decision
+  [PASS] TL5 last decision's score of the applied choice == realised profit (1 months without a disruption)  largest difference $0.0e+00
+  [PASS] TL3 replaying the logged choices reproduces every observation and profit (3 perturbed months, 199 decisions, 50 perturbed)  observations equal; largest profit difference $0.0e+00
+  [PASS] TL4 logged months replay in the reference simulator (6 months, half perturbed)  largest difference $3.6e-11
+  [PASS] TL6 the logged months: 3120 (120 validation, 3000 training), regenerated; no validation or test month among the training months; every third perturbed  1000 perturbed; training seeds >= 10000
+  [PASS] TL7 one batch logged twice gives identical arrays (2 perturbed months)  25 arrays, 112 decisions
+  [PASS] TL8 planted errors are caught: observations one decision late (TL3), another fab's scores (TL2)  late observations caught; another fab's scores differ by up to $17003.85
+10/10 gates
+>>> teacher logger: 10/10 gates
+=== done in 1248.5s ===

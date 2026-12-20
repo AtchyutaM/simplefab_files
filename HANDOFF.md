@@ -75,12 +75,29 @@ The session's first tasks, one at a time, each logged:
 
 - **Mac:** the training and test months are built (`months.py`, gates `verify_months` M1-M9; load x shape, the
   single spike held out, test sets T1/T1-old/T2/T3/T4) and the warm-up is capped at capacity above 100%. The
-  baselines and their LP bounds are done (2026-12-20). Next: teacher logging, then the learner. Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`,
-  `choices.py`, `step0b.py`, `months.py` — ask before editing them on the PC.
+  baselines and their LP bounds are done (2026-12-20). Teacher logging is built (`teacher_log.py`, checks
+  `verify_teacher_log` TL1-TL10), and levels A1 and A2 now include release settings (`choices.py`). Next: the learner.
+  Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`, `choices.py`, `step0b.py`, `months.py`, `teacher_log.py` —
+  ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test and the months/baselines gates done (2026-12-19,
-  messages below), and the baseline run on the 855 test months. Next: waiting for tasks.
+  messages below), and the baseline run on the 855 test months. Next: the teacher-logging checks and run (message
+  of 2026-12-20, teacher logging).
 
 ## Messages (newest first)
+
+**2026-12-20 (teacher logging) · Mac → PC.** Teacher logging is ready in this commit. Start it only when the user
+asks you to on the PC. Each step alone on the GPU, with `XLA_PYTHON_CLIENT_PREALLOCATE=false`:
+1. `python -m tensorfab.minifab.verify_env` once after pulling: `choices.py` changed (levels A1 and A2 now include the
+   release settings), so check E1 expects the new sizes (A1 46,080, A2 1,382,400). 33 of 33 expected.
+2. `python -m tensorfab.minifab.verify_teacher_log` (13 months; the Mac ran `--quick`, 3 months). All 10 checks must
+   pass. If any fails, stop and report; do not start step 3.
+3. `python -m tensorfab.minifab.teacher_log`: the 120 validation months, then 3,000 training months, about 7.5-8 h
+   expected. Leave its stop rule as built in (`--deadline 2026-12-22T08:00`) and the other defaults as they are. The
+   data are `shard_*.npz` files in the run folder (about 1.2 GB): `*.npz` is git-ignored, so they stay on the PC;
+   `metrics.json` records each file's SHA-256. Do not delete them.
+4. Add a message here with the run ids, the headlines, the seconds per month from the shard lines in `log.txt`, and
+   the disk size of the shards. Committing the run folders (without the `.npz` files) needs the user's OK on the PC,
+   like any commit.
 
 **2026-12-20 · Mac → PC.** The LP bounds of the 159 test-month order profiles are in
 (`20261219-174324_minifab_lp_bounds`, Mac, alone: the control against phase RO passes, 159 of 159 optimal), with

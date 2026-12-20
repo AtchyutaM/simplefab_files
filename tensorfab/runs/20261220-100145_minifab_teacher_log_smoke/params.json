@@ -1,0 +1,22 @@
+{
+  "train": 3000,
+  "seed": 20261220,
+  "chunk": 13,
+  "shard_batches": 10,
+  "rho": 0.25,
+  "deadline": "2026-12-22T08:00",
+  "smoke": true,
+  "summarize": "",
+  "prereg": "publication_plan.md \u00a73.5.16",
+  "perturb_every": 3,
+  "taus": [
+    10.0,
+    100.0
+  ],
+  "within": [
+    1.0,
+    10.0,
+    100.0
+  ],
+  "eps": 0.01
+}
