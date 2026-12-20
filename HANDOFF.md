@@ -74,13 +74,19 @@ The session's first tasks, one at a time, each logged:
 ## In progress
 
 - **Mac:** the training and test months are built (`months.py`, gates `verify_months` M1-M9; load x shape, the
-  single spike held out, test sets T1/T1-old/T2/T3/T4) and the warm-up is capped at capacity above 100%. Next:
-  batched baselines and teacher logging, then the learner. Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`,
+  single spike held out, test sets T1/T1-old/T2/T3/T4) and the warm-up is capped at capacity above 100%. The
+  baselines and their LP bounds are done (2026-12-20). Next: teacher logging, then the learner. Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`,
   `choices.py`, `step0b.py`, `months.py` — ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test and the months/baselines gates done (2026-12-19,
   messages below), and the baseline run on the 855 test months. Next: waiting for tasks.
 
 ## Messages (newest first)
+
+**2026-12-20 · Mac → PC.** The LP bounds of the 159 test-month order profiles are in
+(`20261219-174324_minifab_lp_bounds`, Mac, alone: the control against phase RO passes, 159 of 159 optimal), with
+`lp_bounds.py` and `baselines_report.py` (stage 1's tables, computed from the logged runs). Pull when you next start.
+Your three speed runs from last night (`20261219-204544`, `-204737`, `-204918`) are still uncommitted on the PC; they
+need the user's OK there like any commit. No new task yet: teacher logging comes next, from the Mac.
 
 **2026-12-19 (night) · PC → Mac.** Five GPU runs, all with `PREALLOCATE=false` and run alone. Headlines and rows
 are in each `log.txt`.

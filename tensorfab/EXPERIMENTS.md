@@ -279,3 +279,4 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-173547_minifab_env_speed` | minifab_env_speed | env speed: shift peak 15,870,837 fab-ticks/s at B=16,000 (56 steps/month) | 46 | gpu | bfe84c2+dirty |
 | `20261219-173651_minifab_baselines_gate` | minifab_baselines_gate | batched baselines: 6/6 gates | 248 | gpu | 2231567+dirty |
 | `20261219-174215_minifab_baselines` | minifab_baselines | baselines: 855 months (complete); controls pass; T1 teacher-F $483; T1-old teacher-F $403; T2 teacher-F $391; T3 teacher-F $399; T4 teacher-F $178 | 7892 | gpu | 2231567+dirty |
+| `20261219-174324_minifab_lp_bounds` | minifab_lp_bounds | LP bounds: control pass; 159 profiles, 159 optimal | 35638 | cpu | 14a14ca+dirty |

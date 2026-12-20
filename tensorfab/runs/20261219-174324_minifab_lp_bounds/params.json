@@ -1,0 +1,10 @@
+{
+  "sets": [
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "smoke": false,
+  "solver": "HIGHS_LP",
+  "params": "solver=ipm\nrun_crossover=off"
+}

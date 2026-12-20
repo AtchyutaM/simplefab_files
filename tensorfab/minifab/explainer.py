@@ -138,6 +138,11 @@ def gather() -> Dict[str, Any]:
     # the agent's environment (2026-12-09): choices, presets, gates, Step 0f — from the code and the runs
     from tensorfab.minifab import env_doc
     out["env"] = env_doc.facts()
+    out["baselines"] = None
+    from tensorfab.logbook import RUNS_DIR as _RD
+    if getattr(ER, "BASELINES_RUN", None) and (_RD / ER.BASELINES_RUN).exists():
+        from tensorfab.minifab.baselines_report import analyze
+        out["baselines"] = analyze(ER.BASELINES_RUN, getattr(ER, "LP_BOUNDS_RUN", None))
     if out["rq"]:                              # the test's design error, from its series
         both = both_lose = moved = lower = 0
         for P in out["rq"]["patterns"]:
@@ -681,12 +686,12 @@ def diagram_parts(d) -> str:
     W, H = 900, 300
     s = [svg_open(W, H, "The paper in three parts: validate on the Mini-Fab, then grow the choices (dial A), then grow "
                         "the fab (dial B)"), ARROW("ar10")]
-    cols = [("Part 1 · Validate", "Mini-Fab · 768 rules", "G1 · Jan 3",
+    cols = [("Part 1 · Validate", "Mini-Fab · 768 rules", "G1 · about Jan 7",
              [("Enumeration", "seconds: the answer key"), ("CP-SAT", f"up to {C.CPSAT['rule_budget'] / 60:.0f} min a re-solve"),
               ("Agent", "milliseconds")]),
-            ("Part 2 · Dial A", f"same fab · up to {dict(dial_levels(d))['A2']:,} choices", "G2 · Jan 10",
+            ("Part 2 · Dial A", f"same fab · up to {dict(dial_levels(d))['A2']:,} choices", "G2 · after G1",
              [("Enumeration", "minutes to hours"), ("CP-SAT", "unchanged"), ("Agent", "still milliseconds")]),
-            ("Part 3 · Dial B", "coupled copies · 2×, 4× the fab", "G3 · Jan 17",
+            ("Part 3 · Dial B", "coupled copies · 2×, 4× the fab", "G3 · about Jan 17",
              [("Enumeration", "slower with the fab"), ("CP-SAT", "harder to build and solve"),
               ("Agent", "milliseconds; judged on the LP bound")])]
     bw, gx = 262, 42
@@ -859,19 +864,22 @@ batch can hold many different months; a mixed batch gives every fab exactly the 
 the dispatch settings, or both. If releases carry at least half, they grow with dial A and design B (release
 quantities) becomes a level of the paper; below a quarter they stay as they are. {s0f}</p>"""
 
-PLAN_TASKS = [  # (lane, label, start, end inclusive); dates from the plan, §3.5.12
-    ("Build", "Environment, events, thinking time, dial A", "2026-12-07", "2026-12-13"),
-    ("Build", "Imitation warm start, PPO loop, CP-SAT downtime", "2026-12-14", "2026-12-20"),
-    ("Build", "Dial B code, alongside training", "2026-12-21", "2027-01-03"),
+PLAN_TASKS = [  # (lane, label, start, end inclusive); the plan as of 2026-12-19 (§3.5.12-3.5.15)
+    ("Build", "Environment, demand per fab, training months", "2026-12-07", "2026-12-19"),
+    ("Build", "Teacher logging; learner (imitation, PPO) on the GPU", "2026-12-20", "2026-12-23"),
+    ("Build", "Dial B code, alongside training", "2026-12-25", "2027-01-03"),
     ("Build", "Dial B in both simulators; CP-SAT generalised", "2027-01-11", "2027-01-17"),
-    ("Agent", "PPO on A0, unattended over the holidays", "2026-12-21", "2027-01-03"),
-    ("Agent", "Agent on A1 and A2", "2027-01-04", "2027-01-10"),
+    ("Agent", "Baselines on the 855 test months (GPU)", "2026-12-19", "2026-12-19"),
+    ("Agent", "Teacher logging on training months (GPU)", "2026-12-20", "2026-12-22"),
+    ("Agent", "Training on A0: imitation, then PPO, 3 seeds (GPU)", "2026-12-24", "2027-01-03"),
+    ("Agent", "Evaluation on the test months", "2027-01-04", "2027-01-07"),
+    ("Agent", "Agent on A1 and A2", "2027-01-08", "2027-01-14"),
     ("Agent", "Agent at B2, B4; 5 seeds; combined disruptions", "2027-01-18", "2027-01-24"),
-    ("Runs alone", "Rolling CP-SAT subset, dial A timing (overnight)", "2026-12-14", "2026-12-20"),
+    ("Runs alone", "LP bounds, CP-SAT sample (Mac, overnight)", "2026-12-19", "2026-12-24"),
     ("Runs alone", "CP-SAT at B1 and B2 (overnight)", "2027-01-11", "2027-01-17"),
     ("Paper", "Deck and draft, generated from the logged runs", "2027-01-25", "2027-02-05"),
 ]
-PLAN_MILESTONES = [("G1", "2027-01-03"), ("G2", "2027-01-10"), ("G3", "2027-01-17"), ("Dry run", "2027-02-05")]
+PLAN_MILESTONES = [("G1", "2027-01-07"), ("G2", "2027-01-14"), ("G3", "2027-01-17"), ("Dry run", "2027-02-05")]
 
 
 def fig_gantt(d) -> str:
@@ -924,6 +932,182 @@ def fig_gantt(d) -> str:
     return figure("".join(s), "The eight weeks to the presentation. Runs that time a method or solve with CP-SAT must "
                   "run alone on the laptop, so they go overnight in the weeks training is not running. If a gate "
                   "slips, the dates after it move; its thresholds do not.", tbl, wide=True)
+
+
+def months_html(d) -> str:
+    """The training, validation and test months (months.py, via env_doc facts)."""
+    m = d["env"]["months"]
+    from tensorfab.minifab import months as MO
+    pct = lambda v: "/".join(f"{x:g}" for x in v)
+    rows = []
+    for f, s in MO.FAMILIES.items():
+        if f == MO.HELD_OUT:
+            cells = ["40 in one week, 20 in the others", "55 / 15", "70 / 10"]
+        elif f == "F1":
+            cells = [pct(s["only"]), "–", "–"]
+        else:
+            cells = [pct(s["mild"]), pct(s["strong"]), pct(s["extreme"])]
+        rows.append([E(f), E(m["family_names"][f])] + cells + [", ".join(map(str, m["example_92"][f]))])
+    rows.append(["F11", E(m["family_names"]["F11"]), "Dirichlet, alpha " + ", ".join(f"{a:g}" for a in m["alphas"]),
+                 "", "", "drawn"])
+    fam = html_table(["Family", "Shape", "Mild, %", "Strong, %", "Extreme, %", "Lots per week at 92%"], rows)
+    sz, lt = m["sizes"], m["loads_train"]
+    sets = html_table(["Set", "Months", "What is in it", "Used for"], [
+        ["Training", "a fresh stream", f"loads {lt[0]}–{lt[-1]}% in steps of 2 × families F1–F9 and F11 × 5 disruption "
+                                       "types", "learning"],
+        ["Validation", str(sz["val"]), "10 loads × 12 shapes, disruptions in turn", "choosing which agent to keep"],
+        ["T1", str(sz["T1"]), "the 11 test patterns × 6 disruptions, fresh seeds", "the main test (gate G1)"],
+        ["T1-old", str(sz["T1-old"]), "the same with the seeds of Steps 0b–0f", "continuity, reported apart"],
+        ["T2", str(sz["T2"]), f"loads {', '.join(map(str, m['loads_t2']))}% × F1–F9 strong × 5 disruptions",
+         "loads between the training levels"],
+        ["T3", str(sz["T3"]), "the single spike × 5 loads × 5 disruptions", "a shape never trained on"],
+        ["T4", str(sz["T4"]), f"loads {' and '.join(map(str, m['loads_t4']))}% × F1–F9 strong", "outside the training range"]])
+    return f"""
+<h3>The months it trains and is tested on</h3>
+<p>Every month has a <strong>load</strong>, its orders as a share of what the fab can make ({m['cap_week']} lots a week,
+{m['cap_month']} a month), and a <strong>shape</strong>, how those orders split over the four weeks. The eleven test
+patterns all sit at 342 lots, about 92%; the agent trains across {len(lt)} loads from {lt[0]}% to {lt[-1]}%, so it
+learns to run a half-empty fab, a full one and an overloaded one. Each month also gets one disruption (none,
+implant breakdowns, litho outages, an order change, orders pulled in) and a one-week warm-up at its own load, capped at
+capacity.</p>
+<div class="scroll">{fam}</div>
+<p>The single spike (F10) is never trained on, and random training shapes near it are drawn again; no training month
+equals one of the eleven test patterns. Seeds never overlap between sets. Checked by gates M1–M9, including ten new
+months from 25% to 125% load replayed exactly in the reference simulator.</p>
+<div class="scroll">{sets}</div>"""
+
+
+def baselines_html(d) -> str:
+    """Stage 1: the yardsticks on the test months (baselines_report, from the logged runs)."""
+    a = d.get("baselines")
+    if not a:
+        return """
+<h3>Baselines: what the agent has to beat</h3>
+<p>Running on the GPU (pre-registered, plan §3.5.15): for every test month, the best fixed rule chosen in advance,
+the best fixed rule chosen with hindsight, and the rolling teacher.</p>"""
+    f = lambda x, n=2: "–" if x is None else f"{x:,.{n}f}"
+    def pct(v, key):
+        if v["n_lp"] == 0 or v[key] is None:
+            return "pending"
+        return f(v[key]) + ("" if v["n_lp"] == v["n"] else f" ({v['n_lp']} of {v['n']} months so far)")
+    rows = [[k, str(v["n"]), f(v["F"], 0), f(v["HF"], 0), f(v["T"], 0), pct(v, "gain_T_pct"), pct(v, "gain_HF_pct"),
+             f"{v['T_beats_F']} / {v['n']}"] for k, v in a["by_set"].items()]
+    tbl = html_table(["Set", "Months", "Fixed rule F, $", "Hindsight rule, $", "Teacher, $", "Teacher − F, % of LP",
+                      "Hindsight − F, % of LP", "Teacher beats F"], rows, num_cols=(1, 2, 3, 4, 5, 6))
+    p = a["predictions"]
+    prow = []
+    if "BL1" in p:
+        prow.append(["BL1: on T1 the teacher beats F on average", f"${f(p['BL1']['teacher'])} against ${f(p['BL1']['F'])}",
+                     "held" if p["BL1"]["held"] else "wrong"])
+    for k, text, a_, b_ in (("BL2", "BL2: on T2 the teacher gains more at 35–55% load than at 85–105%", "low", "high"),
+                            ("BL3", "BL3: the hindsight rule gains more on order changes than on breakdowns", "Q", "D")):
+        if k in p:
+            v = p[k]
+            prow.append([text, (f"{f(v[a_], 3)}% against {f(v[b_], 3)}% of LP" if v["complete"] else
+                                f"waiting for LP bounds ({v['n_have']} of {v['n_need']} months)"),
+                         "pending" if v["held"] is None else ("held" if v["held"] else "wrong")])
+    c = a.get("controls") or {}
+    ctl = ("all three controls passed" if c.get("pass") else "a control FAILED") if c else "controls pending"
+    reading = ""
+    t2 = {float(k.split("@")[1]): v for k, v in a["by_load"].items() if k.startswith("T2@")}
+    cnd = a["by_cond"]
+    if a["missing_lp"] == 0 and t2 and "none" in cnd:
+        names = {"none": "months without a disruption", "D1": "implant breakdowns", "D2": "litho outages",
+                 "Q1": "an order change", "Q2": "orders pulled in a week"}
+        lo_u, hi_u = min(t2), max(t2, key=lambda u: t2[u]["gain_T_pct"])
+        top = max(cnd, key=lambda k: cnd[k]["gain_T_pct"])
+        wins = sum(v["T_beats_F"] for v in a["by_set"].values())
+        # sets whose months all lack a disruption have hindsight == F by construction (T4): left out of the comparison
+        cmp_ = {k: v for k, v in a["by_set"].items() if v["gain_HF_pct"] != 0}
+        above = [k for k, v in cmp_.items() if v["gain_T_pct"] > v["gain_HF_pct"]]
+        below = [k for k, v in cmp_.items() if v["gain_T_pct"] < v["gain_HF_pct"]]
+        bl2 = p.get("BL2", {}).get("held")
+        and_ = lambda xs: (", ".join(xs[:-1]) + " and " + xs[-1]) if len(xs) > 1 else "".join(xs)
+        seq =[t2[u]["gain_T_pct"] for u in sorted(t2) if u <= hi_u]
+        steady = all(x <= y for x, y in zip(seq, seq[1:]))
+        dips = [f"{u:g}%" for u, x, y in zip(sorted(t2)[1:], seq, seq[1:]) if y < x]
+        reading = f"""
+<p><strong>What it shows.</strong> The teacher beats F in {wins} of {a['n']} test months. On T2 its gain rises with
+load, from {f(t2[lo_u]['gain_T_pct'])}% of the LP bound at {lo_u:g}% load to {f(t2[hi_u]['gain_T_pct'])}% at
+{hi_u:g}%{'' if steady else ' (not steadily: it dips at ' + ' and '.join(dips) + ')'}: re-planning pays most when the
+fab is busy{', the opposite of what BL2 expected' if bl2 is False else ''}.
+It gains most with {names[top]} ({f(cnd[top]['gain_T_pct'])}%) and least in {names['none']}
+({f(cnd['none']['gain_T_pct'])}%). On average it beats even the hindsight rule on {and_(above)} and trails it on
+{and_(below)}. The agent learns from this teacher; gate G1 asks it to beat F while deciding in under 50 ms,
+where the teacher scores all 768 choices at every decision.</p>"""
+    return f"""
+<h3>Baselines: what the agent has to beat</h3>
+<p>Pre-registered (plan §3.5.15) and run on the GPU: for every test month, <strong>F</strong>, the best of the 768
+fixed rules chosen on the month's known orders; the <strong>hindsight rule</strong>, the best fixed rule chosen after
+the month is known (a yardstick no method could reach); and the <strong>teacher</strong>, which re-scores all 768 choices
+at every shift and after every event, without foresight. Run <code>{E(a['bl_run'])}</code> ({E(a['status'])}; {ctl});
+LP bounds {('run <code>' + E(a['lp_run']) + '</code>') if a['lp_run'] else 'still being computed'}.</p>
+<div class="scroll">{tbl}</div>
+<div class="scroll">{html_table(["Prediction", "Measured", "Verdict"], prow)}</div>{reading}"""
+
+
+def training_html(d) -> str:
+    return """
+<h3>How the training runs</h3>
+<ol>
+ <li><strong>Teacher logging.</strong> The teacher runs on a few thousand training months and records, at every
+ decision, what the agent sees and its score for all 768 choices.</li>
+ <li><strong>Imitation (warm start).</strong> A small network learns to rank the choices as the teacher scores them:
+ one answer per setting, five settings, 23 outputs.</li>
+ <li><strong>Reinforcement learning (PPO).</strong> Thousands of training months at once on the GPU, a decision at
+ every shift and after every event, paid the exact profit each decision earns; checked on the validation months as it
+ goes; three training seeds.</li>
+ <li><strong>Evaluation.</strong> Once, on the test months: T1 decides gate G1; T2 to T4 show other loads, a new shape
+ and loads outside training.</li>
+</ol>
+<p>The simulator, the observations, the network and the rewards run inside one compiled GPU loop: the speed test below
+showed that stopping in Python at every breakdown makes the environment many times slower (46 times in one run;
+the environment's speed varies between runs, while the bare simulator's is steady).</p>"""
+
+
+def speed_html(d) -> str:
+    """Simulator speed by batch size on the GPU, the PC's CPU and the Mac (register 5.25), drawn from the runs."""
+    s = d["env"]["speed"]
+    g, pc, mac = s["gpu"], s["pc"], s["mac"]
+    W, left, right, top, bot = 900, 90, 700, 40, 330
+    lx = lambda b: left + np.log10(b) / 5 * (right - left)
+    ly = lambda v: bot - (np.log10(v) + 2) / 4 * (bot - top)
+    out = [svg_open(W, bot + 50, "Simulator speed by batch size on the GPU, the PC's processor and the Mac, log scales")]
+    for v, lab in ((0.01, "0.01"), (0.1, "0.1"), (1, "1"), (10, "10"), (100, "100")):
+        out.append(f'<line x1="{left}" y1="{ly(v):.1f}" x2="{right}" y2="{ly(v):.1f}" class="grid"/>'
+                   f'<text x="{left - 8}" y="{ly(v) + 4:.1f}" class="t-r t-xs t-mut">{lab}</text>')
+    for b in (1, 10, 100, 1000, 10000, 100000):
+        out.append(f'<text x="{lx(b):.1f}" y="{bot + 18}" class="t-c t-xs t-mut">{b:,}</text>')
+    series = [("GPU (RTX 4080)", g, "var(--s1)", 1), ("Mac (M5 Pro CPU)", mac, "var(--ink-2)", 1),
+              ("PC processor", pc, "var(--ink-2)", 0.45)]
+    for name, ser, col, op in series:
+        bs = sorted(ser)
+        pts = " ".join(f"{lx(b):.1f},{ly(ser[b] / 1e6):.1f}" for b in bs)
+        out.append(f'<polyline points="{pts}" style="stroke:{col};stroke-width:2.2;fill:none;opacity:{op}"/>')
+        for b in bs:
+            out.append(f'<circle cx="{lx(b):.1f}" cy="{ly(ser[b] / 1e6):.1f}" r="4" style="fill:{col};opacity:{op}"'
+                       f'{tip(f"{name}, {b:,} fabs: {ser[b] / 1e6:.2f} million fab-ticks/s")}/>')
+        out.append(f'<text x="{lx(bs[-1]) + 10:.1f}" y="{ly(ser[bs[-1]] / 1e6) + 4:.1f}" class="t-s">{E(name)}</text>')
+    gb, mb = max(g, key=g.get), max(mac, key=mac.get)
+    out.append(f'<text x="{lx(gb) - 8:.1f}" y="{ly(g[gb] / 1e6) - 10:.1f}" class="t-r t-xs">{g[gb] / 1e6:.1f} million at '
+               f'{gb:,} fabs, {g[gb] / mac[gb]:.0f}× the Mac</text>')
+    out.append(f'<text x="{(left + right) / 2}" y="{bot + 40}" class="t-c t-xs t-mut">fabs simulated at once (log scale); '
+               f'million fab-ticks per second (log scale)</text></svg>')
+    dec = s["dec"]
+    dtab = html_table(["Choices scored in one decision", "GPU", "PC processor", "Mac"], [
+        [n, f"{dec[k]['gpu']:.2f} s", f"{dec[k]['pc']:.2f} s", f"{dec[k]['mac']:.2f} s"]
+        for k, n in (("RD", "all 768"), ("R", "release settings, 64"), ("D", "dispatch settings, 12"))], num_cols=(1, 2, 3))
+    R = s["runs"]
+    return f"""
+<h3>Compute: the Mac and the GPU</h3>
+{figure("".join(out), f"The same benchmark on each machine, run alone (runs <code>{R['bench_gpu']}</code>, "
+        f"<code>{R['bench_cpu']}</code>, <code>{R['sweep']}</code>, <code>{R['mac_bench']}</code>). At its best the GPU "
+        f"runs {g[gb] / mac[mb]:.0f} times the Mac's best; with few fabs at once it is slower, and past about {gb:,} fabs "
+        "per call its speed halves.")}
+<div class="scroll">{dtab}</div>
+<p>Training is where the GPU wins; one decision over 768 choices is too few fabs for it to pull far ahead, and small
+one-off jobs stay on the Mac. The next gain comes from software, moving the whole agent loop onto the GPU, before any
+bigger card.</p>"""
 
 
 def agent_section(d) -> str:
@@ -992,7 +1176,8 @@ scalability dials test.</p>"""
         ["Fab", "Mini-Fab Tier 1: diffusion furnaces A and B (batching), implant C and D, litho E with "
                 f"{d['setup_min']}-minute step set-ups; six-step re-entrant route; 5-minute ticks; four weeks = "
                 f"{d['n_shifts']} shifts of {d['shift_h']:.0f} hours"],
-        ["Demand", "training draws patterns from a generator; the 11 named patterns are held out for testing"],
+        ["Demand", "load × shape months: 30–120% of capacity, 10 shape families at three strengths, the single "
+                   "spike held out of training; the 11 named patterns are never trained on (below)"],
         ["Disruptions", "implant breakdowns (Kempf: failure after 24–76 h of running, repair 6–8 h); litho outages "
                         "(about one a week, 4–12 h); an order quantity change; orders pulled in. One at a time, then "
                         "combined. Test seeds never used in training"],
@@ -1015,11 +1200,11 @@ scalability dials test.</p>"""
         ["B1", "2 / 2 / 1 (the Mini-Fab)", "as now"], ["B2", "4 / 4 / 2", "×2"], ["B4", "8 / 8 / 4", "×4"],
         ["B8 (stretch)", "16 / 16 / 8", "×8"]])
     gates = html_table(["Gate", "When", "Passes if", "If it fails"], [
-        ["G1, proof of concept", "about Jan 3", "on held-out patterns with fresh disruptions the agent beats the fixed "
+        ["G1, proof of concept", "about Jan 7 (planned Jan 3)", "on held-out patterns with fresh disruptions the agent beats the fixed "
          "rule; reaches at least 80% of the sampled-future gain under machine failures; keeps regret per decision "
          "under a set bar; decides in under 50 ms; holds over 3 training seeds",
          "a measurement paper without the agent (the ladder of methods and the release-plan result)"],
-        ["G2, dial A", "about Jan 10", "at A2 the agent keeps a set share of enumeration's gain while enumeration's "
+        ["G2, dial A", "after G1, dates set then", "at A2 the agent keeps a set share of enumeration's gain while enumeration's "
          f"reaction time passes CP-SAT's {cp_min:.0f} minutes", "report the crossover only if one exists"],
         ["G3, dial B build", "about Jan 17", "the 2× fab is exact against the reference simulator and the generalised "
          "CP-SAT model passes its checks", "the paper is parts 1 and 2; dial B is future work"]])
@@ -1039,7 +1224,8 @@ scalability dials test.</p>"""
          "rule-only runs are baselines"]])
     return f"""
 <section id="agent"><h2><span class="num">9</span>The reactive agent: plan for the journal paper</h2>
-<p class="eyebrow">Direction set 2026-11-30 · framing and schedule set 2026-12-06 · environment built 2026-12-09; agent not yet trained</p>
+<p class="eyebrow">Direction set 2026-11-30 · framing set 2026-12-06 · environment built 2026-12-09 · demand per fab,
+training and test months and the GPU machine 2026-12-19 · baselines measured; agent not yet trained</p>
 <p>The claim: <strong>an agent trained offline in the exact tensorised fab reacts to every change in the factory at
 once</strong>, because the work of weighing the options was done in training. Enumeration (scoring every rule in the
 simulator) and CP-SAT have to recompute after every change. On the Mini-Fab, where both can be run, they are the
@@ -1052,6 +1238,10 @@ and the agent still can. Training is paid once, offline.</p>
 <h3>The architecture</h3>
 {diagram_agent(d)}
 {env_section(d)}
+{months_html(d)}
+{baselines_html(d)}
+{training_html(d)}
+{speed_html(d)}
 <h3>What the tensorised simulator makes possible</h3>
 <div class="card-row">{card_html}</div>
 <h3>The experiment: disruption and response</h3>
