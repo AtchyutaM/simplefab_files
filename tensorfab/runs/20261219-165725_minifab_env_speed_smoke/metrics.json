@@ -1,0 +1,35 @@
+{
+  "rows": [
+    {
+      "B": 256,
+      "timing": "shift",
+      "prep_s": 0.7,
+      "cold_s": 2.14,
+      "warm_s": 1.31,
+      "steps": 56,
+      "decisions": 14336,
+      "fab_ticks_per_s": 1580341,
+      "observe_share": 0.016,
+      "ms_per_step": 23.33
+    },
+    {
+      "B": 256,
+      "timing": "shift+events",
+      "prep_s": 0.7,
+      "cold_s": 4.89,
+      "warm_s": 4.45,
+      "steps": 1405,
+      "decisions": 15802,
+      "fab_ticks_per_s": 463567,
+      "observe_share": 0.099,
+      "ms_per_step": 3.17
+    }
+  ],
+  "ticks_per_month": 8064,
+  "load": {
+    "load_mean": 3.26,
+    "load_max": 3.37,
+    "samples": 3,
+    "cpus": 18
+  }
+}

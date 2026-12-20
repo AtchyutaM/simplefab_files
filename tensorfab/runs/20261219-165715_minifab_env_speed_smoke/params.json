@@ -1,0 +1,10 @@
+{
+  "batches": [
+    256
+  ],
+  "timings": [
+    "shift",
+    "shift+events"
+  ],
+  "smoke": true
+}

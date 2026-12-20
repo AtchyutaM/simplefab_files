@@ -139,6 +139,7 @@ NOT_RESULTS = {
     "20261206-005408_minifab_step0b_smoke": "agent Step 0b timing smoke test on UNIFORM (not a test pattern), one "
                                             "scenario each of D1, D2, Q1 (after the gate; plumbing and timing)",
     "20261209-234617_minifab_env_gate": "quick variant of the environment gates (fewer cases), before the full run",
+    "20261219-165725_minifab_env_speed_smoke": "environment speed test, smoke on the Mac (256 fabs, both timings), plumbing before the PC run",
     "20261219-164045_minifab_months_gate": "quick variant of the months gates (fewer draws, 4 rows in M9), before the "
                                            "full run `20261219-164102`; its M9 label overstated the conditions covered",
     "20261209-234715_minifab_env_gate": "full environment gates, superseded by `20261209-235017`, which adds the check "

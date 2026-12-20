@@ -1,0 +1,7 @@
+=== run 20261219-165725_minifab_env_speed_smoke ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"batches": [256], "timings": ["shift", "shift+events"], "smoke": true}
+  B=   256  shift         warm    1.31 s  cold    2.14 s  steps     56     1,580,341 fab-ticks/s  observe 2%  23.33 ms/step
+  B=   256  shift+events  warm    4.45 s  cold    4.89 s  steps  1,405       463,567 fab-ticks/s  observe 10%  3.17 ms/step
+>>> env speed: shift peak 1,580,341 fab-ticks/s at B=256 (56 steps/month); shift+events peak 463,567 fab-ticks/s at B=256 (1,405 steps/month)
+=== done in 14.1s ===
