@@ -1,0 +1,13 @@
+=== run 20261220-092949_minifab_a2_grid_probe ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"months": 200, "smoke": false, "prereg": "publication_plan.md \u00a73.5.17", "seed": 20261221, "n": 200, "L_CAND": [1, 2, 4, 5, 10, 35, 49], "N_CAND": [3, 4, 5, 8, 10, 21, 30, 48], "QTY": [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "stop_mean": 5.0, "stop_band": 20.0}
+  (1) A0 tables: 200 months in 618 s
+  (2)+(3) gate and quota tables: 12 dispatch groups in 798 s
+  P1 fine-grid table on A0's grids == A0 table: largest difference $0.0e+00
+  P2 quota-off table == A0 table: largest difference $0.0e+00
+    best addition lookahead=10: mean +$12.74, bands 30-48% +$0.00, 50-68% +$0.00, 70-88% +$30.26, 90-108% +$17.33, 110-120% +$16.89  -> ADD
+    best addition lookahead=4: mean +$5.88, bands 30-48% +$0.00, 50-68% +$20.93, 70-88% +$2.45, 90-108% +$2.86, 110-120% +$0.00  -> ADD
+    best addition lookahead=2: mean +$2.06, bands 30-48% +$0.00, 50-68% +$2.74, 70-88% +$5.90, 90-108% +$0.00, 110-120% +$0.00  -> stop
+  quota: mean gain over the best gate alone $60.35; best quota 10 in 2.5% of months -> grid stays 0-10
+>>> A2 grid probe: 200 training months; controls pass; look-ahead [None, 0, 3, 4, 7, 10, 14, 21, 28, 42]; WIP cap [None, 6, 9, 12, 15, 18, 24, 36]; quota grid 0-10
+=== done in 1416.9s ===

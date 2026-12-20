@@ -102,6 +102,7 @@ MONTHS_FULL_RUNS: Dict[str, str] = {"gates": "20261219-164114_minifab_gates",   
                                     "months_gate": "20261219-165335_minifab_months_gate"}      # its months sub-run
 BASELINES_RUN: Optional[str] = "20261219-174215_minifab_baselines"   # stage 1 baselines, 855 test months (PC GPU)
 LP_BOUNDS_RUN: Optional[str] = "20261219-174324_minifab_lp_bounds"   # LP bounds of the test months' profiles (Mac)
+A2_PROBE_RUN: Optional[str] = "20261220-092949_minifab_a2_grid_probe"   # A2's release settings probe (Mac, plan §3.5.17)
 # the PC's runs pulled with the baselines (14a14ca)
 PC3_RUNS: Dict[str, str] = {"months_gate_gpu": "20261219-165435_minifab_months_gate",
                             "env_speed_1": "20261219-170048_minifab_env_speed",      # interrupted on request; rows in log
@@ -149,6 +150,8 @@ NOT_RESULTS = {
     "20261209-234617_minifab_env_gate": "quick variant of the environment gates (fewer cases), before the full run",
     "20261219-165715_minifab_env_speed_smoke": "environment speed test smoke on the Mac that crashed at start-up (a "
                                                "wrong load-monitor call), no data; re-run as `20261219-165725`",
+    "20261220-092919_minifab_a2_grid_probe_smoke": "A2 grid probe smoke on the Mac (2 training months), plumbing before the "
+                                                   "registered probe; seen before it ran (disclosed in plan §3.5.17)",
     "20261219-171913_minifab_baselines_smoke": "baselines smoke on the Mac (one month per set, 3 replays), plumbing before the PC run; its "
                                           "numbers were seen before the baseline pre-registration was approved",
     "20261219-170432_minifab_baselines_gate": "quick variant of the batched-baseline gates (one month in B3 and B5), "
@@ -2019,7 +2022,9 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_months()}
 
-{sec_baselines()}"""
+{sec_baselines()}
+
+{sec_a2_grid()}"""
 
 
 def sec_ro() -> str:
@@ -2676,6 +2681,53 @@ the agent-environment speed test (run 1 stopped on request during the large even
 {table(['Run', 'Fabs', 'Decisions', 'Warm month, s', 'Python stops', 'Fab-ticks/s', 'Observe share'], sp)}"""
 
 
+def sec_a2_grid() -> str:
+    """A2's release settings: which look-ahead and WIP-cap values A2 adds, and release quotas (plan §3.5.17)."""
+    head = """### 5.28 A2's release settings: a design probe on training months (rule written first, plan §3.5.17)
+
+**Question:** the agent is built with A2's heads from the start (plan §3.5.16, revised with the user 2026-12-20), so
+A2's release settings must be fixed first. Which look-ahead and WIP-cap values beyond A0's pay at the training loads
+(30–120%), and how do release quotas do? **Rule**, written before the run: greedy forward selection from A0's grids
+over the candidates (look-ahead 1, 2, 4, 5, 10, 35, 49 shifts; WIP cap 3, 4, 5, 8, 10, 21, 30, 48 lots), stopping when
+the best addition raises the mean best profit by less than $5 a month and by less than $20 in every load band; release
+quantity off + 0–10, extended to 12 if the best quota sits at 10 in more than 5% of months. A 2-month smoke run was
+seen first (disclosed in the plan). **Changed:** nothing in the simulator; `a2_grid_probe.py`. **Fixed:** 200 training
+months (seed 20261221; no validation or test month), known orders, no disruptions, whole-month fixed rules, the
+month's best A0 dispatch held fixed in the gate and quota tables; Mac."""
+    m = (metrics(A2_PROBE_RUN) if A2_PROBE_RUN else None) or {}
+    if not m.get("selection"):
+        return head + "\n\n**Result:** running."
+    c, s, q, e = m["controls"], m["selection"], m["quota"], m["edges"]
+    bands = [b["band"] for b in q["by_band"]]
+    steps = [[f"{st['candidates'][0]['setting']} = {st['candidates'][0]['value']}",
+              money(st["candidates"][0]["mean_gain"], 2),
+              " / ".join(money(x, 1) for x in st["candidates"][0]["band_gain"]),
+              "added" if st["added"] else "stop"] for st in s["steps"]]
+    qrows = [[b["band"], b["n"], money(b["mean_gain"], 1), pct(b["share_gain_over_1"])] for b in q["by_band"]]
+    counts = ", ".join(f"{'off' if k == 'None' else k}: {v}" for k, v in q["best_q_counts"].items() if v)
+    fmt = lambda xs: ", ".join("off" if x is None else str(x) for x in xs)
+    return head + f"""
+
+**Controls:** the fine gate table on A0's grids equals the A0 table (largest difference
+${c['P1_gate_grid_vs_A0']:.1e}); the quota table with the quota off equals the A0 table (${c['P2_quota_off_vs_A0']:.1e})
+— {'pass' if c['pass'] else '**FAIL**'}.
+
+**Selection** (each step's best addition; band gains in the order {', '.join(bands)}):
+
+{table(['Best addition', 'Mean gain a month', 'Gain by load band', 'Rule'], steps)}
+
+**Result:** look-ahead {fmt(s['lookahead'])} shifts; WIP cap {fmt(s['wip_cap'])} lots; what the unselected candidates
+would still add: {money(s['gap_to_full_mean'], 2)} a month on average. Release quantity: the best quota is 10 in
+{pct(q['share_best_q_10'])} of months, so the grid {'extends to 12' if q['extend_to_12'] else 'stays off + 0–10'}.
+
+**Quotas (reported, not part of the rule):** the best rule with a quota against the best gate alone, same dispatch:
+
+{table(['Load band', 'Months', 'Mean gain', 'Months gaining > $1'], qrows)}
+
+Best quota per month: {counts}. Edges of the fine grid: best look-ahead 49 in {pct(e['lookahead_at_49'])} of months,
+WIP cap 48 in {pct(e['wip_cap_at_48'])}, WIP cap 3 in {pct(e['wip_cap_at_3'])}."""
+
+
 def sec_rq() -> str:
     """Phase RQ: the rule dispatches, a release plan sets lots per shift; steps 1-2 (build, slope check)."""
     gq, gf = metrics(RQ_GATES_RUN), metrics(RQ_FULL_GATES_RUN)
@@ -3084,7 +3136,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set())
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

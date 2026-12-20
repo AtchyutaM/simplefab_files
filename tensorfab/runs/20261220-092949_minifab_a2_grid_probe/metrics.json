@@ -1,0 +1,6142 @@
+{
+  "rows": [
+    {
+      "u": 110.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 1883465404,
+      "weekly": [
+        154,
+        51,
+        51,
+        153
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 19469.414999999997,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 19469.414999999997,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 19902.979499999998,
+      "quota_off_profit": 19469.414999999997
+    },
+    {
+      "u": 100.0,
+      "family": "F6",
+      "setting": "mild",
+      "seed": 137271991,
+      "weekly": [
+        74,
+        112,
+        74,
+        112
+      ],
+      "band": "90-108%",
+      "A0_best": 413,
+      "A0_profit": 20860.481333333333,
+      "fine_best": [
+        4,
+        18
+      ],
+      "fine_profit": 20896.654333333336,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 20860.481333333333,
+      "quota_off_profit": 20860.481333333333
+    },
+    {
+      "u": 36.0,
+      "family": "F8",
+      "setting": "mild",
+      "seed": 1641325719,
+      "weekly": [
+        27,
+        40,
+        40,
+        27
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 7635.9045,
+      "fine_best": [
+        0,
+        5
+      ],
+      "fine_profit": 7637.1635,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 7635.9045,
+      "quota_off_profit": 7635.9045
+    },
+    {
+      "u": 60.0,
+      "family": "F11",
+      "setting": "alpha=0.5",
+      "seed": 1141396944,
+      "weekly": [
+        6,
+        1,
+        210,
+        6
+      ],
+      "band": "50-68%",
+      "A0_best": 488,
+      "A0_profit": 11394.688,
+      "fine_best": [
+        21,
+        null
+      ],
+      "fine_profit": 11394.688,
+      "quota_best": [
+        21,
+        null,
+        7
+      ],
+      "quota_profit": 11425.732333333333,
+      "quota_off_profit": 11394.688
+    },
+    {
+      "u": 80.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 126245305,
+      "weekly": [
+        110,
+        89,
+        60,
+        39
+      ],
+      "band": "70-88%",
+      "A0_best": 332,
+      "A0_profit": 16577.965,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 16577.965,
+      "quota_best": [
+        0,
+        15,
+        null
+      ],
+      "quota_profit": 16577.965,
+      "quota_off_profit": 16577.965
+    },
+    {
+      "u": 106.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 752619201,
+      "weekly": [
+        118,
+        106,
+        91,
+        79
+      ],
+      "band": "90-108%",
+      "A0_best": 645,
+      "A0_profit": 20187.335,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 20187.335,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 20670.1795,
+      "quota_off_profit": 20187.335
+    },
+    {
+      "u": 90.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 1818888861,
+      "weekly": [
+        124,
+        100,
+        67,
+        44
+      ],
+      "band": "90-108%",
+      "A0_best": 205,
+      "A0_profit": 17693.6905,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 17693.6905,
+      "quota_best": [
+        0,
+        18,
+        null
+      ],
+      "quota_profit": 17693.6905,
+      "quota_off_profit": 17693.6905
+    },
+    {
+      "u": 84.0,
+      "family": "F7",
+      "setting": "strong",
+      "seed": 545961840,
+      "weekly": [
+        117,
+        39,
+        117,
+        39
+      ],
+      "band": "70-88%",
+      "A0_best": 213,
+      "A0_profit": 17153.162333333334,
+      "fine_best": [
+        4,
+        18
+      ],
+      "fine_profit": 17199.183666666668,
+      "quota_best": [
+        3,
+        18,
+        null
+      ],
+      "quota_profit": 17153.162333333334,
+      "quota_off_profit": 17153.162333333334
+    },
+    {
+      "u": 66.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 1684721039,
+      "weekly": [
+        92,
+        31,
+        31,
+        92
+      ],
+      "band": "50-68%",
+      "A0_best": 212,
+      "A0_profit": 13870.709,
+      "fine_best": [
+        2,
+        null
+      ],
+      "fine_profit": 13879.002,
+      "quota_best": [
+        3,
+        15,
+        9
+      ],
+      "quota_profit": 13871.641,
+      "quota_off_profit": 13870.709
+    },
+    {
+      "u": 30.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 530017188,
+      "weekly": [
+        22,
+        26,
+        30,
+        34
+      ],
+      "band": "30-48%",
+      "A0_best": 585,
+      "A0_profit": 6393.656999999999,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 6393.656999999999,
+      "quota_best": [
+        0,
+        6,
+        4
+      ],
+      "quota_profit": 6393.709,
+      "quota_off_profit": 6393.656999999999
+    },
+    {
+      "u": 50.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 273258735,
+      "weekly": [
+        56,
+        37,
+        37,
+        56
+      ],
+      "band": "50-68%",
+      "A0_best": 10,
+      "A0_profit": 10584.471,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 10586.244999999999,
+      "quota_best": [
+        0,
+        9,
+        4
+      ],
+      "quota_profit": 10585.383999999998,
+      "quota_off_profit": 10584.471
+    },
+    {
+      "u": 46.0,
+      "family": "F4",
+      "setting": "strong",
+      "seed": 803617165,
+      "weekly": [
+        22,
+        21,
+        64,
+        64
+      ],
+      "band": "30-48%",
+      "A0_best": 75,
+      "A0_profit": 9735.778499999999,
+      "fine_best": [
+        0,
+        10
+      ],
+      "fine_profit": 9738.801,
+      "quota_best": [
+        0,
+        12,
+        3
+      ],
+      "quota_profit": 9736.4825,
+      "quota_off_profit": 9735.778499999999
+    },
+    {
+      "u": 120.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1199405935,
+      "weekly": [
+        112,
+        112,
+        111,
+        111
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 19491.935,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 19491.935,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 19972.479499999998,
+      "quota_off_profit": 19491.935
+    },
+    {
+      "u": 118.0,
+      "family": "F2",
+      "setting": "strong",
+      "seed": 464439558,
+      "weekly": [
+        57,
+        88,
+        132,
+        162
+      ],
+      "band": "110-120%",
+      "A0_best": 583,
+      "A0_profit": 21106.617000000002,
+      "fine_best": [
+        10,
+        36
+      ],
+      "fine_profit": 21107.031,
+      "quota_best": [
+        null,
+        36,
+        null
+      ],
+      "quota_profit": 21106.617000000002,
+      "quota_off_profit": 21106.617000000002
+    },
+    {
+      "u": 54.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 1002444846,
+      "weekly": [
+        61,
+        40,
+        40,
+        60
+      ],
+      "band": "50-68%",
+      "A0_best": 11,
+      "A0_profit": 11431.377,
+      "fine_best": [
+        1,
+        8
+      ],
+      "fine_profit": 11437.179,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 11433.426,
+      "quota_off_profit": 11431.377
+    },
+    {
+      "u": 64.0,
+      "family": "F7",
+      "setting": "mild",
+      "seed": 807644357,
+      "weekly": [
+        71,
+        48,
+        71,
+        48
+      ],
+      "band": "50-68%",
+      "A0_best": 75,
+      "A0_profit": 13499.8835,
+      "fine_best": [
+        1,
+        10
+      ],
+      "fine_profit": 13501.314499999999,
+      "quota_best": [
+        0,
+        12,
+        null
+      ],
+      "quota_profit": 13499.8835,
+      "quota_off_profit": 13499.8835
+    },
+    {
+      "u": 100.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 1945378488,
+      "weekly": [
+        186,
+        111,
+        56,
+        19
+      ],
+      "band": "90-108%",
+      "A0_best": 653,
+      "A0_profit": 8595.3345,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 8595.3345,
+      "quota_best": [
+        0,
+        18,
+        null
+      ],
+      "quota_profit": 8595.3345,
+      "quota_off_profit": 8595.3345
+    },
+    {
+      "u": 50.0,
+      "family": "F2",
+      "setting": "strong",
+      "seed": 2004197927,
+      "weekly": [
+        24,
+        37,
+        56,
+        69
+      ],
+      "band": "50-68%",
+      "A0_best": 75,
+      "A0_profit": 10580.3805,
+      "fine_best": [
+        0,
+        10
+      ],
+      "fine_profit": 10583.842499999999,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 10580.6355,
+      "quota_off_profit": 10580.3805
+    },
+    {
+      "u": 38.0,
+      "family": "F2",
+      "setting": "extreme",
+      "seed": 1778616445,
+      "weekly": [
+        7,
+        21,
+        42,
+        71
+      ],
+      "band": "30-48%",
+      "A0_best": 11,
+      "A0_profit": 8022.674499999999,
+      "fine_best": [
+        1,
+        10
+      ],
+      "fine_profit": 8025.5025,
+      "quota_best": [
+        0,
+        12,
+        null
+      ],
+      "quota_profit": 8022.674499999999,
+      "quota_off_profit": 8022.674499999999
+    },
+    {
+      "u": 58.0,
+      "family": "F7",
+      "setting": "strong",
+      "seed": 537992331,
+      "weekly": [
+        81,
+        27,
+        81,
+        27
+      ],
+      "band": "50-68%",
+      "A0_best": 12,
+      "A0_profit": 12269.1085,
+      "fine_best": [
+        1,
+        15
+      ],
+      "fine_profit": 12269.4875,
+      "quota_best": [
+        0,
+        15,
+        7
+      ],
+      "quota_profit": 12269.1145,
+      "quota_off_profit": 12269.1085
+    },
+    {
+      "u": 100.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 2011271159,
+      "weekly": [
+        112,
+        74,
+        74,
+        112
+      ],
+      "band": "90-108%",
+      "A0_best": 222,
+      "A0_profit": 20792.976,
+      "fine_best": [
+        4,
+        null
+      ],
+      "fine_profit": 20832.0145,
+      "quota_best": [
+        7,
+        24,
+        7
+      ],
+      "quota_profit": 20792.998499999998,
+      "quota_off_profit": 20792.976
+    },
+    {
+      "u": 86.0,
+      "family": "F5",
+      "setting": "strong",
+      "seed": 292098104,
+      "weekly": [
+        120,
+        120,
+        40,
+        40
+      ],
+      "band": "70-88%",
+      "A0_best": 332,
+      "A0_profit": 16269.2445,
+      "fine_best": [
+        1,
+        15
+      ],
+      "fine_profit": 16269.408000000001,
+      "quota_best": [
+        0,
+        15,
+        null
+      ],
+      "quota_profit": 16269.2445,
+      "quota_off_profit": 16269.2445
+    },
+    {
+      "u": 38.0,
+      "family": "F7",
+      "setting": "strong",
+      "seed": 556378165,
+      "weekly": [
+        53,
+        18,
+        53,
+        17
+      ],
+      "band": "30-48%",
+      "A0_best": 10,
+      "A0_profit": 8025.7935,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 8029.957999999999,
+      "quota_best": [
+        0,
+        9,
+        4
+      ],
+      "quota_profit": 8025.987999999999,
+      "quota_off_profit": 8025.7935
+    },
+    {
+      "u": 84.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 1576064894,
+      "weekly": [
+        94,
+        62,
+        62,
+        94
+      ],
+      "band": "70-88%",
+      "A0_best": 211,
+      "A0_profit": 17567.40566666667,
+      "fine_best": [
+        1,
+        18
+      ],
+      "fine_profit": 17581.563,
+      "quota_best": [
+        3,
+        12,
+        8
+      ],
+      "quota_profit": 17567.548166666667,
+      "quota_off_profit": 17567.40566666667
+    },
+    {
+      "u": 36.0,
+      "family": "F6",
+      "setting": "strong",
+      "seed": 614842794,
+      "weekly": [
+        17,
+        50,
+        17,
+        50
+      ],
+      "band": "30-48%",
+      "A0_best": 10,
+      "A0_profit": 7631.647999999999,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 7636.2155,
+      "quota_best": [
+        0,
+        9,
+        3
+      ],
+      "quota_profit": 7631.753999999999,
+      "quota_off_profit": 7631.647999999999
+    },
+    {
+      "u": 68.0,
+      "family": "F2",
+      "setting": "extreme",
+      "seed": 1568224110,
+      "weekly": [
+        13,
+        38,
+        76,
+        126
+      ],
+      "band": "50-68%",
+      "A0_best": 479,
+      "A0_profit": 13855.537666666667,
+      "fine_best": [
+        5,
+        48
+      ],
+      "fine_profit": 13986.6015,
+      "quota_best": [
+        7,
+        36,
+        null
+      ],
+      "quota_profit": 13855.537666666667,
+      "quota_off_profit": 13855.537666666667
+    },
+    {
+      "u": 112.0,
+      "family": "F8",
+      "setting": "mild",
+      "seed": 170282814,
+      "weekly": [
+        84,
+        125,
+        125,
+        83
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 19996.468333333334,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 19996.468333333334,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 20513.7895,
+      "quota_off_profit": 19996.468333333334
+    },
+    {
+      "u": 68.0,
+      "family": "F4",
+      "setting": "extreme",
+      "seed": 1787818749,
+      "weekly": [
+        13,
+        12,
+        114,
+        114
+      ],
+      "band": "50-68%",
+      "A0_best": 669,
+      "A0_profit": 13967.606833333333,
+      "fine_best": [
+        7,
+        18
+      ],
+      "fine_profit": 13967.606833333333,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 13967.606833333333,
+      "quota_off_profit": 13967.606833333333
+    },
+    {
+      "u": 54.0,
+      "family": "F6",
+      "setting": "extreme",
+      "seed": 415293179,
+      "weekly": [
+        10,
+        91,
+        10,
+        90
+      ],
+      "band": "50-68%",
+      "A0_best": 83,
+      "A0_profit": 11386.145166666665,
+      "fine_best": [
+        3,
+        12
+      ],
+      "fine_profit": 11386.145166666665,
+      "quota_best": [
+        3,
+        12,
+        null
+      ],
+      "quota_profit": 11386.145166666665,
+      "quota_off_profit": 11386.145166666665
+    },
+    {
+      "u": 114.0,
+      "family": "F7",
+      "setting": "strong",
+      "seed": 1938577659,
+      "weekly": [
+        159,
+        53,
+        159,
+        53
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 15314.935000000001,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 15314.935000000001,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 15887.479499999998,
+      "quota_off_profit": 15314.935000000001
+    },
+    {
+      "u": 86.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 1743355699,
+      "weekly": [
+        118,
+        96,
+        64,
+        42
+      ],
+      "band": "70-88%",
+      "A0_best": 340,
+      "A0_profit": 17404.797833333334,
+      "fine_best": [
+        2,
+        15
+      ],
+      "fine_profit": 17406.993833333334,
+      "quota_best": [
+        3,
+        15,
+        null
+      ],
+      "quota_profit": 17404.797833333334,
+      "quota_off_profit": 17404.797833333334
+    },
+    {
+      "u": 70.0,
+      "family": "F7",
+      "setting": "strong",
+      "seed": 345420743,
+      "weekly": [
+        98,
+        33,
+        97,
+        32
+      ],
+      "band": "70-88%",
+      "A0_best": 208,
+      "A0_profit": 14643.498333333333,
+      "fine_best": [
+        2,
+        18
+      ],
+      "fine_profit": 14660.5585,
+      "quota_best": [
+        3,
+        null,
+        null
+      ],
+      "quota_profit": 14643.498333333333,
+      "quota_off_profit": 14643.498333333333
+    },
+    {
+      "u": 90.0,
+      "family": "F5",
+      "setting": "extreme",
+      "seed": 11399916,
+      "weekly": [
+        151,
+        151,
+        17,
+        16
+      ],
+      "band": "90-108%",
+      "A0_best": 332,
+      "A0_profit": 9660.453,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 9660.453,
+      "quota_best": [
+        0,
+        15,
+        null
+      ],
+      "quota_profit": 9660.453,
+      "quota_off_profit": 9660.453
+    },
+    {
+      "u": 108.0,
+      "family": "F5",
+      "setting": "mild",
+      "seed": 1764000952,
+      "weekly": [
+        121,
+        121,
+        80,
+        80
+      ],
+      "band": "90-108%",
+      "A0_best": 645,
+      "A0_profit": 19092.835,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 19092.835,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 19559.6295,
+      "quota_off_profit": 19092.835
+    },
+    {
+      "u": 112.0,
+      "family": "F4",
+      "setting": "extreme",
+      "seed": 616006834,
+      "weekly": [
+        21,
+        21,
+        188,
+        187
+      ],
+      "band": "110-120%",
+      "A0_best": 384,
+      "A0_profit": 18883.644833333336,
+      "fine_best": [
+        null,
+        null
+      ],
+      "fine_profit": 18883.644833333336,
+      "quota_best": [
+        null,
+        null,
+        8
+      ],
+      "quota_profit": 19065.581499999997,
+      "quota_off_profit": 18883.644833333336
+    },
+    {
+      "u": 74.0,
+      "family": "F2",
+      "setting": "strong",
+      "seed": 1090108376,
+      "weekly": [
+        36,
+        55,
+        82,
+        102
+      ],
+      "band": "70-88%",
+      "A0_best": 20,
+      "A0_profit": 15490.368,
+      "fine_best": [
+        3,
+        15
+      ],
+      "fine_profit": 15490.368,
+      "quota_best": [
+        3,
+        15,
+        5
+      ],
+      "quota_profit": 15490.865500000002,
+      "quota_off_profit": 15490.368
+    },
+    {
+      "u": 104.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 1198555605,
+      "weekly": [
+        116,
+        105,
+        89,
+        77
+      ],
+      "band": "90-108%",
+      "A0_best": 653,
+      "A0_profit": 20611.1295,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 20611.1295,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 20837.236166666666,
+      "quota_off_profit": 20611.1295
+    },
+    {
+      "u": 52.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 262851385,
+      "weekly": [
+        58,
+        52,
+        44,
+        39
+      ],
+      "band": "50-68%",
+      "A0_best": 73,
+      "A0_profit": 10951.064999999999,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 10952.959499999999,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 10951.064999999999,
+      "quota_off_profit": 10951.064999999999
+    },
+    {
+      "u": 34.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 1761765568,
+      "weekly": [
+        57,
+        6,
+        6,
+        57
+      ],
+      "band": "30-48%",
+      "A0_best": 75,
+      "A0_profit": 7175.4545,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 7179.1895,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 7177.489,
+      "quota_off_profit": 7175.4545
+    },
+    {
+      "u": 114.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 429794396,
+      "weekly": [
+        191,
+        21,
+        21,
+        191
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 16100.035,
+      "fine_best": [
+        10,
+        18
+      ],
+      "fine_profit": 16342.411,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 16561.7795,
+      "quota_off_profit": 16100.035
+    },
+    {
+      "u": 56.0,
+      "family": "F6",
+      "setting": "mild",
+      "seed": 44016662,
+      "weekly": [
+        42,
+        62,
+        42,
+        62
+      ],
+      "band": "50-68%",
+      "A0_best": 11,
+      "A0_profit": 11804.591499999999,
+      "fine_best": [
+        1,
+        8
+      ],
+      "fine_profit": 11810.7035,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 11805.830999999998,
+      "quota_off_profit": 11804.591499999999
+    },
+    {
+      "u": 66.0,
+      "family": "F5",
+      "setting": "mild",
+      "seed": 1921127318,
+      "weekly": [
+        74,
+        74,
+        49,
+        49
+      ],
+      "band": "50-68%",
+      "A0_best": 75,
+      "A0_profit": 13927.4035,
+      "fine_best": [
+        0,
+        12
+      ],
+      "fine_profit": 13927.4035,
+      "quota_best": [
+        0,
+        12,
+        8
+      ],
+      "quota_profit": 13927.564999999999,
+      "quota_off_profit": 13927.4035
+    },
+    {
+      "u": 48.0,
+      "family": "F11",
+      "setting": "alpha=5",
+      "seed": 1363212518,
+      "weekly": [
+        45,
+        35,
+        61,
+        38
+      ],
+      "band": "30-48%",
+      "A0_best": 11,
+      "A0_profit": 10144.179499999998,
+      "fine_best": [
+        1,
+        8
+      ],
+      "fine_profit": 10149.902999999998,
+      "quota_best": [
+        0,
+        12,
+        5
+      ],
+      "quota_profit": 10145.2735,
+      "quota_off_profit": 10144.179499999998
+    },
+    {
+      "u": 112.0,
+      "family": "F6",
+      "setting": "extreme",
+      "seed": 650268973,
+      "weekly": [
+        21,
+        188,
+        21,
+        187
+      ],
+      "band": "110-120%",
+      "A0_best": 384,
+      "A0_profit": 20188.314833333334,
+      "fine_best": [
+        null,
+        null
+      ],
+      "fine_profit": 20188.314833333334,
+      "quota_best": [
+        null,
+        null,
+        null
+      ],
+      "quota_profit": 20188.314833333334,
+      "quota_off_profit": 20188.314833333334
+    },
+    {
+      "u": 62.0,
+      "family": "F11",
+      "setting": "alpha=1",
+      "seed": 1288506754,
+      "weekly": [
+        42,
+        12,
+        60,
+        117
+      ],
+      "band": "50-68%",
+      "A0_best": 479,
+      "A0_profit": 12609.692833333333,
+      "fine_best": [
+        4,
+        24
+      ],
+      "fine_profit": 12895.7445,
+      "quota_best": [
+        7,
+        null,
+        4
+      ],
+      "quota_profit": 12727.538,
+      "quota_off_profit": 12609.692833333333
+    },
+    {
+      "u": 56.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 54724449,
+      "weekly": [
+        104,
+        62,
+        31,
+        11
+      ],
+      "band": "50-68%",
+      "A0_best": 331,
+      "A0_profit": 11711.168,
+      "fine_best": [
+        1,
+        12
+      ],
+      "fine_profit": 11718.367999999999,
+      "quota_best": [
+        0,
+        12,
+        null
+      ],
+      "quota_profit": 11711.168,
+      "quota_off_profit": 11711.168
+    },
+    {
+      "u": 42.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 126258921,
+      "weekly": [
+        59,
+        20,
+        19,
+        58
+      ],
+      "band": "30-48%",
+      "A0_best": 11,
+      "A0_profit": 8879.711,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 8884.636,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 8881.4735,
+      "quota_off_profit": 8879.711
+    },
+    {
+      "u": 64.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 854100676,
+      "weekly": [
+        71,
+        48,
+        48,
+        71
+      ],
+      "band": "50-68%",
+      "A0_best": 75,
+      "A0_profit": 13499.8835,
+      "fine_best": [
+        1,
+        10
+      ],
+      "fine_profit": 13501.4605,
+      "quota_best": [
+        0,
+        12,
+        null
+      ],
+      "quota_profit": 13499.8835,
+      "quota_off_profit": 13499.8835
+    },
+    {
+      "u": 34.0,
+      "family": "F7",
+      "setting": "strong",
+      "seed": 198238069,
+      "weekly": [
+        47,
+        16,
+        47,
+        16
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 7181.73,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 7181.73,
+      "quota_best": [
+        0,
+        6,
+        4
+      ],
+      "quota_profit": 7181.991,
+      "quota_off_profit": 7181.73
+    },
+    {
+      "u": 50.0,
+      "family": "F4",
+      "setting": "strong",
+      "seed": 1779002773,
+      "weekly": [
+        23,
+        23,
+        70,
+        70
+      ],
+      "band": "50-68%",
+      "A0_best": 11,
+      "A0_profit": 10580.697499999998,
+      "fine_best": [
+        0,
+        10
+      ],
+      "fine_profit": 10584.002499999999,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 10581.196,
+      "quota_off_profit": 10580.697499999998
+    },
+    {
+      "u": 98.0,
+      "family": "F6",
+      "setting": "strong",
+      "seed": 1819366084,
+      "weekly": [
+        46,
+        137,
+        45,
+        137
+      ],
+      "band": "90-108%",
+      "A0_best": 733,
+      "A0_profit": 20175.017666666667,
+      "fine_best": [
+        7,
+        18
+      ],
+      "fine_profit": 20175.017666666667,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 20175.017666666667,
+      "quota_off_profit": 20175.017666666667
+    },
+    {
+      "u": 92.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 2127784112,
+      "weekly": [
+        86,
+        86,
+        85,
+        85
+      ],
+      "band": "90-108%",
+      "A0_best": 147,
+      "A0_profit": 19321.576333333334,
+      "fine_best": [
+        1,
+        12
+      ],
+      "fine_profit": 19324.417,
+      "quota_best": [
+        3,
+        null,
+        6
+      ],
+      "quota_profit": 19324.513333333332,
+      "quota_off_profit": 19321.576333333334
+    },
+    {
+      "u": 76.0,
+      "family": "F6",
+      "setting": "extreme",
+      "seed": 1600614692,
+      "weekly": [
+        14,
+        128,
+        14,
+        127
+      ],
+      "band": "70-88%",
+      "A0_best": 477,
+      "A0_profit": 15609.251666666667,
+      "fine_best": [
+        7,
+        18
+      ],
+      "fine_profit": 15609.251666666667,
+      "quota_best": [
+        7,
+        null,
+        5
+      ],
+      "quota_profit": 15690.1865,
+      "quota_off_profit": 15609.251666666667
+    },
+    {
+      "u": 60.0,
+      "family": "F11",
+      "setting": "alpha=2",
+      "seed": 926344809,
+      "weekly": [
+        105,
+        59,
+        40,
+        19
+      ],
+      "band": "50-68%",
+      "A0_best": 661,
+      "A0_profit": 12545.835333333333,
+      "fine_best": [
+        2,
+        18
+      ],
+      "fine_profit": 12549.572,
+      "quota_best": [
+        3,
+        18,
+        null
+      ],
+      "quota_profit": 12545.835333333333,
+      "quota_off_profit": 12545.835333333333
+    },
+    {
+      "u": 106.0,
+      "family": "F6",
+      "setting": "extreme",
+      "seed": 2005186679,
+      "weekly": [
+        20,
+        177,
+        20,
+        177
+      ],
+      "band": "90-108%",
+      "A0_best": 384,
+      "A0_profit": 20650.471500000003,
+      "fine_best": [
+        null,
+        null
+      ],
+      "fine_profit": 20650.471500000003,
+      "quota_best": [
+        null,
+        null,
+        8
+      ],
+      "quota_profit": 20677.0715,
+      "quota_off_profit": 20650.471500000003
+    },
+    {
+      "u": 86.0,
+      "family": "F6",
+      "setting": "mild",
+      "seed": 805323909,
+      "weekly": [
+        64,
+        96,
+        64,
+        96
+      ],
+      "band": "70-88%",
+      "A0_best": 147,
+      "A0_profit": 18070.101833333334,
+      "fine_best": [
+        3,
+        12
+      ],
+      "fine_profit": 18070.101833333334,
+      "quota_best": [
+        3,
+        12,
+        7
+      ],
+      "quota_profit": 18070.572333333334,
+      "quota_off_profit": 18070.101833333334
+    },
+    {
+      "u": 34.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 472480326,
+      "weekly": [
+        38,
+        34,
+        29,
+        25
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 7181.88,
+      "fine_best": [
+        1,
+        4
+      ],
+      "fine_profit": 7184.026,
+      "quota_best": [
+        0,
+        6,
+        4
+      ],
+      "quota_profit": 7182.001,
+      "quota_off_profit": 7181.88
+    },
+    {
+      "u": 42.0,
+      "family": "F6",
+      "setting": "mild",
+      "seed": 15651028,
+      "weekly": [
+        31,
+        47,
+        31,
+        47
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 8887.6565,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 8887.6565,
+      "quota_best": [
+        0,
+        6,
+        5
+      ],
+      "quota_profit": 8888.016,
+      "quota_off_profit": 8887.6565
+    },
+    {
+      "u": 60.0,
+      "family": "F2",
+      "setting": "strong",
+      "seed": 1923275886,
+      "weekly": [
+        29,
+        45,
+        67,
+        82
+      ],
+      "band": "50-68%",
+      "A0_best": 12,
+      "A0_profit": 12639.011999999999,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 12639.011999999999,
+      "quota_best": [
+        0,
+        15,
+        4
+      ],
+      "quota_profit": 12639.874,
+      "quota_off_profit": 12639.011999999999
+    },
+    {
+      "u": 112.0,
+      "family": "F2",
+      "setting": "extreme",
+      "seed": 634837870,
+      "weekly": [
+        21,
+        63,
+        125,
+        208
+      ],
+      "band": "110-120%",
+      "A0_best": 680,
+      "A0_profit": 19932.755833333333,
+      "fine_best": [
+        21,
+        null
+      ],
+      "fine_profit": 19932.755833333333,
+      "quota_best": [
+        null,
+        null,
+        8
+      ],
+      "quota_profit": 20017.713,
+      "quota_off_profit": 19932.755833333333
+    },
+    {
+      "u": 110.0,
+      "family": "F6",
+      "setting": "extreme",
+      "seed": 433916418,
+      "weekly": [
+        21,
+        184,
+        20,
+        184
+      ],
+      "band": "110-120%",
+      "A0_best": 384,
+      "A0_profit": 20463.448166666665,
+      "fine_best": [
+        null,
+        null
+      ],
+      "fine_profit": 20463.448166666665,
+      "quota_best": [
+        null,
+        null,
+        null
+      ],
+      "quota_profit": 20463.448166666665,
+      "quota_off_profit": 20463.448166666665
+    },
+    {
+      "u": 78.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 173430864,
+      "weekly": [
+        145,
+        87,
+        44,
+        14
+      ],
+      "band": "70-88%",
+      "A0_best": 661,
+      "A0_profit": 13885.618666666669,
+      "fine_best": [
+        2,
+        18
+      ],
+      "fine_profit": 13894.341,
+      "quota_best": [
+        3,
+        18,
+        null
+      ],
+      "quota_profit": 13885.618666666669,
+      "quota_off_profit": 13885.618666666669
+    },
+    {
+      "u": 60.0,
+      "family": "F6",
+      "setting": "strong",
+      "seed": 1994575450,
+      "weekly": [
+        28,
+        84,
+        28,
+        83
+      ],
+      "band": "50-68%",
+      "A0_best": 12,
+      "A0_profit": 12639.0235,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 12643.335666666666,
+      "quota_best": [
+        0,
+        15,
+        4
+      ],
+      "quota_profit": 12640.127499999999,
+      "quota_off_profit": 12639.0235
+    },
+    {
+      "u": 106.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 814981745,
+      "weekly": [
+        177,
+        20,
+        20,
+        177
+      ],
+      "band": "90-108%",
+      "A0_best": 645,
+      "A0_profit": 17304.735,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 17304.735,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 17803.7595,
+      "quota_off_profit": 17304.735
+    },
+    {
+      "u": 34.0,
+      "family": "F4",
+      "setting": "strong",
+      "seed": 1058377172,
+      "weekly": [
+        16,
+        16,
+        47,
+        47
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 7182.127,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 7182.127,
+      "quota_best": [
+        0,
+        6,
+        3
+      ],
+      "quota_profit": 7182.128000000001,
+      "quota_off_profit": 7182.127
+    },
+    {
+      "u": 108.0,
+      "family": "F11",
+      "setting": "alpha=2",
+      "seed": 1516703712,
+      "weekly": [
+        132,
+        143,
+        43,
+        84
+      ],
+      "band": "90-108%",
+      "A0_best": 645,
+      "A0_profit": 16613.335,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 16613.335,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 17008.7795,
+      "quota_off_profit": 16613.335
+    },
+    {
+      "u": 78.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 456304691,
+      "weekly": [
+        87,
+        58,
+        58,
+        87
+      ],
+      "band": "70-88%",
+      "A0_best": 147,
+      "A0_profit": 16377.932,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 16412.230666666666,
+      "quota_best": [
+        3,
+        12,
+        7
+      ],
+      "quota_profit": 16380.109666666667,
+      "quota_off_profit": 16377.932
+    },
+    {
+      "u": 66.0,
+      "family": "F5",
+      "setting": "mild",
+      "seed": 1317016874,
+      "weekly": [
+        74,
+        74,
+        49,
+        49
+      ],
+      "band": "50-68%",
+      "A0_best": 75,
+      "A0_profit": 13927.4035,
+      "fine_best": [
+        0,
+        12
+      ],
+      "fine_profit": 13927.4035,
+      "quota_best": [
+        0,
+        12,
+        8
+      ],
+      "quota_profit": 13927.564999999999,
+      "quota_off_profit": 13927.4035
+    },
+    {
+      "u": 90.0,
+      "family": "F11",
+      "setting": "alpha=2",
+      "seed": 1064019040,
+      "weekly": [
+        139,
+        92,
+        70,
+        34
+      ],
+      "band": "90-108%",
+      "A0_best": 332,
+      "A0_profit": 16654.953,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 16654.953,
+      "quota_best": [
+        0,
+        15,
+        null
+      ],
+      "quota_profit": 16654.953,
+      "quota_off_profit": 16654.953
+    },
+    {
+      "u": 74.0,
+      "family": "F7",
+      "setting": "mild",
+      "seed": 348914584,
+      "weekly": [
+        83,
+        55,
+        82,
+        55
+      ],
+      "band": "70-88%",
+      "A0_best": 204,
+      "A0_profit": 15542.277499999998,
+      "fine_best": [
+        1,
+        12
+      ],
+      "fine_profit": 15550.1965,
+      "quota_best": [
+        0,
+        15,
+        7
+      ],
+      "quota_profit": 15542.3985,
+      "quota_off_profit": 15542.277499999998
+    },
+    {
+      "u": 90.0,
+      "family": "F11",
+      "setting": "alpha=5",
+      "seed": 1656330987,
+      "weekly": [
+        87,
+        101,
+        101,
+        46
+      ],
+      "band": "90-108%",
+      "A0_best": 477,
+      "A0_profit": 18849.313833333334,
+      "fine_best": [
+        4,
+        18
+      ],
+      "fine_profit": 18849.313833333334,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 18849.313833333334,
+      "quota_off_profit": 18849.313833333334
+    },
+    {
+      "u": 102.0,
+      "family": "F4",
+      "setting": "extreme",
+      "seed": 1310806857,
+      "weekly": [
+        19,
+        19,
+        171,
+        170
+      ],
+      "band": "90-108%",
+      "A0_best": 432,
+      "A0_profit": 18178.427833333335,
+      "fine_best": [
+        28,
+        null
+      ],
+      "fine_profit": 18178.427833333335,
+      "quota_best": [
+        28,
+        null,
+        8
+      ],
+      "quota_profit": 18353.297833333334,
+      "quota_off_profit": 18178.427833333335
+    },
+    {
+      "u": 88.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 970122015,
+      "weekly": [
+        147,
+        17,
+        16,
+        147
+      ],
+      "band": "70-88%",
+      "A0_best": 733,
+      "A0_profit": 15956.003333333334,
+      "fine_best": [
+        10,
+        18
+      ],
+      "fine_profit": 16269.011499999999,
+      "quota_best": [
+        7,
+        18,
+        8
+      ],
+      "quota_profit": 16021.7555,
+      "quota_off_profit": 15956.003333333334
+    },
+    {
+      "u": 104.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 890953792,
+      "weekly": [
+        145,
+        49,
+        48,
+        145
+      ],
+      "band": "90-108%",
+      "A0_best": 677,
+      "A0_profit": 19988.676166666668,
+      "fine_best": [
+        10,
+        21
+      ],
+      "fine_profit": 20079.439,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 20298.672833333334,
+      "quota_off_profit": 19988.676166666668
+    },
+    {
+      "u": 112.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 671705613,
+      "weekly": [
+        188,
+        21,
+        21,
+        187
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 16411.075,
+      "fine_best": [
+        10,
+        18
+      ],
+      "fine_profit": 16539.783666666666,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 16854.319499999998,
+      "quota_off_profit": 16411.075
+    },
+    {
+      "u": 90.0,
+      "family": "F4",
+      "setting": "strong",
+      "seed": 1429522789,
+      "weekly": [
+        42,
+        42,
+        126,
+        125
+      ],
+      "band": "90-108%",
+      "A0_best": 416,
+      "A0_profit": 17500.356666666667,
+      "fine_best": [
+        10,
+        30
+      ],
+      "fine_profit": 18002.656666666666,
+      "quota_best": [
+        14,
+        null,
+        7
+      ],
+      "quota_profit": 17668.446666666667,
+      "quota_off_profit": 17500.356666666667
+    },
+    {
+      "u": 42.0,
+      "family": "F8",
+      "setting": "strong",
+      "seed": 1364571629,
+      "weekly": [
+        20,
+        59,
+        58,
+        19
+      ],
+      "band": "30-48%",
+      "A0_best": 10,
+      "A0_profit": 8880.22,
+      "fine_best": [
+        1,
+        8
+      ],
+      "fine_profit": 8884.6065,
+      "quota_best": [
+        0,
+        9,
+        7
+      ],
+      "quota_profit": 8880.431,
+      "quota_off_profit": 8880.22
+    },
+    {
+      "u": 68.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 8798898,
+      "weekly": [
+        114,
+        13,
+        12,
+        114
+      ],
+      "band": "50-68%",
+      "A0_best": 221,
+      "A0_profit": 13827.323333333334,
+      "fine_best": [
+        4,
+        18
+      ],
+      "fine_profit": 14035.366,
+      "quota_best": [
+        7,
+        18,
+        8
+      ],
+      "quota_profit": 13827.437833333333,
+      "quota_off_profit": 13827.323333333334
+    },
+    {
+      "u": 50.0,
+      "family": "F4",
+      "setting": "mild",
+      "seed": 1486843246,
+      "weekly": [
+        37,
+        37,
+        56,
+        56
+      ],
+      "band": "50-68%",
+      "A0_best": 10,
+      "A0_profit": 10584.5945,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 10586.2825,
+      "quota_best": [
+        0,
+        9,
+        4
+      ],
+      "quota_profit": 10584.902999999998,
+      "quota_off_profit": 10584.5945
+    },
+    {
+      "u": 106.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 1258495171,
+      "weekly": [
+        177,
+        20,
+        20,
+        177
+      ],
+      "band": "90-108%",
+      "A0_best": 645,
+      "A0_profit": 17304.735,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 17304.735,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 17803.7595,
+      "quota_off_profit": 17304.735
+    },
+    {
+      "u": 72.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 2086442276,
+      "weekly": [
+        99,
+        80,
+        54,
+        35
+      ],
+      "band": "70-88%",
+      "A0_best": 339,
+      "A0_profit": 15162.776833333333,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 15187.456333333332,
+      "quota_best": [
+        3,
+        12,
+        null
+      ],
+      "quota_profit": 15162.776833333333,
+      "quota_off_profit": 15162.776833333333
+    },
+    {
+      "u": 42.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1217255701,
+      "weekly": [
+        39,
+        39,
+        39,
+        39
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 8887.591999999999,
+      "fine_best": [
+        0,
+        5
+      ],
+      "fine_profit": 8889.487,
+      "quota_best": [
+        0,
+        6,
+        5
+      ],
+      "quota_profit": 8888.0235,
+      "quota_off_profit": 8887.591999999999
+    },
+    {
+      "u": 32.0,
+      "family": "F5",
+      "setting": "extreme",
+      "seed": 1492412665,
+      "weekly": [
+        54,
+        53,
+        6,
+        6
+      ],
+      "band": "30-48%",
+      "A0_best": 10,
+      "A0_profit": 6813.745,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 6817.827,
+      "quota_best": [
+        0,
+        9,
+        4
+      ],
+      "quota_profit": 6814.447,
+      "quota_off_profit": 6813.745
+    },
+    {
+      "u": 100.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 2058000066,
+      "weekly": [
+        138,
+        112,
+        74,
+        48
+      ],
+      "band": "90-108%",
+      "A0_best": 653,
+      "A0_profit": 17475.2345,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 17475.2345,
+      "quota_best": [
+        0,
+        18,
+        null
+      ],
+      "quota_profit": 17475.2345,
+      "quota_off_profit": 17475.2345
+    },
+    {
+      "u": 72.0,
+      "family": "F2",
+      "setting": "strong",
+      "seed": 1668187385,
+      "weekly": [
+        35,
+        54,
+        80,
+        99
+      ],
+      "band": "70-88%",
+      "A0_best": 339,
+      "A0_profit": 15143.656833333334,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 15196.616833333333,
+      "quota_best": [
+        3,
+        12,
+        5
+      ],
+      "quota_profit": 15144.186833333333,
+      "quota_off_profit": 15143.656833333334
+    },
+    {
+      "u": 62.0,
+      "family": "F7",
+      "setting": "strong",
+      "seed": 1793310825,
+      "weekly": [
+        87,
+        29,
+        86,
+        29
+      ],
+      "band": "50-68%",
+      "A0_best": 205,
+      "A0_profit": 13039.636,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 13058.7665,
+      "quota_best": [
+        0,
+        18,
+        6
+      ],
+      "quota_profit": 13047.0895,
+      "quota_off_profit": 13039.636
+    },
+    {
+      "u": 106.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 162993277,
+      "weekly": [
+        146,
+        118,
+        79,
+        51
+      ],
+      "band": "90-108%",
+      "A0_best": 645,
+      "A0_profit": 15700.835,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 15700.835,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 16135.2795,
+      "quota_off_profit": 15700.835
+    },
+    {
+      "u": 50.0,
+      "family": "F6",
+      "setting": "mild",
+      "seed": 828185491,
+      "weekly": [
+        37,
+        56,
+        37,
+        56
+      ],
+      "band": "50-68%",
+      "A0_best": 10,
+      "A0_profit": 10584.5945,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 10586.2825,
+      "quota_best": [
+        0,
+        9,
+        4
+      ],
+      "quota_profit": 10584.902999999998,
+      "quota_off_profit": 10584.5945
+    },
+    {
+      "u": 50.0,
+      "family": "F11",
+      "setting": "alpha=5",
+      "seed": 1741432870,
+      "weekly": [
+        78,
+        19,
+        34,
+        55
+      ],
+      "band": "50-68%",
+      "A0_best": 75,
+      "A0_profit": 10578.947499999998,
+      "fine_best": [
+        1,
+        12
+      ],
+      "fine_profit": 10579.151999999998,
+      "quota_best": [
+        0,
+        12,
+        6
+      ],
+      "quota_profit": 10579.8905,
+      "quota_off_profit": 10578.947499999998
+    },
+    {
+      "u": 98.0,
+      "family": "F4",
+      "setting": "extreme",
+      "seed": 606535520,
+      "weekly": [
+        19,
+        18,
+        164,
+        164
+      ],
+      "band": "90-108%",
+      "A0_best": 488,
+      "A0_profit": 18553.017333333333,
+      "fine_best": [
+        21,
+        null
+      ],
+      "fine_profit": 18553.017333333333,
+      "quota_best": [
+        21,
+        null,
+        8
+      ],
+      "quota_profit": 18580.150333333335,
+      "quota_off_profit": 18553.017333333333
+    },
+    {
+      "u": 76.0,
+      "family": "F8",
+      "setting": "strong",
+      "seed": 1893079753,
+      "weekly": [
+        36,
+        106,
+        106,
+        35
+      ],
+      "band": "70-88%",
+      "A0_best": 213,
+      "A0_profit": 15818.825499999999,
+      "fine_best": [
+        4,
+        18
+      ],
+      "fine_profit": 15892.6855,
+      "quota_best": [
+        3,
+        18,
+        7
+      ],
+      "quota_profit": 15821.376,
+      "quota_off_profit": 15818.825499999999
+    },
+    {
+      "u": 68.0,
+      "family": "F11",
+      "setting": "alpha=2",
+      "seed": 1647424114,
+      "weekly": [
+        39,
+        24,
+        26,
+        164
+      ],
+      "band": "50-68%",
+      "A0_best": 672,
+      "A0_profit": 12876.724,
+      "fine_best": [
+        14,
+        null
+      ],
+      "fine_profit": 12876.724,
+      "quota_best": [
+        14,
+        null,
+        5
+      ],
+      "quota_profit": 13060.341,
+      "quota_off_profit": 12876.724
+    },
+    {
+      "u": 34.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 970122753,
+      "weekly": [
+        32,
+        32,
+        31,
+        31
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 7181.9485,
+      "fine_best": [
+        0,
+        4
+      ],
+      "fine_profit": 7184.243,
+      "quota_best": [
+        0,
+        6,
+        4
+      ],
+      "quota_profit": 7182.141,
+      "quota_off_profit": 7181.9485
+    },
+    {
+      "u": 116.0,
+      "family": "F11",
+      "setting": "alpha=5",
+      "seed": 1845439290,
+      "weekly": [
+        120,
+        128,
+        64,
+        120
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 19119.135,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 19119.135,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 19559.329499999996,
+      "quota_off_profit": 19119.135
+    },
+    {
+      "u": 42.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 2083701564,
+      "weekly": [
+        78,
+        47,
+        23,
+        8
+      ],
+      "band": "30-48%",
+      "A0_best": 75,
+      "A0_profit": 8878.0985,
+      "fine_best": [
+        0,
+        12
+      ],
+      "fine_profit": 8878.0985,
+      "quota_best": [
+        0,
+        12,
+        10
+      ],
+      "quota_profit": 8878.3465,
+      "quota_off_profit": 8878.0985
+    },
+    {
+      "u": 76.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 306393609,
+      "weekly": [
+        105,
+        85,
+        56,
+        37
+      ],
+      "band": "70-88%",
+      "A0_best": 205,
+      "A0_profit": 15886.428,
+      "fine_best": [
+        0,
+        21
+      ],
+      "fine_profit": 15916.923499999999,
+      "quota_best": [
+        0,
+        18,
+        null
+      ],
+      "quota_profit": 15886.428,
+      "quota_off_profit": 15886.428
+    },
+    {
+      "u": 30.0,
+      "family": "F6",
+      "setting": "extreme",
+      "seed": 1580876636,
+      "weekly": [
+        6,
+        50,
+        6,
+        50
+      ],
+      "band": "30-48%",
+      "A0_best": 521,
+      "A0_profit": 6389.8859999999995,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 6390.173999999999,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 6389.8859999999995,
+      "quota_off_profit": 6389.8859999999995
+    },
+    {
+      "u": 56.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 1382862443,
+      "weekly": [
+        62,
+        56,
+        48,
+        42
+      ],
+      "band": "50-68%",
+      "A0_best": 10,
+      "A0_profit": 11808.959499999999,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 11810.591,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 11809.942,
+      "quota_off_profit": 11808.959499999999
+    },
+    {
+      "u": 40.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 1621179985,
+      "weekly": [
+        30,
+        34,
+        40,
+        45
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 8457.31,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 8457.31,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 8457.31,
+      "quota_off_profit": 8457.31
+    },
+    {
+      "u": 40.0,
+      "family": "F2",
+      "setting": "extreme",
+      "seed": 1813785307,
+      "weekly": [
+        7,
+        22,
+        45,
+        75
+      ],
+      "band": "30-48%",
+      "A0_best": 75,
+      "A0_profit": 8448.9625,
+      "fine_best": [
+        0,
+        12
+      ],
+      "fine_profit": 8448.9625,
+      "quota_best": [
+        0,
+        12,
+        null
+      ],
+      "quota_profit": 8448.9625,
+      "quota_off_profit": 8448.9625
+    },
+    {
+      "u": 50.0,
+      "family": "F7",
+      "setting": "extreme",
+      "seed": 808191317,
+      "weekly": [
+        84,
+        9,
+        84,
+        9
+      ],
+      "band": "50-68%",
+      "A0_best": 12,
+      "A0_profit": 10568.1295,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 10568.1295,
+      "quota_best": [
+        0,
+        15,
+        7
+      ],
+      "quota_profit": 10574.853,
+      "quota_off_profit": 10568.1295
+    },
+    {
+      "u": 42.0,
+      "family": "F8",
+      "setting": "extreme",
+      "seed": 1497467922,
+      "weekly": [
+        8,
+        70,
+        70,
+        8
+      ],
+      "band": "30-48%",
+      "A0_best": 75,
+      "A0_profit": 8880.016,
+      "fine_best": [
+        0,
+        10
+      ],
+      "fine_profit": 8882.297999999999,
+      "quota_best": [
+        0,
+        12,
+        null
+      ],
+      "quota_profit": 8880.016,
+      "quota_off_profit": 8880.016
+    },
+    {
+      "u": 36.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 217141226,
+      "weekly": [
+        60,
+        7,
+        7,
+        60
+      ],
+      "band": "30-48%",
+      "A0_best": 11,
+      "A0_profit": 7629.6865,
+      "fine_best": [
+        1,
+        8
+      ],
+      "fine_profit": 7632.83,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 7631.486999999999,
+      "quota_off_profit": 7629.6865
+    },
+    {
+      "u": 38.0,
+      "family": "F5",
+      "setting": "mild",
+      "seed": 974252138,
+      "weekly": [
+        43,
+        42,
+        28,
+        28
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 8030.299499999999,
+      "fine_best": [
+        1,
+        5
+      ],
+      "fine_profit": 8031.768499999999,
+      "quota_best": [
+        0,
+        6,
+        4
+      ],
+      "quota_profit": 8030.3634999999995,
+      "quota_off_profit": 8030.299499999999
+    },
+    {
+      "u": 76.0,
+      "family": "F4",
+      "setting": "mild",
+      "seed": 266159340,
+      "weekly": [
+        57,
+        56,
+        85,
+        85
+      ],
+      "band": "70-88%",
+      "A0_best": 461,
+      "A0_profit": 15959.5445,
+      "fine_best": [
+        2,
+        15
+      ],
+      "fine_profit": 15979.6095,
+      "quota_best": [
+        0,
+        18,
+        5
+      ],
+      "quota_profit": 15966.958,
+      "quota_off_profit": 15959.5445
+    },
+    {
+      "u": 56.0,
+      "family": "F4",
+      "setting": "extreme",
+      "seed": 1065826035,
+      "weekly": [
+        10,
+        10,
+        94,
+        94
+      ],
+      "band": "50-68%",
+      "A0_best": 339,
+      "A0_profit": 11752.712333333333,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 11795.085666666666,
+      "quota_best": [
+        3,
+        12,
+        null
+      ],
+      "quota_profit": 11752.712333333333,
+      "quota_off_profit": 11752.712333333333
+    },
+    {
+      "u": 72.0,
+      "family": "F6",
+      "setting": "mild",
+      "seed": 798141828,
+      "weekly": [
+        54,
+        80,
+        54,
+        80
+      ],
+      "band": "70-88%",
+      "A0_best": 12,
+      "A0_profit": 15195.781500000001,
+      "fine_best": [
+        2,
+        10
+      ],
+      "fine_profit": 15202.314166666667,
+      "quota_best": [
+        0,
+        15,
+        5
+      ],
+      "quota_profit": 15196.011999999999,
+      "quota_off_profit": 15195.781500000001
+    },
+    {
+      "u": 112.0,
+      "family": "F11",
+      "setting": "alpha=1",
+      "seed": 1016527020,
+      "weekly": [
+        164,
+        148,
+        55,
+        50
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 8310.935000000001,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 8310.935000000001,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 8727.8295,
+      "quota_off_profit": 8310.935000000001
+    },
+    {
+      "u": 96.0,
+      "family": "F7",
+      "setting": "mild",
+      "seed": 1496683644,
+      "weekly": [
+        107,
+        72,
+        107,
+        71
+      ],
+      "band": "90-108%",
+      "A0_best": 597,
+      "A0_profit": 19996.703999999998,
+      "fine_best": [
+        3,
+        18
+      ],
+      "fine_profit": 19996.703999999998,
+      "quota_best": [
+        3,
+        18,
+        9
+      ],
+      "quota_profit": 19996.792,
+      "quota_off_profit": 19996.703999999998
+    },
+    {
+      "u": 70.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 657173782,
+      "weekly": [
+        96,
+        78,
+        52,
+        34
+      ],
+      "band": "70-88%",
+      "A0_best": 140,
+      "A0_profit": 14687.4235,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 14687.4235,
+      "quota_best": [
+        0,
+        15,
+        null
+      ],
+      "quota_profit": 14687.4235,
+      "quota_off_profit": 14687.4235
+    },
+    {
+      "u": 70.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 1218453049,
+      "weekly": [
+        130,
+        78,
+        39,
+        13
+      ],
+      "band": "70-88%",
+      "A0_best": 332,
+      "A0_profit": 13652.373500000002,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 13652.373500000002,
+      "quota_best": [
+        0,
+        15,
+        null
+      ],
+      "quota_profit": 13652.373500000002,
+      "quota_off_profit": 13652.373500000002
+    },
+    {
+      "u": 30.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1512072115,
+      "weekly": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "band": "30-48%",
+      "A0_best": 585,
+      "A0_profit": 6393.673999999999,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 6393.673999999999,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 6393.673999999999,
+      "quota_off_profit": 6393.673999999999
+    },
+    {
+      "u": 50.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 587678063,
+      "weekly": [
+        47,
+        47,
+        46,
+        46
+      ],
+      "band": "50-68%",
+      "A0_best": 73,
+      "A0_profit": 10590.597,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 10590.597,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 10590.597,
+      "quota_off_profit": 10590.597
+    },
+    {
+      "u": 116.0,
+      "family": "F8",
+      "setting": "extreme",
+      "seed": 260125697,
+      "weekly": [
+        22,
+        194,
+        194,
+        22
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 12615.775000000001,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 12615.775000000001,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 13116.449499999999,
+      "quota_off_profit": 12615.775000000001
+    },
+    {
+      "u": 72.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 51382922,
+      "weekly": [
+        80,
+        72,
+        62,
+        54
+      ],
+      "band": "70-88%",
+      "A0_best": 266,
+      "A0_profit": 15192.448499999999,
+      "fine_best": [
+        1,
+        9
+      ],
+      "fine_profit": 15206.8485,
+      "quota_best": [
+        0,
+        9,
+        null
+      ],
+      "quota_profit": 15192.448499999999,
+      "quota_off_profit": 15192.448499999999
+    },
+    {
+      "u": 36.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 983205044,
+      "weekly": [
+        50,
+        40,
+        27,
+        17
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 7635.9825,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 7635.9825,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 7635.9825,
+      "quota_off_profit": 7635.9825
+    },
+    {
+      "u": 70.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 2001291676,
+      "weekly": [
+        52,
+        60,
+        70,
+        78
+      ],
+      "band": "70-88%",
+      "A0_best": 12,
+      "A0_profit": 14707.139,
+      "fine_best": [
+        1,
+        12
+      ],
+      "fine_profit": 14718.096000000001,
+      "quota_best": [
+        0,
+        15,
+        5
+      ],
+      "quota_profit": 14707.304,
+      "quota_off_profit": 14707.139
+    },
+    {
+      "u": 60.0,
+      "family": "F4",
+      "setting": "strong",
+      "seed": 800452597,
+      "weekly": [
+        28,
+        28,
+        84,
+        83
+      ],
+      "band": "50-68%",
+      "A0_best": 12,
+      "A0_profit": 12639.0235,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 12639.0235,
+      "quota_best": [
+        0,
+        15,
+        4
+      ],
+      "quota_profit": 12639.5455,
+      "quota_off_profit": 12639.0235
+    },
+    {
+      "u": 116.0,
+      "family": "F7",
+      "setting": "mild",
+      "seed": 1785203708,
+      "weekly": [
+        130,
+        86,
+        130,
+        86
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 18667.135,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 18667.135,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 19106.1295,
+      "quota_off_profit": 18667.135
+    },
+    {
+      "u": 86.0,
+      "family": "F4",
+      "setting": "mild",
+      "seed": 718089592,
+      "weekly": [
+        64,
+        64,
+        96,
+        96
+      ],
+      "band": "70-88%",
+      "A0_best": 20,
+      "A0_profit": 18054.946666666667,
+      "fine_best": [
+        3,
+        15
+      ],
+      "fine_profit": 18054.946666666667,
+      "quota_best": [
+        3,
+        15,
+        null
+      ],
+      "quota_profit": 18054.946666666667,
+      "quota_off_profit": 18054.946666666667
+    },
+    {
+      "u": 100.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1904718334,
+      "weekly": [
+        93,
+        93,
+        93,
+        93
+      ],
+      "band": "90-108%",
+      "A0_best": 222,
+      "A0_profit": 20988.982666666667,
+      "fine_best": [
+        4,
+        24
+      ],
+      "fine_profit": 20988.982666666667,
+      "quota_best": [
+        3,
+        null,
+        7
+      ],
+      "quota_profit": 20993.417,
+      "quota_off_profit": 20988.982666666667
+    },
+    {
+      "u": 78.0,
+      "family": "F11",
+      "setting": "alpha=0.5",
+      "seed": 579152742,
+      "weekly": [
+        0,
+        94,
+        20,
+        176
+      ],
+      "band": "70-88%",
+      "A0_best": 416,
+      "A0_profit": 14421.573166666669,
+      "fine_best": [
+        14,
+        null
+      ],
+      "fine_profit": 14421.573166666669,
+      "quota_best": [
+        14,
+        null,
+        10
+      ],
+      "quota_profit": 14442.895166666665,
+      "quota_off_profit": 14421.573166666669
+    },
+    {
+      "u": 94.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 102095306,
+      "weekly": [
+        175,
+        105,
+        53,
+        17
+      ],
+      "band": "90-108%",
+      "A0_best": 653,
+      "A0_profit": 10742.233999999999,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 10742.233999999999,
+      "quota_best": [
+        0,
+        18,
+        8
+      ],
+      "quota_profit": 10796.5005,
+      "quota_off_profit": 10742.233999999999
+    },
+    {
+      "u": 30.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 1190752333,
+      "weekly": [
+        22,
+        26,
+        30,
+        34
+      ],
+      "band": "30-48%",
+      "A0_best": 585,
+      "A0_profit": 6393.656999999999,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 6393.656999999999,
+      "quota_best": [
+        0,
+        6,
+        4
+      ],
+      "quota_profit": 6393.709,
+      "quota_off_profit": 6393.656999999999
+    },
+    {
+      "u": 62.0,
+      "family": "F7",
+      "setting": "mild",
+      "seed": 1575883152,
+      "weekly": [
+        70,
+        46,
+        69,
+        46
+      ],
+      "band": "50-68%",
+      "A0_best": 11,
+      "A0_profit": 13068.723,
+      "fine_best": [
+        0,
+        10
+      ],
+      "fine_profit": 13073.158000000001,
+      "quota_best": [
+        0,
+        12,
+        null
+      ],
+      "quota_profit": 13068.723,
+      "quota_off_profit": 13068.723
+    },
+    {
+      "u": 84.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 1251428747,
+      "weekly": [
+        62,
+        72,
+        84,
+        94
+      ],
+      "band": "70-88%",
+      "A0_best": 147,
+      "A0_profit": 17564.8345,
+      "fine_best": [
+        2,
+        15
+      ],
+      "fine_profit": 17600.29766666667,
+      "quota_best": [
+        3,
+        12,
+        6
+      ],
+      "quota_profit": 17565.315,
+      "quota_off_profit": 17564.8345
+    },
+    {
+      "u": 58.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 815455306,
+      "weekly": [
+        54,
+        54,
+        54,
+        54
+      ],
+      "band": "50-68%",
+      "A0_best": 10,
+      "A0_profit": 12279.703,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 12288.449,
+      "quota_best": [
+        3,
+        6,
+        5
+      ],
+      "quota_profit": 12281.600166666667,
+      "quota_off_profit": 12279.703
+    },
+    {
+      "u": 98.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 1587719377,
+      "weekly": [
+        135,
+        110,
+        73,
+        47
+      ],
+      "band": "90-108%",
+      "A0_best": 717,
+      "A0_profit": 17527.95,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 17527.95,
+      "quota_best": [
+        0,
+        18,
+        8
+      ],
+      "quota_profit": 17545.266,
+      "quota_off_profit": 17527.95
+    },
+    {
+      "u": 82.0,
+      "family": "F8",
+      "setting": "mild",
+      "seed": 1329676931,
+      "weekly": [
+        61,
+        92,
+        91,
+        61
+      ],
+      "band": "70-88%",
+      "A0_best": 147,
+      "A0_profit": 17239.9575,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 17248.37616666667,
+      "quota_best": [
+        3,
+        12,
+        6
+      ],
+      "quota_profit": 17240.353,
+      "quota_off_profit": 17239.9575
+    },
+    {
+      "u": 74.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 1756517439,
+      "weekly": [
+        83,
+        55,
+        55,
+        82
+      ],
+      "band": "70-88%",
+      "A0_best": 204,
+      "A0_profit": 15542.277499999998,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 15542.277499999998,
+      "quota_best": [
+        0,
+        15,
+        7
+      ],
+      "quota_profit": 15542.3985,
+      "quota_off_profit": 15542.277499999998
+    },
+    {
+      "u": 58.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1738368355,
+      "weekly": [
+        54,
+        54,
+        54,
+        54
+      ],
+      "band": "50-68%",
+      "A0_best": 10,
+      "A0_profit": 12279.703,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 12288.449,
+      "quota_best": [
+        3,
+        6,
+        5
+      ],
+      "quota_profit": 12281.600166666667,
+      "quota_off_profit": 12279.703
+    },
+    {
+      "u": 76.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1969288611,
+      "weekly": [
+        71,
+        71,
+        71,
+        70
+      ],
+      "band": "70-88%",
+      "A0_best": 75,
+      "A0_profit": 16021.141,
+      "fine_best": [
+        0,
+        12
+      ],
+      "fine_profit": 16021.141,
+      "quota_best": [
+        3,
+        null,
+        5
+      ],
+      "quota_profit": 16024.367833333334,
+      "quota_off_profit": 16021.141
+    },
+    {
+      "u": 84.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 568250531,
+      "weekly": [
+        78,
+        78,
+        78,
+        78
+      ],
+      "band": "70-88%",
+      "A0_best": 12,
+      "A0_profit": 17617.6075,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 17617.6075,
+      "quota_best": [
+        0,
+        15,
+        null
+      ],
+      "quota_profit": 17617.6075,
+      "quota_off_profit": 17617.6075
+    },
+    {
+      "u": 42.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 1472861950,
+      "weekly": [
+        59,
+        20,
+        19,
+        58
+      ],
+      "band": "30-48%",
+      "A0_best": 11,
+      "A0_profit": 8879.711,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 8884.636,
+      "quota_best": [
+        0,
+        12,
+        4
+      ],
+      "quota_profit": 8881.4735,
+      "quota_off_profit": 8879.711
+    },
+    {
+      "u": 88.0,
+      "family": "F6",
+      "setting": "strong",
+      "seed": 834131660,
+      "weekly": [
+        41,
+        123,
+        41,
+        122
+      ],
+      "band": "70-88%",
+      "A0_best": 540,
+      "A0_profit": 18082.417,
+      "fine_best": [
+        5,
+        21
+      ],
+      "fine_profit": 18226.136833333334,
+      "quota_best": [
+        7,
+        15,
+        null
+      ],
+      "quota_profit": 18082.417,
+      "quota_off_profit": 18082.417
+    },
+    {
+      "u": 32.0,
+      "family": "F11",
+      "setting": "alpha=0.5",
+      "seed": 1638959382,
+      "weekly": [
+        6,
+        10,
+        56,
+        47
+      ],
+      "band": "30-48%",
+      "A0_best": 10,
+      "A0_profit": 6787.218333333333,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 6788.327333333334,
+      "quota_best": [
+        0,
+        9,
+        null
+      ],
+      "quota_profit": 6787.218333333333,
+      "quota_off_profit": 6787.218333333333
+    },
+    {
+      "u": 90.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 2058873889,
+      "weekly": [
+        101,
+        67,
+        67,
+        100
+      ],
+      "band": "90-108%",
+      "A0_best": 149,
+      "A0_profit": 18854.2975,
+      "fine_best": [
+        3,
+        18
+      ],
+      "fine_profit": 18854.2975,
+      "quota_best": [
+        3,
+        15,
+        8
+      ],
+      "quota_profit": 18856.3275,
+      "quota_off_profit": 18854.2975
+    },
+    {
+      "u": 68.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 1420152166,
+      "weekly": [
+        76,
+        51,
+        50,
+        76
+      ],
+      "band": "50-68%",
+      "A0_best": 12,
+      "A0_profit": 14353.446,
+      "fine_best": [
+        1,
+        12
+      ],
+      "fine_profit": 14362.575,
+      "quota_best": [
+        0,
+        15,
+        5
+      ],
+      "quota_profit": 14356.276,
+      "quota_off_profit": 14353.446
+    },
+    {
+      "u": 76.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 511111146,
+      "weekly": [
+        106,
+        36,
+        35,
+        106
+      ],
+      "band": "70-88%",
+      "A0_best": 213,
+      "A0_profit": 15869.507333333333,
+      "fine_best": [
+        3,
+        21
+      ],
+      "fine_profit": 15870.877666666667,
+      "quota_best": [
+        3,
+        18,
+        null
+      ],
+      "quota_profit": 15869.507333333333,
+      "quota_off_profit": 15869.507333333333
+    },
+    {
+      "u": 112.0,
+      "family": "F11",
+      "setting": "alpha=2",
+      "seed": 456877310,
+      "weekly": [
+        26,
+        108,
+        268,
+        15
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 13306.44166666667,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 13306.44166666667,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 13838.802833333331,
+      "quota_off_profit": 13306.44166666667
+    },
+    {
+      "u": 114.0,
+      "family": "F5",
+      "setting": "extreme",
+      "seed": 2100150456,
+      "weekly": [
+        191,
+        191,
+        21,
+        21
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": -4567.564999999999,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": -4567.564999999999,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": -4153.920500000004,
+      "quota_off_profit": -4567.564999999999
+    },
+    {
+      "u": 96.0,
+      "family": "F7",
+      "setting": "strong",
+      "seed": 1277646042,
+      "weekly": [
+        134,
+        45,
+        134,
+        44
+      ],
+      "band": "90-108%",
+      "A0_best": 413,
+      "A0_profit": 18686.495333333332,
+      "fine_best": [
+        4,
+        18
+      ],
+      "fine_profit": 18686.495333333332,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 18686.495333333332,
+      "quota_off_profit": 18686.495333333332
+    },
+    {
+      "u": 46.0,
+      "family": "F4",
+      "setting": "mild",
+      "seed": 82988811,
+      "weekly": [
+        34,
+        34,
+        52,
+        51
+      ],
+      "band": "30-48%",
+      "A0_best": 10,
+      "A0_profit": 9739.348499999998,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 9744.721,
+      "quota_best": [
+        0,
+        9,
+        3
+      ],
+      "quota_profit": 9740.0965,
+      "quota_off_profit": 9739.348499999998
+    },
+    {
+      "u": 88.0,
+      "family": "F7",
+      "setting": "extreme",
+      "seed": 766344483,
+      "weekly": [
+        147,
+        17,
+        147,
+        16
+      ],
+      "band": "70-88%",
+      "A0_best": 216,
+      "A0_profit": 16264.631166666666,
+      "fine_best": [
+        7,
+        null
+      ],
+      "fine_profit": 16264.631166666666,
+      "quota_best": [
+        7,
+        null,
+        null
+      ],
+      "quota_profit": 16264.631166666666,
+      "quota_off_profit": 16264.631166666666
+    },
+    {
+      "u": 98.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 365524262,
+      "weekly": [
+        137,
+        46,
+        45,
+        137
+      ],
+      "band": "90-108%",
+      "A0_best": 541,
+      "A0_profit": 19521.558333333334,
+      "fine_best": [
+        7,
+        18
+      ],
+      "fine_profit": 19521.558333333334,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 19521.558333333334,
+      "quota_off_profit": 19521.558333333334
+    },
+    {
+      "u": 34.0,
+      "family": "F5",
+      "setting": "extreme",
+      "seed": 805033217,
+      "weekly": [
+        57,
+        57,
+        6,
+        6
+      ],
+      "band": "30-48%",
+      "A0_best": 74,
+      "A0_profit": 7178.1205,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 7179.1895,
+      "quota_best": [
+        0,
+        null,
+        4
+      ],
+      "quota_profit": 7179.5255,
+      "quota_off_profit": 7178.1205
+    },
+    {
+      "u": 84.0,
+      "family": "F11",
+      "setting": "alpha=5",
+      "seed": 251453048,
+      "weekly": [
+        91,
+        39,
+        95,
+        87
+      ],
+      "band": "70-88%",
+      "A0_best": 211,
+      "A0_profit": 17598.571500000002,
+      "fine_best": [
+        3,
+        12
+      ],
+      "fine_profit": 17598.571500000002,
+      "quota_best": [
+        3,
+        12,
+        8
+      ],
+      "quota_profit": 17598.714,
+      "quota_off_profit": 17598.571500000002
+    },
+    {
+      "u": 74.0,
+      "family": "F11",
+      "setting": "alpha=5",
+      "seed": 2072590352,
+      "weekly": [
+        116,
+        81,
+        31,
+        47
+      ],
+      "band": "70-88%",
+      "A0_best": 205,
+      "A0_profit": 15174.592499999999,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 15174.592499999999,
+      "quota_best": [
+        0,
+        18,
+        null
+      ],
+      "quota_profit": 15174.592499999999,
+      "quota_off_profit": 15174.592499999999
+    },
+    {
+      "u": 104.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 2144518558,
+      "weekly": [
+        77,
+        89,
+        105,
+        116
+      ],
+      "band": "90-108%",
+      "A0_best": 542,
+      "A0_profit": 21555.4335,
+      "fine_best": [
+        7,
+        30
+      ],
+      "fine_profit": 21557.286333333333,
+      "quota_best": [
+        7,
+        24,
+        null
+      ],
+      "quota_profit": 21555.4335,
+      "quota_off_profit": 21555.4335
+    },
+    {
+      "u": 44.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 1030355365,
+      "weekly": [
+        74,
+        8,
+        8,
+        74
+      ],
+      "band": "30-48%",
+      "A0_best": 75,
+      "A0_profit": 9299.948499999999,
+      "fine_best": [
+        0,
+        12
+      ],
+      "fine_profit": 9299.948499999999,
+      "quota_best": [
+        0,
+        12,
+        6
+      ],
+      "quota_profit": 9300.259999999998,
+      "quota_off_profit": 9299.948499999999
+    },
+    {
+      "u": 72.0,
+      "family": "F8",
+      "setting": "strong",
+      "seed": 628026874,
+      "weekly": [
+        34,
+        101,
+        100,
+        33
+      ],
+      "band": "70-88%",
+      "A0_best": 339,
+      "A0_profit": 15162.830166666667,
+      "fine_best": [
+        3,
+        12
+      ],
+      "fine_profit": 15162.830166666667,
+      "quota_best": [
+        3,
+        12,
+        null
+      ],
+      "quota_profit": 15162.830166666667,
+      "quota_off_profit": 15162.830166666667
+    },
+    {
+      "u": 64.0,
+      "family": "F2",
+      "setting": "strong",
+      "seed": 1675642224,
+      "weekly": [
+        31,
+        48,
+        71,
+        88
+      ],
+      "band": "50-68%",
+      "A0_best": 397,
+      "A0_profit": 13448.877999999999,
+      "fine_best": [
+        2,
+        15
+      ],
+      "fine_profit": 13467.167,
+      "quota_best": [
+        0,
+        18,
+        5
+      ],
+      "quota_profit": 13451.222,
+      "quota_off_profit": 13448.877999999999
+    },
+    {
+      "u": 30.0,
+      "family": "F11",
+      "setting": "alpha=2",
+      "seed": 724671637,
+      "weekly": [
+        48,
+        36,
+        17,
+        11
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 6392.9439999999995,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 6392.9439999999995,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 6392.9439999999995,
+      "quota_off_profit": 6392.9439999999995
+    },
+    {
+      "u": 30.0,
+      "family": "F4",
+      "setting": "extreme",
+      "seed": 186509237,
+      "weekly": [
+        6,
+        6,
+        50,
+        50
+      ],
+      "band": "30-48%",
+      "A0_best": 521,
+      "A0_profit": 6389.8859999999995,
+      "fine_best": [
+        1,
+        6
+      ],
+      "fine_profit": 6390.173999999999,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 6389.8859999999995,
+      "quota_off_profit": 6389.8859999999995
+    },
+    {
+      "u": 86.0,
+      "family": "F5",
+      "setting": "mild",
+      "seed": 1483793155,
+      "weekly": [
+        96,
+        96,
+        64,
+        64
+      ],
+      "band": "70-88%",
+      "A0_best": 149,
+      "A0_profit": 18009.203999999998,
+      "fine_best": [
+        2,
+        18
+      ],
+      "fine_profit": 18027.390666666666,
+      "quota_best": [
+        3,
+        18,
+        null
+      ],
+      "quota_profit": 18009.203999999998,
+      "quota_off_profit": 18009.203999999998
+    },
+    {
+      "u": 94.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1728928857,
+      "weekly": [
+        88,
+        88,
+        87,
+        87
+      ],
+      "band": "90-108%",
+      "A0_best": 147,
+      "A0_profit": 19810.164500000003,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 19810.164500000003,
+      "quota_best": [
+        3,
+        12,
+        null
+      ],
+      "quota_profit": 19810.164500000003,
+      "quota_off_profit": 19810.164500000003
+    },
+    {
+      "u": 106.0,
+      "family": "F5",
+      "setting": "mild",
+      "seed": 820325608,
+      "weekly": [
+        118,
+        118,
+        79,
+        79
+      ],
+      "band": "90-108%",
+      "A0_best": 645,
+      "A0_profit": 19717.535,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 19717.535,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 20160.2795,
+      "quota_off_profit": 19717.535
+    },
+    {
+      "u": 34.0,
+      "family": "F5",
+      "setting": "mild",
+      "seed": 451561594,
+      "weekly": [
+        38,
+        38,
+        25,
+        25
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 7182.0195,
+      "fine_best": [
+        0,
+        5
+      ],
+      "fine_profit": 7183.3995,
+      "quota_best": [
+        0,
+        6,
+        4
+      ],
+      "quota_profit": 7182.1405,
+      "quota_off_profit": 7182.0195
+    },
+    {
+      "u": 34.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 793716216,
+      "weekly": [
+        63,
+        38,
+        19,
+        6
+      ],
+      "band": "30-48%",
+      "A0_best": 74,
+      "A0_profit": 7178.463,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 7178.967500000001,
+      "quota_best": [
+        0,
+        9,
+        5
+      ],
+      "quota_profit": 7178.672500000001,
+      "quota_off_profit": 7178.463
+    },
+    {
+      "u": 66.0,
+      "family": "F5",
+      "setting": "extreme",
+      "seed": 811587249,
+      "weekly": [
+        111,
+        111,
+        12,
+        12
+      ],
+      "band": "50-68%",
+      "A0_best": 205,
+      "A0_profit": 12976.9015,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 12976.9015,
+      "quota_best": [
+        0,
+        18,
+        null
+      ],
+      "quota_profit": 12976.9015,
+      "quota_off_profit": 12976.9015
+    },
+    {
+      "u": 38.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 572664154,
+      "weekly": [
+        71,
+        42,
+        21,
+        7
+      ],
+      "band": "30-48%",
+      "A0_best": 75,
+      "A0_profit": 8023.063499999999,
+      "fine_best": [
+        1,
+        10
+      ],
+      "fine_profit": 8026.1015,
+      "quota_best": [
+        0,
+        12,
+        5
+      ],
+      "quota_profit": 8023.498,
+      "quota_off_profit": 8023.063499999999
+    },
+    {
+      "u": 42.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 732750215,
+      "weekly": [
+        39,
+        39,
+        39,
+        39
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 8887.591999999999,
+      "fine_best": [
+        0,
+        5
+      ],
+      "fine_profit": 8889.487,
+      "quota_best": [
+        0,
+        6,
+        5
+      ],
+      "quota_profit": 8888.0235,
+      "quota_off_profit": 8887.591999999999
+    },
+    {
+      "u": 114.0,
+      "family": "F4",
+      "setting": "mild",
+      "seed": 711425805,
+      "weekly": [
+        85,
+        85,
+        127,
+        127
+      ],
+      "band": "110-120%",
+      "A0_best": 583,
+      "A0_profit": 21333.527,
+      "fine_best": [
+        null,
+        36
+      ],
+      "fine_profit": 21333.527,
+      "quota_best": [
+        null,
+        36,
+        null
+      ],
+      "quota_profit": 21333.527,
+      "quota_off_profit": 21333.527
+    },
+    {
+      "u": 46.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 194648521,
+      "weekly": [
+        64,
+        22,
+        21,
+        64
+      ],
+      "band": "30-48%",
+      "A0_best": 11,
+      "A0_profit": 9735.73,
+      "fine_best": [
+        0,
+        10
+      ],
+      "fine_profit": 9738.9455,
+      "quota_best": [
+        0,
+        12,
+        5
+      ],
+      "quota_profit": 9736.6625,
+      "quota_off_profit": 9735.73
+    },
+    {
+      "u": 102.0,
+      "family": "F8",
+      "setting": "mild",
+      "seed": 1382980099,
+      "weekly": [
+        76,
+        114,
+        113,
+        76
+      ],
+      "band": "90-108%",
+      "A0_best": 669,
+      "A0_profit": 21173.89183333333,
+      "fine_best": [
+        5,
+        18
+      ],
+      "fine_profit": 21173.89183333333,
+      "quota_best": [
+        7,
+        18,
+        7
+      ],
+      "quota_profit": 21191.317166666664,
+      "quota_off_profit": 21173.89183333333
+    },
+    {
+      "u": 86.0,
+      "family": "F2",
+      "setting": "extreme",
+      "seed": 1868410163,
+      "weekly": [
+        16,
+        48,
+        96,
+        160
+      ],
+      "band": "70-88%",
+      "A0_best": 416,
+      "A0_profit": 16363.876166666667,
+      "fine_best": [
+        10,
+        null
+      ],
+      "fine_profit": 16948.827999999998,
+      "quota_best": [
+        14,
+        null,
+        10
+      ],
+      "quota_profit": 16385.196666666667,
+      "quota_off_profit": 16363.876166666667
+    },
+    {
+      "u": 74.0,
+      "family": "F6",
+      "setting": "extreme",
+      "seed": 486432098,
+      "weekly": [
+        14,
+        124,
+        14,
+        123
+      ],
+      "band": "70-88%",
+      "A0_best": 412,
+      "A0_profit": 15151.506333333335,
+      "fine_best": [
+        5,
+        21
+      ],
+      "fine_profit": 15324.887333333334,
+      "quota_best": [
+        7,
+        null,
+        5
+      ],
+      "quota_profit": 15209.608166666667,
+      "quota_off_profit": 15151.506333333335
+    },
+    {
+      "u": 50.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1559306511,
+      "weekly": [
+        47,
+        47,
+        46,
+        46
+      ],
+      "band": "50-68%",
+      "A0_best": 73,
+      "A0_profit": 10590.597,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 10590.597,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 10590.597,
+      "quota_off_profit": 10590.597
+    },
+    {
+      "u": 74.0,
+      "family": "F11",
+      "setting": "alpha=1",
+      "seed": 2104419037,
+      "weekly": [
+        4,
+        132,
+        2,
+        137
+      ],
+      "band": "70-88%",
+      "A0_best": 541,
+      "A0_profit": 14997.322333333334,
+      "fine_best": [
+        7,
+        18
+      ],
+      "fine_profit": 14997.322333333334,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 14997.322333333334,
+      "quota_off_profit": 14997.322333333334
+    },
+    {
+      "u": 62.0,
+      "family": "F4",
+      "setting": "extreme",
+      "seed": 1687462115,
+      "weekly": [
+        12,
+        11,
+        104,
+        104
+      ],
+      "band": "50-68%",
+      "A0_best": 534,
+      "A0_profit": 12733.555333333334,
+      "fine_best": [
+        4,
+        30
+      ],
+      "fine_profit": 12857.982166666667,
+      "quota_best": [
+        3,
+        24,
+        null
+      ],
+      "quota_profit": 12733.555333333334,
+      "quota_off_profit": 12733.555333333334
+    },
+    {
+      "u": 76.0,
+      "family": "F3",
+      "setting": "strong",
+      "seed": 1795259447,
+      "weekly": [
+        105,
+        85,
+        56,
+        37
+      ],
+      "band": "70-88%",
+      "A0_best": 205,
+      "A0_profit": 15886.428,
+      "fine_best": [
+        0,
+        21
+      ],
+      "fine_profit": 15916.923499999999,
+      "quota_best": [
+        0,
+        18,
+        null
+      ],
+      "quota_profit": 15886.428,
+      "quota_off_profit": 15886.428
+    },
+    {
+      "u": 102.0,
+      "family": "F7",
+      "setting": "extreme",
+      "seed": 781492002,
+      "weekly": [
+        171,
+        19,
+        170,
+        19
+      ],
+      "band": "90-108%",
+      "A0_best": 661,
+      "A0_profit": 15596.761833333334,
+      "fine_best": [
+        3,
+        18
+      ],
+      "fine_profit": 15596.761833333334,
+      "quota_best": [
+        3,
+        18,
+        7
+      ],
+      "quota_profit": 15636.960500000001,
+      "quota_off_profit": 15596.761833333334
+    },
+    {
+      "u": 116.0,
+      "family": "F11",
+      "setting": "alpha=1",
+      "seed": 171180473,
+      "weekly": [
+        4,
+        135,
+        21,
+        272
+      ],
+      "band": "110-120%",
+      "A0_best": 424,
+      "A0_profit": 19303.396,
+      "fine_best": [
+        21,
+        null
+      ],
+      "fine_profit": 19303.396,
+      "quota_best": [
+        21,
+        null,
+        10
+      ],
+      "quota_profit": 19376.576833333336,
+      "quota_off_profit": 19303.396
+    },
+    {
+      "u": 38.0,
+      "family": "F9",
+      "setting": "extreme",
+      "seed": 72065106,
+      "weekly": [
+        64,
+        7,
+        7,
+        63
+      ],
+      "band": "30-48%",
+      "A0_best": 11,
+      "A0_profit": 8023.7925,
+      "fine_best": [
+        1,
+        9
+      ],
+      "fine_profit": 8025.798,
+      "quota_best": [
+        0,
+        12,
+        5
+      ],
+      "quota_profit": 8024.777999999999,
+      "quota_off_profit": 8023.7925
+    },
+    {
+      "u": 76.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 975091402,
+      "weekly": [
+        85,
+        76,
+        65,
+        57
+      ],
+      "band": "70-88%",
+      "A0_best": 140,
+      "A0_profit": 16007.3995,
+      "fine_best": [
+        0,
+        15
+      ],
+      "fine_profit": 16007.3995,
+      "quota_best": [
+        0,
+        15,
+        7
+      ],
+      "quota_profit": 16008.818,
+      "quota_off_profit": 16007.3995
+    },
+    {
+      "u": 78.0,
+      "family": "F5",
+      "setting": "extreme",
+      "seed": 192708527,
+      "weekly": [
+        131,
+        131,
+        14,
+        14
+      ],
+      "band": "70-88%",
+      "A0_best": 661,
+      "A0_profit": 12659.468666666668,
+      "fine_best": [
+        2,
+        18
+      ],
+      "fine_profit": 12668.190999999999,
+      "quota_best": [
+        3,
+        18,
+        null
+      ],
+      "quota_profit": 12659.468666666668,
+      "quota_off_profit": 12659.468666666668
+    },
+    {
+      "u": 62.0,
+      "family": "F2",
+      "setting": "extreme",
+      "seed": 1697977126,
+      "weekly": [
+        12,
+        35,
+        69,
+        115
+      ],
+      "band": "50-68%",
+      "A0_best": 479,
+      "A0_profit": 12576.354333333335,
+      "fine_best": [
+        4,
+        24
+      ],
+      "fine_profit": 12919.3065,
+      "quota_best": [
+        7,
+        null,
+        4
+      ],
+      "quota_profit": 12626.152666666667,
+      "quota_off_profit": 12576.354333333335
+    },
+    {
+      "u": 40.0,
+      "family": "F3",
+      "setting": "extreme",
+      "seed": 1553403142,
+      "weekly": [
+        75,
+        45,
+        22,
+        7
+      ],
+      "band": "30-48%",
+      "A0_best": 11,
+      "A0_profit": 8449.019499999999,
+      "fine_best": [
+        1,
+        12
+      ],
+      "fine_profit": 8449.021,
+      "quota_best": [
+        0,
+        12,
+        6
+      ],
+      "quota_profit": 8449.4095,
+      "quota_off_profit": 8449.019499999999
+    },
+    {
+      "u": 96.0,
+      "family": "F2",
+      "setting": "strong",
+      "seed": 1854231106,
+      "weekly": [
+        47,
+        71,
+        107,
+        132
+      ],
+      "band": "90-108%",
+      "A0_best": 612,
+      "A0_profit": 18975.859333333334,
+      "fine_best": [
+        10,
+        48
+      ],
+      "fine_profit": 19224.283666666663,
+      "quota_best": [
+        14,
+        null,
+        9
+      ],
+      "quota_profit": 19026.000166666665,
+      "quota_off_profit": 18975.859333333334
+    },
+    {
+      "u": 116.0,
+      "family": "F2",
+      "setting": "extreme",
+      "seed": 87787856,
+      "weekly": [
+        22,
+        65,
+        129,
+        216
+      ],
+      "band": "110-120%",
+      "A0_best": 744,
+      "A0_profit": 20052.445666666667,
+      "fine_best": [
+        21,
+        null
+      ],
+      "fine_profit": 20052.445666666667,
+      "quota_best": [
+        null,
+        null,
+        8
+      ],
+      "quota_profit": 20128.82966666667,
+      "quota_off_profit": 20052.445666666667
+    },
+    {
+      "u": 120.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 168172934,
+      "weekly": [
+        89,
+        103,
+        120,
+        134
+      ],
+      "band": "110-120%",
+      "A0_best": 661,
+      "A0_profit": 21299.32216666667,
+      "fine_best": [
+        3,
+        18
+      ],
+      "fine_profit": 21299.32216666667,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 21521.40283333333,
+      "quota_off_profit": 21299.32216666667
+    },
+    {
+      "u": 40.0,
+      "family": "F5",
+      "setting": "strong",
+      "seed": 1854906015,
+      "weekly": [
+        56,
+        56,
+        19,
+        18
+      ],
+      "band": "30-48%",
+      "A0_best": 10,
+      "A0_profit": 8452.396,
+      "fine_best": [
+        0,
+        8
+      ],
+      "fine_profit": 8453.708999999999,
+      "quota_best": [
+        0,
+        9,
+        null
+      ],
+      "quota_profit": 8452.396,
+      "quota_off_profit": 8452.396
+    },
+    {
+      "u": 66.0,
+      "family": "F5",
+      "setting": "mild",
+      "seed": 1819408661,
+      "weekly": [
+        74,
+        74,
+        49,
+        49
+      ],
+      "band": "50-68%",
+      "A0_best": 75,
+      "A0_profit": 13927.4035,
+      "fine_best": [
+        0,
+        12
+      ],
+      "fine_profit": 13927.4035,
+      "quota_best": [
+        0,
+        12,
+        8
+      ],
+      "quota_profit": 13927.564999999999,
+      "quota_off_profit": 13927.4035
+    },
+    {
+      "u": 76.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 1915855946,
+      "weekly": [
+        57,
+        65,
+        76,
+        85
+      ],
+      "band": "70-88%",
+      "A0_best": 461,
+      "A0_profit": 15958.5415,
+      "fine_best": [
+        1,
+        15
+      ],
+      "fine_profit": 15979.927,
+      "quota_best": [
+        3,
+        24,
+        5
+      ],
+      "quota_profit": 15974.3995,
+      "quota_off_profit": 15958.5415
+    },
+    {
+      "u": 96.0,
+      "family": "F5",
+      "setting": "extreme",
+      "seed": 244627251,
+      "weekly": [
+        161,
+        160,
+        18,
+        18
+      ],
+      "band": "90-108%",
+      "A0_best": 653,
+      "A0_profit": 7229.110500000001,
+      "fine_best": [
+        0,
+        18
+      ],
+      "fine_profit": 7229.110500000001,
+      "quota_best": [
+        0,
+        18,
+        null
+      ],
+      "quota_profit": 7229.110500000001,
+      "quota_off_profit": 7229.110500000001
+    },
+    {
+      "u": 88.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 603136552,
+      "weekly": [
+        123,
+        41,
+        41,
+        122
+      ],
+      "band": "70-88%",
+      "A0_best": 221,
+      "A0_profit": 17696.023333333334,
+      "fine_best": [
+        5,
+        21
+      ],
+      "fine_profit": 17756.5535,
+      "quota_best": [
+        7,
+        15,
+        7
+      ],
+      "quota_profit": 17698.968666666668,
+      "quota_off_profit": 17696.023333333334
+    },
+    {
+      "u": 90.0,
+      "family": "F11",
+      "setting": "alpha=1",
+      "seed": 733043916,
+      "weekly": [
+        55,
+        49,
+        218,
+        13
+      ],
+      "band": "90-108%",
+      "A0_best": 416,
+      "A0_profit": 16850.590500000002,
+      "fine_best": [
+        14,
+        null
+      ],
+      "fine_profit": 16850.590500000002,
+      "quota_best": [
+        14,
+        null,
+        8
+      ],
+      "quota_profit": 16985.2475,
+      "quota_off_profit": 16850.590500000002
+    },
+    {
+      "u": 66.0,
+      "family": "F5",
+      "setting": "strong",
+      "seed": 360686599,
+      "weekly": [
+        92,
+        92,
+        31,
+        31
+      ],
+      "band": "50-68%",
+      "A0_best": 213,
+      "A0_profit": 13878.634833333334,
+      "fine_best": [
+        1,
+        15
+      ],
+      "fine_profit": 13889.401,
+      "quota_best": [
+        3,
+        18,
+        8
+      ],
+      "quota_profit": 13880.690666666667,
+      "quota_off_profit": 13878.634833333334
+    },
+    {
+      "u": 72.0,
+      "family": "F2",
+      "setting": "mild",
+      "seed": 1428007187,
+      "weekly": [
+        54,
+        62,
+        72,
+        80
+      ],
+      "band": "70-88%",
+      "A0_best": 12,
+      "A0_profit": 15195.734499999999,
+      "fine_best": [
+        2,
+        12
+      ],
+      "fine_profit": 15197.270499999999,
+      "quota_best": [
+        0,
+        15,
+        5
+      ],
+      "quota_profit": 15195.965,
+      "quota_off_profit": 15195.734499999999
+    },
+    {
+      "u": 52.0,
+      "family": "F1",
+      "setting": "only",
+      "seed": 1390512788,
+      "weekly": [
+        49,
+        48,
+        48,
+        48
+      ],
+      "band": "50-68%",
+      "A0_best": 73,
+      "A0_profit": 10955.319,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 10955.319,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 10955.319,
+      "quota_off_profit": 10955.319
+    },
+    {
+      "u": 64.0,
+      "family": "F4",
+      "setting": "strong",
+      "seed": 1389424101,
+      "weekly": [
+        30,
+        30,
+        89,
+        89
+      ],
+      "band": "50-68%",
+      "A0_best": 659,
+      "A0_profit": 13453.7665,
+      "fine_best": [
+        2,
+        15
+      ],
+      "fine_profit": 13472.327,
+      "quota_best": [
+        3,
+        12,
+        null
+      ],
+      "quota_profit": 13453.7665,
+      "quota_off_profit": 13453.7665
+    },
+    {
+      "u": 86.0,
+      "family": "F2",
+      "setting": "extreme",
+      "seed": 321768877,
+      "weekly": [
+        16,
+        48,
+        96,
+        160
+      ],
+      "band": "70-88%",
+      "A0_best": 416,
+      "A0_profit": 16363.876166666667,
+      "fine_best": [
+        10,
+        null
+      ],
+      "fine_profit": 16948.827999999998,
+      "quota_best": [
+        14,
+        null,
+        10
+      ],
+      "quota_profit": 16385.196666666667,
+      "quota_off_profit": 16363.876166666667
+    },
+    {
+      "u": 84.0,
+      "family": "F6",
+      "setting": "extreme",
+      "seed": 2003790064,
+      "weekly": [
+        16,
+        140,
+        16,
+        140
+      ],
+      "band": "70-88%",
+      "A0_best": 669,
+      "A0_profit": 17059.325166666666,
+      "fine_best": [
+        7,
+        18
+      ],
+      "fine_profit": 17059.325166666666,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 17059.325166666666,
+      "quota_off_profit": 17059.325166666666
+    },
+    {
+      "u": 100.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 1260618019,
+      "weekly": [
+        112,
+        74,
+        74,
+        112
+      ],
+      "band": "90-108%",
+      "A0_best": 222,
+      "A0_profit": 20792.976,
+      "fine_best": [
+        4,
+        null
+      ],
+      "fine_profit": 20832.0145,
+      "quota_best": [
+        7,
+        24,
+        7
+      ],
+      "quota_profit": 20792.998499999998,
+      "quota_off_profit": 20792.976
+    },
+    {
+      "u": 90.0,
+      "family": "F11",
+      "setting": "alpha=1",
+      "seed": 1492921341,
+      "weekly": [
+        26,
+        17,
+        109,
+        183
+      ],
+      "band": "90-108%",
+      "A0_best": 424,
+      "A0_profit": 16231.077,
+      "fine_best": [
+        21,
+        null
+      ],
+      "fine_profit": 16231.077,
+      "quota_best": [
+        21,
+        null,
+        8
+      ],
+      "quota_profit": 16284.656166666668,
+      "quota_off_profit": 16231.077
+    },
+    {
+      "u": 80.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 434377774,
+      "weekly": [
+        89,
+        80,
+        69,
+        60
+      ],
+      "band": "70-88%",
+      "A0_best": 331,
+      "A0_profit": 16826.9485,
+      "fine_best": [
+        1,
+        9
+      ],
+      "fine_profit": 16843.4165,
+      "quota_best": [
+        0,
+        12,
+        6
+      ],
+      "quota_profit": 16827.5865,
+      "quota_off_profit": 16826.9485
+    },
+    {
+      "u": 30.0,
+      "family": "F11",
+      "setting": "alpha=5",
+      "seed": 23663499,
+      "weekly": [
+        30,
+        29,
+        16,
+        37
+      ],
+      "band": "30-48%",
+      "A0_best": 9,
+      "A0_profit": 6392.8835,
+      "fine_best": [
+        0,
+        5
+      ],
+      "fine_profit": 6393.957,
+      "quota_best": [
+        0,
+        6,
+        2
+      ],
+      "quota_profit": 6393.871499999999,
+      "quota_off_profit": 6392.8835
+    },
+    {
+      "u": 96.0,
+      "family": "F9",
+      "setting": "mild",
+      "seed": 1164390917,
+      "weekly": [
+        107,
+        72,
+        71,
+        107
+      ],
+      "band": "90-108%",
+      "A0_best": 597,
+      "A0_profit": 20002.912666666663,
+      "fine_best": [
+        3,
+        18
+      ],
+      "fine_profit": 20002.912666666663,
+      "quota_best": [
+        3,
+        18,
+        9
+      ],
+      "quota_profit": 20003.000666666667,
+      "quota_off_profit": 20002.912666666663
+    },
+    {
+      "u": 120.0,
+      "family": "F11",
+      "setting": "alpha=2",
+      "seed": 35121422,
+      "weekly": [
+        115,
+        95,
+        139,
+        97
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 18958.435,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 18958.435,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 19461.6795,
+      "quota_off_profit": 18958.435
+    },
+    {
+      "u": 30.0,
+      "family": "F3",
+      "setting": "mild",
+      "seed": 989450769,
+      "weekly": [
+        34,
+        30,
+        26,
+        22
+      ],
+      "band": "30-48%",
+      "A0_best": 585,
+      "A0_profit": 6393.655,
+      "fine_best": [
+        0,
+        6
+      ],
+      "fine_profit": 6393.655,
+      "quota_best": [
+        0,
+        6,
+        null
+      ],
+      "quota_profit": 6393.655,
+      "quota_off_profit": 6393.655
+    }
+  ],
+  "controls": {
+    "P1_gate_grid_vs_A0": 0.0,
+    "P2_quota_off_vs_A0": 0.0,
+    "pass": true
+  },
+  "selection": {
+    "lookahead": [
+      null,
+      0,
+      3,
+      4,
+      7,
+      10,
+      14,
+      21,
+      28,
+      42
+    ],
+    "wip_cap": [
+      null,
+      6,
+      9,
+      12,
+      15,
+      18,
+      24,
+      36
+    ],
+    "steps": [
+      {
+        "candidates": [
+          {
+            "setting": "lookahead",
+            "value": 10,
+            "idx": 8,
+            "mean_gain": 12.73880083333329,
+            "band_gain": [
+              0.0,
+              0.0,
+              30.263506802720944,
+              17.333741666666718,
+              16.88630303030285
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 4,
+            "idx": 5,
+            "mean_gain": 5.880679166666714,
+            "band_gain": [
+              0.0,
+              20.933433333333355,
+              2.446557823129278,
+              2.856250000000182,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 5,
+            "idx": 6,
+            "mean_gain": 5.675774166666661,
+            "band_gain": [
+              0.0,
+              17.976518518518503,
+              5.467418367346983,
+              1.4576999999999316,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 2,
+            "idx": 3,
+            "mean_gain": 2.0615516666666647,
+            "band_gain": [
+              0.0,
+              2.735937037037042,
+              5.901901360544204,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 1,
+            "idx": 2,
+            "mean_gain": 1.4072141666667084,
+            "band_gain": [
+              0.8864090909092242,
+              1.6901592592592352,
+              3.3376122448980268,
+              0.0710166666666737,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 21,
+            "idx": 11,
+            "mean_gain": 0.7656208333333143,
+            "band_gain": [
+              0.0,
+              0.0,
+              1.2726802721088237,
+              2.269070833333262,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 48,
+            "idx": 15,
+            "mean_gain": 0.26366083333334245,
+            "band_gain": [
+              0.0,
+              1.1718259259259665,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 10,
+            "idx": 7,
+            "mean_gain": 0.241787500000014,
+            "band_gain": [
+              0.6610454545455013,
+              0.42825555555557204,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 8,
+            "idx": 5,
+            "mean_gain": 0.17866750000003775,
+            "band_gain": [
+              0.5548409090910437,
+              0.2515666666667029,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 5,
+            "idx": 3,
+            "mean_gain": 0.05181500000000597,
+            "band_gain": [
+              0.2355227272727544,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 4,
+            "idx": 2,
+            "mean_gain": 0.020332499999999528,
+            "band_gain": [
+              0.09242045454545239,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 30,
+            "idx": 13,
+            "mean_gain": 0.009264166666671372,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.04632083333335686,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 35,
+            "idx": 12,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 49,
+            "idx": 14,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 3,
+            "idx": 1,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "added": {
+          "setting": "lookahead",
+          "value": 10,
+          "idx": 8,
+          "mean_gain": 12.73880083333329,
+          "band_gain": [
+            0.0,
+            0.0,
+            30.263506802720944,
+            17.333741666666718,
+            16.88630303030285
+          ]
+        }
+      },
+      {
+        "candidates": [
+          {
+            "setting": "lookahead",
+            "value": 4,
+            "idx": 5,
+            "mean_gain": 5.880679166666714,
+            "band_gain": [
+              0.0,
+              20.933433333333355,
+              2.446557823129278,
+              2.856250000000182,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 5,
+            "idx": 6,
+            "mean_gain": 5.675774166666661,
+            "band_gain": [
+              0.0,
+              17.976518518518503,
+              5.467418367346983,
+              1.4576999999999316,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 2,
+            "idx": 3,
+            "mean_gain": 2.0615516666666647,
+            "band_gain": [
+              0.0,
+              2.735937037037042,
+              5.901901360544204,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 1,
+            "idx": 2,
+            "mean_gain": 1.4072141666667084,
+            "band_gain": [
+              0.8864090909092242,
+              1.6901592592592352,
+              3.3376122448980268,
+              0.0710166666666737,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 21,
+            "idx": 11,
+            "mean_gain": 0.7656208333333143,
+            "band_gain": [
+              0.0,
+              0.0,
+              1.2726802721088237,
+              2.269070833333262,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 48,
+            "idx": 15,
+            "mean_gain": 0.4779949999999735,
+            "band_gain": [
+              0.0,
+              1.1718259259259665,
+              0.0,
+              1.0716708333331553,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 10,
+            "idx": 7,
+            "mean_gain": 0.241787500000014,
+            "band_gain": [
+              0.6610454545455013,
+              0.42825555555557204,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 8,
+            "idx": 5,
+            "mean_gain": 0.17866750000003775,
+            "band_gain": [
+              0.5548409090910437,
+              0.2515666666667029,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 30,
+            "idx": 13,
+            "mean_gain": 0.08376083333332644,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.4188041666666322,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 5,
+            "idx": 3,
+            "mean_gain": 0.05181500000000597,
+            "band_gain": [
+              0.2355227272727544,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 4,
+            "idx": 2,
+            "mean_gain": 0.020332499999999528,
+            "band_gain": [
+              0.09242045454545239,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 35,
+            "idx": 12,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 49,
+            "idx": 14,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 3,
+            "idx": 1,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "added": {
+          "setting": "lookahead",
+          "value": 4,
+          "idx": 5,
+          "mean_gain": 5.880679166666714,
+          "band_gain": [
+            0.0,
+            20.933433333333355,
+            2.446557823129278,
+            2.856250000000182,
+            0.0
+          ]
+        }
+      },
+      {
+        "candidates": [
+          {
+            "setting": "lookahead",
+            "value": 2,
+            "idx": 3,
+            "mean_gain": 2.0615516666666647,
+            "band_gain": [
+              0.0,
+              2.735937037037042,
+              5.901901360544204,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 5,
+            "idx": 6,
+            "mean_gain": 1.4110833333333266,
+            "band_gain": [
+              0.0,
+              2.4207962962962886,
+              3.536343537414946,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 1,
+            "idx": 2,
+            "mean_gain": 1.4072141666667084,
+            "band_gain": [
+              0.8864090909092242,
+              1.6901592592592352,
+              3.3376122448980268,
+              0.0710166666666737,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 21,
+            "idx": 11,
+            "mean_gain": 0.7723774999999751,
+            "band_gain": [
+              0.0,
+              0.03002962962960333,
+              1.2726802721088237,
+              2.269070833333262,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 48,
+            "idx": 15,
+            "mean_gain": 0.27911999999996623,
+            "band_gain": [
+              0.0,
+              0.2879370370370452,
+              0.0,
+              1.0716708333331553,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 10,
+            "idx": 7,
+            "mean_gain": 0.241787500000014,
+            "band_gain": [
+              0.6610454545455013,
+              0.42825555555557204,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 30,
+            "idx": 13,
+            "mean_gain": 0.18110499999998864,
+            "band_gain": [
+              0.0,
+              0.4326407407407209,
+              0.0,
+              0.4188041666666322,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 8,
+            "idx": 5,
+            "mean_gain": 0.17866750000003775,
+            "band_gain": [
+              0.5548409090910437,
+              0.2515666666667029,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 5,
+            "idx": 3,
+            "mean_gain": 0.05181500000000597,
+            "band_gain": [
+              0.2355227272727544,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 4,
+            "idx": 2,
+            "mean_gain": 0.020332499999999528,
+            "band_gain": [
+              0.09242045454545239,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 35,
+            "idx": 12,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 49,
+            "idx": 14,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 3,
+            "idx": 1,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "added": null
+      }
+    ],
+    "gap_to_full_mean": 6.708574166666658,
+    "gap_to_full_band": [
+      1.8045795454547509,
+      7.671077777777787,
+      15.597629251700635,
+      3.820774999999776,
+      0.0
+    ]
+  },
+  "quota": {
+    "by_band": [
+      {
+        "band": "30-48%",
+        "n": 44,
+        "mean_gain": 0.43434090909113365,
+        "share_gain_over_1": 0.13636363636363635
+      },
+      {
+        "band": "50-68%",
+        "n": 45,
+        "mean_gain": 9.311744444444372,
+        "share_gain_over_1": 0.3111111111111111
+      },
+      {
+        "band": "70-88%",
+        "n": 49,
+        "mean_gain": 6.2960646258501844,
+        "share_gain_over_1": 0.2653061224489796
+      },
+      {
+        "band": "90-108%",
+        "n": 40,
+        "mean_gain": 113.25809166666663,
+        "share_gain_over_1": 0.575
+      },
+      {
+        "band": "110-120%",
+        "n": 22,
+        "mean_gain": 308.7959621212105,
+        "share_gain_over_1": 0.8181818181818182
+      }
+    ],
+    "mean_gain": 60.352407499999806,
+    "best_q_counts": {
+      "None": 69,
+      "0": 0,
+      "1": 0,
+      "2": 1,
+      "3": 4,
+      "4": 27,
+      "5": 23,
+      "6": 8,
+      "7": 40,
+      "8": 19,
+      "9": 4,
+      "10": 5
+    },
+    "share_best_q_10": 0.025,
+    "extend_to_12": false
+  },
+  "edges": {
+    "lookahead_at_49": 0.0,
+    "wip_cap_at_48": 0.01,
+    "wip_cap_at_3": 0.0
+  },
+  "grids": {
+    "L_ALL": [
+      null,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      10,
+      14,
+      21,
+      28,
+      35,
+      42,
+      49
+    ],
+    "N_ALL": [
+      null,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      15,
+      18,
+      21,
+      24,
+      30,
+      36,
+      48
+    ],
+    "QTY": [
+      null,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "load": {
+    "load_mean": 5.08,
+    "load_max": 6.64,
+    "samples": 284,
+    "cpus": 18
+  },
+  "prereg": "publication_plan.md \u00a73.5.17"
+}

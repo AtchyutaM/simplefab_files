@@ -144,7 +144,8 @@ def facts() -> Dict[str, Any]:
     econ = cfg["econ"]
     wipw = [econ["wip_cost_per_step"][s] * week for s in sorted(econ["wip_cost_per_step"])]
     fab = {"machines": machines, "route": route, "tick": tick, "shift_h": sp.shift_ticks * tick // 60,
-           "bottleneck_per_shift": cfg["anchors"]["bottleneck_lots_per_shift"],
+           "bottleneck_per_shift": cfg["anchors"]["bottleneck_lots_per_shift"],      # [T97], maintenance on
+           "cap_week": MO.CAP_WEEK,                                                 # maintenance off (this study)
            "revenue": econ["revenue_per_lot"], "production": sum(econ["production_cost_per_step"].values()),
            "fg_week": econ["fg_holding_per_lot_tick"] * week, "backorder_week": econ["backorder_per_lot_tick"] * week,
            "wip_week": (min(wipw), max(wipw)), "warmup_shifts": cfg["demand"]["warmup_shifts"],
@@ -374,8 +375,9 @@ New to the project? Read **The fab in brief** and **Terms** first; everything af
 
 **Machines.** The Mini-Fab has five machines in three tool groups. Two diffusion furnaces (**A**, **B**) bake up to 3
 lots at once; two implanters (**C**, **D**) and one lithography stepper (**E**, "litho") take one lot at a time. Litho
-is the only machine of its kind and the bottleneck: the line finishes about {f['bottleneck_per_shift']:.1f} lots a
-shift at most.
+is the only machine of its kind and the bottleneck: with preventive maintenance off, as in this study, the line
+finishes at most about {f['cap_week'] / 14:.1f} lots a shift, {f['cap_week']} a week ({f['bottleneck_per_shift']:.2f} a
+shift with maintenance on, the benchmark's published figure).
 
 {table(['Machine', 'Type', 'Steps it does', 'Lots per run', 'Machine busy per run', 'Set-up'], mrows)}
 
@@ -407,8 +409,9 @@ rule F is the rule that earns most when kept all month; it is the baseline, and 
     ['Q1', "One week's order (week 2, 3 or 4) changes by 20 to 40%, up or down, announced 7 days ahead"],
     ['Q2', "One week's orders (week 3 or 4) arrive and fall due a week earlier, announced 7 days ahead"]])}
 
-A breakdown lets the machine finish its current job first; nothing is scrapped. The test set is
-{6 * len(F['patterns'])} scenarios: the {len(F['patterns'])} patterns × (D1 with two random seeds, D2 with two, Q1, Q2)."""
+A breakdown lets the machine finish its current job first; nothing is scrapped. Steps 0b–0f used
+{6 * len(F['patterns'])} scenarios: the {len(F['patterns'])} patterns × (D1 with two random seeds, D2 with two, Q1, Q2).
+They are now the set T1-old; the agent's test sets are under **The months it trains and is tested on**."""
 
     out["terms"] = f"""## Terms
 
@@ -511,7 +514,7 @@ of the gate). **Release only** and **dispatch only** are the two halves of A0, u
     names = F["obs_names"]
     out["sees"] = f"""## What it sees and what it is paid
 
-**Observation** ({len(names)} numbers, scaled to roughly 0–1): lots waiting at each of the six steps; finished goods,
+**Observation** ({len(names)} numbers, scaled to roughly unit size: lots ÷ 10, ticks ÷ 144, orders ÷ 100): lots waiting at each of the six steps; finished goods,
 backlog and lots in the line; for each machine whether it is busy and for how long, whether it is down and for how
 long, and whether a failure is pending; litho's last step and how many runs it has made on it; orders due in each of
 the next four weeks (as known at the time); how far into the month and into the shift.
@@ -571,9 +574,9 @@ Run `{F['gate_run']}`: **{F['gates_passed']} of {F['gates_total']} checks passed
 - **A fab that is still thinking skips an event** that happens meanwhile (matters only for slow methods).
 - **Events are status changes**: a breakdown counts when the machine stops (after its current job), not when the
   fault first occurs.
-- **Next:** baselines on the test months, teacher logging (enumeration's score for every choice at every decision),
-  imitation and the PPO learner on the RTX 4080 machine, and the dial A timing runs. Step 0f adds one: a teacher that
-  plans for breakdowns."""
+- **Baselines on the test months are done** (stage 1; experiment register §5.27).
+- **Next:** teacher logging (enumeration's score for every choice at every decision), imitation and the PPO learner on
+  the RTX 4080 machine, and the dial A timing runs. Step 0f adds one: a teacher that plans for breakdowns."""
 
     out["files"] = """## Where the code is
 
@@ -689,28 +692,36 @@ def speed_md(F: Dict[str, Any]) -> str:
     W = s["window_ticks"]
     r = s["rules"]
     R = s["runs"]
+    above = sorted(b for b in g if b > gb)
+    drop = (f"at {above[0]:,} fabs its speed falls to {g[above[0]] / g[gb]:.0%} of its best, and to "
+            f"{g[above[-1]] / g[gb]:.0%} at {above[-1]:,}") if above else ""
     return f"""## Speed on each machine
 
 The same commands, run alone, on the PC's RTX 4080 (GPU), the same PC's processor (CPU) and the Mac's M5 Pro (CPU).
-Simulator speed, in million fab-ticks a second (runs `{R['bench_gpu']}`, `{R['bench_cpu']}`, `{R['sweep']}`,
+Simulator speed is counted in **fab-ticks a second**: one fab-tick is one copy of the Mini-Fab advanced by one
+5-minute tick, so 10,000 fabs simulated together for one tick are 10,000 fab-ticks. The benchmark is the bare
+simulator: every fab runs one dispatching rule (last step first, full batches) at a constant release rate for 300
+shifts, with no demand months, breakdowns or agent decisions, so it is the simulator's ceiling, not the speed of
+training. In the table, M/s is million fab-ticks a second (runs `{R['bench_gpu']}`, `{R['bench_cpu']}`, `{R['sweep']}`,
 `{R['mac_bench']}`):
 
-{table(['Fabs at once', 'GPU', 'PC CPU', 'Mac CPU', 'GPU vs Mac'], rows)}
+{table(['Fabs at once', 'GPU, M/s', 'PC CPU, M/s', 'Mac CPU, M/s', 'GPU speed ÷ Mac speed'], rows)}
 
 At its best the GPU runs {g[gb] / m[mb]:.0f} times the Mac's best ({g[gb] / 1e6:.1f} against {m[mb] / 1e6:.2f} million,
-at {gb:,} and {mb:,} fabs): about {g[gb] / W * 3600 / 1e6:.0f} million four-week months an hour against
-{m[mb] / W * 3600 / 1e6:.1f} million. With few fabs at once it is slower, and past about {gb:,} fabs per call its speed
-halves. This is the bare simulator; training adds the agent's own work on both machines, so its gain will be smaller and
-is measured when the learner is built.
+at {gb:,} and {mb:,} fabs), and {g[gb] / m[gb]:.0f} times the Mac at the same {gb:,} fabs. A four-week month is {W:,}
+ticks, so the GPU's best is about {g[gb] / W * 3600 / 1e6:.0f} million four-week fab-months an hour against
+{m[mb] / W * 3600 / 1e6:.1f} million on the Mac. With few fabs at once the GPU is slower; {drop}. Training adds the
+agent's own work on both machines, so its gain will be smaller and is measured when the learner is built.
 
-**One decision by enumeration**, every choice scored from the month's start (runs `{R['env_gpu']}`, `{R['env_cpu']}`,
-`{R['mac_env']}`):
+**Enumeration: average time per decision** over one month of rolling re-selection (one month of uniform orders with
+implant breakdowns, a decision every shift; decisions late in the month simulate less of it and are quicker; runs
+`{R['env_gpu']}`, `{R['env_cpu']}`, `{R['mac_env']}`):
 
-{table(['Choices scored', 'GPU', 'PC CPU', 'Mac CPU', 'GPU vs Mac'], drows)}
+{table(['Choices scored', 'GPU', 'PC CPU', 'Mac CPU', 'GPU speed ÷ Mac speed'], drows)}
 
 768 choices are too few fabs for the GPU to pull ahead far; a whole month of rolling enumeration took
 {s['month_wall']['gpu']:.0f} s on the GPU and {s['month_wall']['mac']:.0f} s on the Mac. Scoring many months' decisions
-in one batch (possible now that each fab can run its own month) is how the baselines and the teacher will fill the GPU.
+in one batch (possible now that each fab can run its own month) is how the baselines filled the GPU, and how the teacher logging will.
 The older 768-rule search, which runs twelve small batches one after another, took {min(r['gpu']):.1f}–{max(r['gpu']):.1f} s
 on the GPU and {min(r['mac']):.1f}–{max(r['mac']):.1f} s on the Mac: small jobs stay on the Mac."""
 

@@ -104,6 +104,9 @@ def gather() -> Dict[str, Any]:
         run = getattr(ER, attr, None)
         if run and metrics(run):
             out[k], out[k + "_run"] = metrics(run), run
+    mf = getattr(ER, "MONTHS_FULL_RUNS", {}).get("gates")
+    if mf and metrics(mf):
+        out["full_gates"], out["full_gates_run"] = metrics(mf), mf
     if out.get("ro"):
         out["ro"]["budget"] = float(ER.params(out["ro_run"]).get("budget", 0))
     # the reactive agent (section 9): the rule library's shape and the simulator's measured speed
@@ -678,7 +681,7 @@ def fig_dial_time(d) -> str:
     return figure("".join(s), f"Why the dials matter. The A0 bar is the measured time to score all {n768} rules over a "
                   f"month ({_fmt_t(t768)}); the others scale it by the number of choices and by the measured cost of "
                   f"sampled futures ({ratio:.1f}× per decision in Step 0e against Step 0c). They are estimates until "
-                  "week 2 measures them. Later in the month less remains to simulate, so decisions get cheaper. The "
+                  "the dial A timing runs measure them. Later in the month less remains to simulate, so decisions get cheaper. The "
                   "agent's bar is the target in gate G1, not a measurement.", wide=True)
 
 
@@ -1038,11 +1041,15 @@ where the teacher scores all 768 choices at every decision.</p>"""
     return f"""
 <h3>Baselines: what the agent has to beat</h3>
 <p>Pre-registered (plan §3.5.15) and run on the GPU: for every test month, <strong>F</strong>, the best of the 768
-fixed rules chosen on the month's known orders; the <strong>hindsight rule</strong>, the best fixed rule chosen after
-the month is known (a yardstick no method could reach); and the <strong>teacher</strong>, which re-scores all 768 choices
+fixed rules chosen on the month's known orders; the <strong>hindsight rule</strong>, the best single rule for the whole
+month, chosen after the month is known (the most any fixed rule could earn; a method that switches rules can beat
+it); and the <strong>teacher</strong>, which re-scores all 768 choices
 at every shift and after every event, without foresight. Run <code>{E(a['bl_run'])}</code> ({E(a['status'])}; {ctl});
 LP bounds {('run <code>' + E(a['lp_run']) + '</code>') if a['lp_run'] else 'still being computed'}.</p>
 <div class="scroll">{tbl}</div>
+<p>Profits are dollars earned over the four scored weeks, averaged over the set's months. Gains are each month's gain
+as a percentage of that month's LP bound, averaged. T4 has no disruptions, so its hindsight rule is F itself and its
+gain is zero by construction.</p>
 <div class="scroll">{html_table(["Prediction", "Measured", "Verdict"], prow)}</div>{reading}"""
 
 
@@ -1069,10 +1076,11 @@ def speed_html(d) -> str:
     """Simulator speed by batch size on the GPU, the PC's CPU and the Mac (register 5.25), drawn from the runs."""
     s = d["env"]["speed"]
     g, pc, mac = s["gpu"], s["pc"], s["mac"]
-    W, left, right, top, bot = 900, 90, 700, 40, 330
+    W, left, right, top, bot = 900, 110, 700, 40, 330
     lx = lambda b: left + np.log10(b) / 5 * (right - left)
     ly = lambda v: bot - (np.log10(v) + 2) / 4 * (bot - top)
-    out = [svg_open(W, bot + 50, "Simulator speed by batch size on the GPU, the PC's processor and the Mac, log scales")]
+    out = [svg_open(W, bot + 50, "Simulator speed, in million fab-ticks per second, by the number of fabs simulated at "
+                                 "once, on the GPU, the PC's processor and the Mac; log scales")]
     for v, lab in ((0.01, "0.01"), (0.1, "0.1"), (1, "1"), (10, "10"), (100, "100")):
         out.append(f'<line x1="{left}" y1="{ly(v):.1f}" x2="{right}" y2="{ly(v):.1f}" class="grid"/>'
                    f'<text x="{left - 8}" y="{ly(v) + 4:.1f}" class="t-r t-xs t-mut">{lab}</text>')
@@ -1086,28 +1094,48 @@ def speed_html(d) -> str:
         out.append(f'<polyline points="{pts}" style="stroke:{col};stroke-width:2.2;fill:none;opacity:{op}"/>')
         for b in bs:
             out.append(f'<circle cx="{lx(b):.1f}" cy="{ly(ser[b] / 1e6):.1f}" r="4" style="fill:{col};opacity:{op}"'
-                       f'{tip(f"{name}, {b:,} fabs: {ser[b] / 1e6:.2f} million fab-ticks/s")}/>')
+                       f'{tip(f"{name}, {b:,} fabs at once: {ser[b] / 1e6:.2f} million fab-ticks per second")}/>')
         out.append(f'<text x="{lx(bs[-1]) + 10:.1f}" y="{ly(ser[bs[-1]] / 1e6) + 4:.1f}" class="t-s">{E(name)}</text>')
     gb, mb = max(g, key=g.get), max(mac, key=mac.get)
     out.append(f'<text x="{lx(gb) - 8:.1f}" y="{ly(g[gb] / 1e6) - 10:.1f}" class="t-r t-xs">{g[gb] / 1e6:.1f} million at '
-               f'{gb:,} fabs, {g[gb] / mac[gb]:.0f}× the Mac</text>')
-    out.append(f'<text x="{(left + right) / 2}" y="{bot + 40}" class="t-c t-xs t-mut">fabs simulated at once (log scale); '
-               f'million fab-ticks per second (log scale)</text></svg>')
+               f'{gb:,} fabs: {g[gb] / mac[gb]:.0f}× the Mac at {gb:,}, {g[gb] / mac[mb]:.0f}× the Mac\'s best</text>')
+    ymid = (top + bot) / 2
+    out.append(f'<text x="22" y="{ymid:.1f}" class="t-c t-xs t-mut" transform="rotate(-90 22 {ymid:.1f})">'
+               f'million fab-ticks per second (log scale)</text>')
+    out.append(f'<text x="{(left + right) / 2}" y="{bot + 40}" class="t-c t-xs t-mut">fabs simulated at once '
+               f'(log scale)</text></svg>')
+    win = s["window_ticks"]
+    per_fab = g[gb] / gb                                       # ticks a second for each fab at the GPU's best
+    days = per_fab * 5 / 60 / 24
+    above = sorted(b for b in g if b > gb)
+    drop = (f"; at {above[0]:,} fabs its speed falls to {g[above[0]] / g[gb]:.0%} of that, and to "
+            f"{g[above[-1]] / g[gb]:.0%} at {above[-1]:,}") if above else ""
     dec = s["dec"]
-    dtab = html_table(["Choices scored in one decision", "GPU", "PC processor", "Mac"], [
+    dtab = html_table(["Choices scored at each decision", "GPU", "PC processor", "Mac"], [
         [n, f"{dec[k]['gpu']:.2f} s", f"{dec[k]['pc']:.2f} s", f"{dec[k]['mac']:.2f} s"]
         for k, n in (("RD", "all 768"), ("R", "release settings, 64"), ("D", "dispatch settings, 12"))], num_cols=(1, 2, 3))
     R = s["runs"]
     return f"""
 <h3>Compute: the Mac and the GPU</h3>
-{figure("".join(out), f"The same benchmark on each machine, run alone (runs <code>{R['bench_gpu']}</code>, "
-        f"<code>{R['bench_cpu']}</code>, <code>{R['sweep']}</code>, <code>{R['mac_bench']}</code>). At its best the GPU "
-        f"runs {g[gb] / mac[mb]:.0f} times the Mac's best; with few fabs at once it is slower, and past about {gb:,} fabs "
-        "per call its speed halves.")}
+{figure("".join(out), f"<strong>What the axis counts.</strong> A <em>fab-tick</em> is one copy of the Mini-Fab advanced "
+        f"by one 5-minute tick. {g[gb] / 1e6:.1f} million fab-ticks a second, the GPU's best, means {gb:,} fabs each "
+        f"advancing {per_fab:,.0f} ticks ({days:.0f} days of fab time) every second; a four-week month is {win:,} ticks, "
+        f"so that is about {round(g[gb] / win, -2):,.0f} fab-months a second, {g[gb] / win * 3600 / 1e6:.0f} million an hour. "
+        "<strong>What it runs.</strong> The bare simulator: every fab runs one dispatching rule (last step first, full "
+        "batches) at a constant release rate for 300 shifts, with no demand months, breakdowns or agent decisions. It is "
+        "the simulator's ceiling, not the speed of training (below). The same commands on each machine, run alone (runs "
+        f"<code>{R['bench_gpu']}</code>, <code>{R['bench_cpu']}</code>, <code>{R['sweep']}</code>, "
+        f"<code>{R['mac_bench']}</code>). At {gb:,} fabs the GPU runs {g[gb] / mac[gb]:.0f} times the Mac; each at its "
+        f"best, {g[gb] / mac[mb]:.0f} times ({g[gb] / 1e6:.1f} against {mac[mb] / 1e6:.2f} million, at {gb:,} and {mb:,} "
+        f"fabs). With few fabs at once the GPU is slower than either processor{drop}.")}
 <div class="scroll">{dtab}</div>
+<p>Average time per decision of rolling enumeration over one month (one month of uniform orders with
+implant breakdowns, a decision every shift; runs <code>{R['env_gpu']}</code>, <code>{R['env_cpu']}</code>,
+<code>{R['mac_env']}</code>). Decisions late in the month simulate less of it, so they are quicker than early ones.</p>
 <p>Training is where the GPU wins; one decision over 768 choices is too few fabs for it to pull far ahead, and small
-one-off jobs stay on the Mac. The next gain comes from software, moving the whole agent loop onto the GPU, before any
-bigger card.</p>"""
+one-off jobs stay on the Mac. The agent's own environment (observations and decisions at every shift and breakdown)
+runs far below the ceiling above, and its speed varies between runs; the next gain comes from software, moving the
+whole agent loop onto the GPU, before any bigger card.</p>"""
 
 
 def agent_section(d) -> str:
@@ -1118,13 +1146,16 @@ def agent_section(d) -> str:
     a = d.get("agent0")
     per_s = lambda x: x / spd["window"]
     cards = [
-        ("Speed", f"Thousands of fabs run in lockstep. The current simulator manages about {spd['main'] / 1e6:.1f} million "
-                  f"fab-ticks a second on the laptop's CPU, about {per_s(spd['main']):,.0f} four-week runs a second. "
+        ("Speed", f"Thousands of fabs run in lockstep. The bare simulator manages about {spd['main'] / 1e6:.1f} million "
+                  f"fab-ticks a second on the laptop's CPU (a fab-tick is one fab advanced by one 5-minute tick), "
+                  f"about {per_s(spd['main']):,.0f} four-week months a second. "
                   + (f"On the RTX 4080 it reaches about {d['gpu']['peak'] / 1e6:.0f} million at "
                      f"{d['gpu']['B']:,} fabs at once"
-                     + (f", {d['gpu']['x_cpu']:.0f}× the same machine's CPU" if d['gpu']['x_cpu'] else "")
-                     + f"; scoring all 768 choices for one decision takes {d['gpu']['dec_gpu']:.2f} s there against "
-                       f"{d['gpu']['dec_cpu']:.2f} s on its CPU. With only a few fabs at once the GPU gains nothing."
+                     + (f", {d['gpu']['x_cpu']:.0f}× the same PC's processor at the same number of fabs"
+                        if d['gpu']['x_cpu'] else "")
+                     + f"; scoring all 768 choices takes {d['gpu']['dec_gpu']:.2f} s a decision there against "
+                       f"{d['gpu']['dec_cpu']:.2f} s on its processor (averaged over a month of decisions). With "
+                       f"only a few fabs at once the GPU gains nothing."
                      if d.get("gpu") else "GPU numbers are still to be measured.")),
         ("Exact rewards", "Profit adds up tick by tick, so each decision's reward is exactly what it earned, and the "
                           "rewards sum to the run's profit. No shaped or proxy rewards (they misled the earlier SimpleFab "
@@ -1565,6 +1596,7 @@ def fig_economics(cfg) -> str:
     prod = econ["production_cost_per_step"]
     wipc = econ["wip_cost_per_step"]
     margin = econ["revenue_per_lot"] - sum(prod.values())
+    fg_wk, bo_wk = econ["fg_holding_per_lot_tick"] * wk, econ["backorder_per_lot_tick"] * wk
     items = [(f"waiting before step {k}", wipc[k] * wk, "s1") for k in sorted(wipc)] + \
             [("finished, waiting for its order", econ["fg_holding_per_lot_tick"] * wk, "s2"),
              ("order late (backorder)", econ["backorder_per_lot_tick"] * wk, "warnf")]
@@ -1585,8 +1617,9 @@ def fig_economics(cfg) -> str:
     s.append(f'<text x="{(left + right) / 2}" y="{H - 4}" class="t-c t-xs t-mut">dollars per lot per week</text></svg>')
     return figure("".join(s), f"Each lot earns {money(econ['revenue_per_lot'])} when shipped and costs "
                   f"{money(sum(prod.values()))} to make, a margin of {money(margin)}. Waiting in the line is cheap; "
-                  f"finished stock costs about a third of that margin per week, and a late order costs more than the "
-                  f"whole margin every week. So the schedule should finish lots just in time.", wide=True)
+                  f"finished stock costs {fg_wk / margin:.0%} of that margin per week, and a late order "
+                  f"{money(bo_wk, 2)} a week, more than the whole margin. So the schedule should finish lots just in "
+                  f"time.", wide=True)
 
 
 def fig_decision_space(d) -> str:
@@ -1969,8 +2002,8 @@ def build(d: Dict[str, Any]) -> str:
         facts.append((f"{v['O3_count']} of {len(ro['patterns'])}", "patterns where the new release-plan gradient beats "
                                                                      "the best rule"))
         facts.append((f"{v['O5_count']} of {len(ro['patterns'])}",
-                      f"patterns where the better new method beats 30 minutes of CP-SAT, in {2 * ro['budget']:.0f} s for "
-                      f"both methods"))
+                      f"patterns where the better of two new methods beats 30 minutes of CP-SAT, each method given "
+                      f"{ro['budget']:.0f} s"))
     fact_html = "".join(f'<div class="fact"><div class="n">{E(a)}</div><div class="l">{E(b)}</div></div>' for a, b in facts)
 
     # ---------------- problem
@@ -2056,8 +2089,9 @@ def build(d: Dict[str, Any]) -> str:
              f"{'held' if v['O6'] else 'wrong'} ({signed(v['O6_median_gain'])})"]]
         ro_verdicts = html_table(["ID", "Prediction, written before the run", "Probability", "Result"], verdict_rows)
         cal = (f"The gradient's step size was chosen on a different opening state (warm-up 10 shifts): "
-               + ", ".join(f"{float(k):g} lots → {money(t)}" for k, t in roc["totals"].items())
-               + f" in total over three patterns, so {roc['chosen_lr']:g}.") if roc else ""
+               + ", ".join(f"{float(k):g} {'lot' if float(k) == 1 else 'lots'} → {money(t)}" for k, t in roc["totals"].items())
+               + f" in total over three patterns, so {roc['chosen_lr']:g} "
+                 f"{'lot' if float(roc['chosen_lr']) == 1 else 'lots'}.") if roc else ""
         ro_html = f"""
 <p>Both new methods start from the rule's own release plan, keep the total number of lots fixed, keep the best plan
 they have seen, and get the same {ro['budget']:.0f} seconds per pattern. The gradient (slope A) took a median of
@@ -2130,7 +2164,7 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
         (f"{MIN_TPT_MINUTES} min", "fastest trip through an empty fab")])
     if ro:
         ro_cp_txt = (f"beat 30 minutes of CP-SAT on {ro['verdict']['O5_count']} of {len(ro['patterns'])} patterns in "
-                     f"{2 * ro['budget']:.0f} seconds (one seed so far)")
+                     f"{ro['budget']:.0f} seconds each (one seed so far)")
     else:
         ro_cp_txt = "are being tested"
     # next steps, with compute estimated from the logged runs
@@ -2414,7 +2448,6 @@ not. It also showed the rule's own release timing leaves room.</p>
  talk; the journal itself is still to choose.</li>
  <li><strong>Phase 3's framing and schedule are set</strong> (section 9). Still open: the thresholds of gates G1 to
  G3, and how many sampled futures the enumeration bar for G1 uses.</li>
- <li><strong>Committing the work</strong>: the code, runs and register since the last commit are not yet committed.</li>
 </ul>
 </section>
 

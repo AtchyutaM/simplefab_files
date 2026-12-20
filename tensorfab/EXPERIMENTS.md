@@ -280,3 +280,5 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-173651_minifab_baselines_gate` | minifab_baselines_gate | batched baselines: 6/6 gates | 248 | gpu | 2231567+dirty |
 | `20261219-174215_minifab_baselines` | minifab_baselines | baselines: 855 months (complete); controls pass; T1 teacher-F $483; T1-old teacher-F $403; T2 teacher-F $391; T3 teacher-F $399; T4 teacher-F $178 | 7892 | gpu | 2231567+dirty |
 | `20261219-174324_minifab_lp_bounds` | minifab_lp_bounds | LP bounds: control pass; 159 profiles, 159 optimal | 35638 | cpu | 14a14ca+dirty |
+| `20261220-092919_minifab_a2_grid_probe_smoke` | minifab_a2_grid_probe_smoke | A2 grid probe: 2 training months; controls pass; look-ahead [None, 0, 3, 4, 7, 14, 21, 28, 42]; WIP cap [None, 6, 9, 12, 15, 18, 24, 36]; quota grid 0-10 | 16 | cpu | 7c8e472+dirty |
+| `20261220-092949_minifab_a2_grid_probe` | minifab_a2_grid_probe | A2 grid probe: 200 training months; controls pass; look-ahead [None, 0, 3, 4, 7, 10, 14, 21, 28, 42]; WIP cap [None, 6, 9, 12, 15, 18, 24, 36]; quota grid 0-10 | 1417 | cpu | 7c8e472+dirty |

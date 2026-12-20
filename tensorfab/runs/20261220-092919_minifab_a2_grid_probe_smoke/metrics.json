@@ -1,0 +1,609 @@
+{
+  "rows": [
+    {
+      "u": 110.0,
+      "family": "F9",
+      "setting": "strong",
+      "seed": 1883465404,
+      "weekly": [
+        154,
+        51,
+        51,
+        153
+      ],
+      "band": "110-120%",
+      "A0_best": 645,
+      "A0_profit": 19469.414999999997,
+      "fine_best": [
+        null,
+        18
+      ],
+      "fine_profit": 19469.414999999997,
+      "quota_best": [
+        null,
+        18,
+        7
+      ],
+      "quota_profit": 19902.979499999998,
+      "quota_off_profit": 19469.414999999997
+    },
+    {
+      "u": 100.0,
+      "family": "F6",
+      "setting": "mild",
+      "seed": 137271991,
+      "weekly": [
+        74,
+        112,
+        74,
+        112
+      ],
+      "band": "90-108%",
+      "A0_best": 413,
+      "A0_profit": 20860.481333333333,
+      "fine_best": [
+        4,
+        18
+      ],
+      "fine_profit": 20896.654333333336,
+      "quota_best": [
+        7,
+        18,
+        null
+      ],
+      "quota_profit": 20860.481333333333,
+      "quota_off_profit": 20860.481333333333
+    }
+  ],
+  "controls": {
+    "P1_gate_grid_vs_A0": 0.0,
+    "P2_quota_off_vs_A0": 0.0,
+    "pass": true
+  },
+  "selection": {
+    "lookahead": [
+      null,
+      0,
+      3,
+      4,
+      7,
+      14,
+      21,
+      28,
+      42
+    ],
+    "wip_cap": [
+      null,
+      6,
+      9,
+      12,
+      15,
+      18,
+      24,
+      36
+    ],
+    "steps": [
+      {
+        "candidates": [
+          {
+            "setting": "lookahead",
+            "value": 4,
+            "idx": 5,
+            "mean_gain": 18.08650000000125,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              36.1730000000025,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 5,
+            "idx": 6,
+            "mean_gain": 16.915499999999156,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              33.83099999999831,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 1,
+            "idx": 2,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 2,
+            "idx": 3,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 10,
+            "idx": 8,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 35,
+            "idx": 12,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 49,
+            "idx": 14,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 3,
+            "idx": 1,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 4,
+            "idx": 2,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 5,
+            "idx": 3,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 8,
+            "idx": 5,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 10,
+            "idx": 7,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 21,
+            "idx": 11,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 30,
+            "idx": 13,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 48,
+            "idx": 15,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "added": {
+          "setting": "lookahead",
+          "value": 4,
+          "idx": 5,
+          "mean_gain": 18.08650000000125,
+          "band_gain": [
+            0.0,
+            0.0,
+            0.0,
+            36.1730000000025,
+            0.0
+          ]
+        }
+      },
+      {
+        "candidates": [
+          {
+            "setting": "lookahead",
+            "value": 1,
+            "idx": 2,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 2,
+            "idx": 3,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 5,
+            "idx": 6,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 10,
+            "idx": 8,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 35,
+            "idx": 12,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "lookahead",
+            "value": 49,
+            "idx": 14,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 3,
+            "idx": 1,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 4,
+            "idx": 2,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 5,
+            "idx": 3,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 8,
+            "idx": 5,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 10,
+            "idx": 7,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 21,
+            "idx": 11,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 30,
+            "idx": 13,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "setting": "wip_cap",
+            "value": 48,
+            "idx": 15,
+            "mean_gain": 0.0,
+            "band_gain": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "added": null
+      }
+    ],
+    "gap_to_full_mean": 0.0,
+    "gap_to_full_band": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "quota": {
+    "by_band": [
+      {
+        "band": "30-48%",
+        "n": 0,
+        "mean_gain": 0.0,
+        "share_gain_over_1": 0.0
+      },
+      {
+        "band": "50-68%",
+        "n": 0,
+        "mean_gain": 0.0,
+        "share_gain_over_1": 0.0
+      },
+      {
+        "band": "70-88%",
+        "n": 0,
+        "mean_gain": 0.0,
+        "share_gain_over_1": 0.0
+      },
+      {
+        "band": "90-108%",
+        "n": 1,
+        "mean_gain": 0.0,
+        "share_gain_over_1": 0.0
+      },
+      {
+        "band": "110-120%",
+        "n": 1,
+        "mean_gain": 433.5645000000004,
+        "share_gain_over_1": 1.0
+      }
+    ],
+    "mean_gain": 216.7822500000002,
+    "best_q_counts": {
+      "None": 1,
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 1,
+      "8": 0,
+      "9": 0,
+      "10": 0
+    },
+    "share_best_q_10": 0.0,
+    "extend_to_12": false
+  },
+  "edges": {
+    "lookahead_at_49": 0.0,
+    "wip_cap_at_48": 0.0,
+    "wip_cap_at_3": 0.0
+  },
+  "grids": {
+    "L_ALL": [
+      null,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      10,
+      14,
+      21,
+      28,
+      35,
+      42,
+      49
+    ],
+    "N_ALL": [
+      null,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      15,
+      18,
+      21,
+      24,
+      30,
+      36,
+      48
+    ],
+    "QTY": [
+      null,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "load": {
+    "load_mean": 2.9,
+    "load_max": 3.42,
+    "samples": 4,
+    "cpus": 18
+  },
+  "prereg": "publication_plan.md \u00a73.5.17"
+}
