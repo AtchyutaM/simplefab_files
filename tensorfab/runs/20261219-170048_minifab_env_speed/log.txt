@@ -1,0 +1,8 @@
+=== run 20261219-170048_minifab_env_speed ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"batches": [1000, 2000, 4000, 8000, 16000], "timings": ["shift", "shift+events"], "smoke": false}
+  B= 1,000  shift         warm    8.89 s  cold    5.41 s  steps     56       907,341 fab-ticks/s  observe 14%  158.71 ms/step
+  B= 1,000  shift+events  warm  412.29 s  cold  417.44 s  steps  4,355        19,559 fab-ticks/s  observe 22%  94.67 ms/step
+  B= 2,000  shift         warm   10.07 s  cold   11.43 s  steps     56     1,601,528 fab-ticks/s  observe 14%  179.83 ms/step
+!! FAILED: KeyboardInterrupt: 
+=== done in 2068.4s ===

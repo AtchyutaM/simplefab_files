@@ -1,0 +1,33 @@
+=== run 20261219-174215_minifab_baselines ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"sets": ["T1", "T1-old", "T2", "T3", "T4"], "chunk": 13, "ref_sample": 20, "deadline": "2026-12-21T12:00", "smoke": false, "prereg": "publication_plan.md \u00a73.5.15, approved 2026-12-19"}
+  T1: 66 months
+    F tables: 11 order profiles in 3 s
+    actual-month tables: 66 months in 13 s
+    teacher: 66 months in 833 s
+  T1-old: 66 months
+    F tables: 11 order profiles in 1 s
+    actual-month tables: 66 months in 10 s
+    teacher: 66 months in 818 s
+  T2: 405 months
+    F tables: 81 order profiles in 17 s
+    actual-month tables: 405 months in 58 s
+    teacher: 405 months in 3280 s
+  T3: 300 months
+    F tables: 60 order profiles in 10 s
+    actual-month tables: 300 months in 42 s
+    teacher: 300 months in 2480 s
+  T4: 18 months
+    F tables: 18 order profiles in 5 s
+    actual-month tables: 18 months in 3 s
+    teacher: 18 months in 100 s
+  C1 F re-chosen == phase RO's best rule on 11 patterns: names all match, largest profit difference $0.0e+00
+  C2 shift-only teacher == Step 0c's MPC on 44 months: largest difference $0.0e+00
+  C3 teacher schedules replayed in the reference simulator: 20 months, largest difference $2.5e-10
+  T1: n=66  mean F $17,476  HF $18,043  teacher $17,959  teacher > F in 57
+  T1-old: n=66  mean F $17,670  HF $18,114  teacher $18,073  teacher > F in 60
+  T2: n=405  mean F $13,453  HF $13,797  teacher $13,844  teacher > F in 389
+  T3: n=300  mean F $11,554  HF $11,839  teacher $11,953  teacher > F in 289
+  T4: n=18  mean F $9,598  HF $9,598  teacher $9,776  teacher > F in 11
+>>> baselines: 855 months (complete); controls pass; T1 teacher-F $483; T1-old teacher-F $403; T2 teacher-F $391; T3 teacher-F $399; T4 teacher-F $178
+=== done in 7892.4s ===

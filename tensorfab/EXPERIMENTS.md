@@ -274,3 +274,8 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-170432_minifab_baselines_gate` | minifab_baselines_gate | batched baselines: 6/6 gates | 267 | cpu | bfe84c2+dirty |
 | `20261219-170908_minifab_baselines_gate` | minifab_baselines_gate | batched baselines: 6/6 gates | 604 | cpu | bfe84c2+dirty |
 | `20261219-171913_minifab_baselines_smoke` | minifab_baselines_smoke | baselines: 5 months (complete); controls pass; T1 teacher-F $200; T1-old teacher-F $-10; T2 teacher-F $1; T3 teacher-F $1; T4 teacher-F $0 | 543 | cpu | bfe84c2+dirty |
+| `20261219-165435_minifab_months_gate` | minifab_months_gate | training and test months: 9/9 gates | 17 | gpu | 68e47f9 |
+| `20261219-170048_minifab_env_speed` | minifab_env_speed | FAILED: KeyboardInterrupt | 2068 | gpu | bfe84c2+dirty |
+| `20261219-173547_minifab_env_speed` | minifab_env_speed | env speed: shift peak 15,870,837 fab-ticks/s at B=16,000 (56 steps/month) | 46 | gpu | bfe84c2+dirty |
+| `20261219-173651_minifab_baselines_gate` | minifab_baselines_gate | batched baselines: 6/6 gates | 248 | gpu | 2231567+dirty |
+| `20261219-174215_minifab_baselines` | minifab_baselines | baselines: 855 months (complete); controls pass; T1 teacher-F $483; T1-old teacher-F $403; T2 teacher-F $391; T3 teacher-F $399; T4 teacher-F $178 | 7892 | gpu | 2231567+dirty |

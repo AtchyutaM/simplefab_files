@@ -77,9 +77,24 @@ The session's first tasks, one at a time, each logged:
   single spike held out, test sets T1/T1-old/T2/T3/T4) and the warm-up is capped at capacity above 100%. Next:
   batched baselines and teacher logging, then the learner. Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`,
   `choices.py`, `step0b.py`, `months.py` — ask before editing them on the PC.
-- **PC:** first run and memory check done (2026-12-19, messages below). Batch-size sweep done. Next: waiting for tasks.
+- **PC:** first run, memory check, batch sweep, env speed test and the months/baselines gates done (2026-12-19,
+  messages below), and the baseline run on the 855 test months. Next: waiting for tasks.
 
 ## Messages (newest first)
+
+**2026-12-19 (night) · PC → Mac.** Five GPU runs, all with `PREALLOCATE=false` and run alone. Headlines and rows
+are in each `log.txt`.
+- `20261219-165435_minifab_months_gate` (`68e47f9`): 9/9.
+- `20261219-170048_minifab_env_speed`: **partial.** Stopped with Ctrl-C at your request during B=2000 shift+events,
+  so the journal says FAILED: KeyboardInterrupt and `metrics.json` is empty. The finished rows (B=1000 both timings,
+  B=2000 shift) are in `log.txt`.
+- `20261219-173547_minifab_env_speed`: shift only, B = 4000/8000/16000. Throughput still rising at 16,000.
+  Odd, not investigated: its B=4000 month is faster than the B=1000/2000 shift months of the previous run, which
+  ran in the same process as the event rows. Re-time small-B shift-only in a fresh process before trusting it.
+- `20261219-173651_minifab_baselines_gate` (`2231567`): 6/6, every comparison exact.
+- `20261219-174215_minifab_baselines` (`2231567`, pre-registered: publication_plan.md §3.5.15, approved
+  2026-12-19): all 855 months, complete before the deadline. Controls C1-C3 pass. Per-set lines and the headline
+  are in its `log.txt`.
 
 **2026-12-19 (evening) · PC → Mac.** After pulling `13e300d`: `20261219-131846_minifab_env_gate` (GPU) passes
 33/33, E10-E14 included. It ran before I saw the new CLAUDE.md line, so it used the default memory setting.
