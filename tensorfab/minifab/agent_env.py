@@ -398,6 +398,30 @@ class AgentEnv:
         s, p, _ = self._advance(False, False)(s, p, jnp.int32(es.t), jnp.int32(self.H))
         return self.profit_of(s, open_)
 
+    def score_rows(self, es: EnvState, rows: Sequence[int], actions: np.ndarray, foresight: bool = False
+                   ) -> np.ndarray:
+        """[len(rows), N] the same as `score(es, row, actions)` for each row, in ONE batch of len(rows) x N fabs, so
+        many fabs' decisions (e.g. many months in lockstep) fill the GPU together. Rows before their own announcement
+        are scored with their orders and book as known (per row), exactly as `score` does for one row."""
+        rows = np.asarray(rows, dtype=np.int64)
+        if es.p.book is None:                       # the shared path (no per-row data): one row at a time
+            return np.stack([self.score(es, int(r), actions, foresight) for r in rows])
+        R, N = len(rows), int(actions.shape[0])
+        idx = jnp.asarray(np.repeat(rows, N))
+        take = lambda tree: jax.tree_util.tree_map(lambda x: x[idx], tree)
+        s, p = take(es.s), take(es.p)
+        open_ = None if es.open is None else take(es.open)
+        if not foresight:
+            p = nominal(p, self.exp_rep)
+        p = decide(p, np.ones(R * N, dtype=bool), es.space.decode(np.tile(actions, (R, 1))), 0)
+        if not foresight:
+            known = jnp.asarray(np.repeat(es.t < np.asarray(es.p.book.ann)[rows], N))           # [R x N]
+            s = s._replace(dem=s.dem._replace(qty=jnp.where(known[:, None], p.book.old, s.dem.qty)))
+            p = p._replace(book=p.book._replace(new=jnp.where(known[:, None], p.book.old, p.book.new),
+                                                ann=jnp.where(known, self.H + 1, p.book.ann)))
+        s, p, _ = self._advance(False, False)(s, p, jnp.int32(es.t), jnp.int32(self.H))
+        return self.profit_of(s, open_).reshape(R, N)
+
     # -- reference -----------------------------------------------------------------------------------------------------
     def _scen_of(self, es: EnvState, row: int) -> Scenario:
         return self.scen0 if es.scen is None else es.scen[row]

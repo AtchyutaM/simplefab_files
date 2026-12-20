@@ -1,0 +1,12 @@
+=== run 20261219-170908_minifab_baselines_gate ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"quick": false}
+  [PASS] B0 the 768 rule names map onto A0's choices in order
+  [PASS] B1 batched scoring == one fab at a time (6 probes x 3 fabs x 48 choices, before and after the announcement)  largest difference $0.0e+00
+  [PASS] B2 fixed tables in batches of months == one month at a time == score with foresight  3 months x 768 rules
+  [PASS] B3 batched teacher == each month alone (3 months, decisions at shifts and events)  T1 Q1: $18,275.50, 6 switches; T2 D2: $7,432.90, 1 switches; T3 D1: $7,402.14, 10 switches
+  [PASS] B4 F re-chosen on known orders == phase RO's best rule (3 patterns)  largest profit difference $0.0e+00
+  [PASS] B5 shift-only teacher == Step 0c's logged MPC (2 months)  largest difference $0.0e+00
+6/6 gates
+>>> batched baselines: 6/6 gates
+=== done in 603.6s ===

@@ -1,0 +1,37 @@
+{
+  "gates": [
+    {
+      "gate": "B0 the 768 rule names map onto A0's choices in order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "gate": "B1 batched scoring == one fab at a time (6 probes x 3 fabs x 48 choices, before and after the announcement)",
+      "pass": true,
+      "detail": "largest difference $0.0e+00"
+    },
+    {
+      "gate": "B2 fixed tables in batches of months == one month at a time == score with foresight",
+      "pass": true,
+      "detail": "3 months x 768 rules"
+    },
+    {
+      "gate": "B3 batched teacher == each month alone (3 months, decisions at shifts and events)",
+      "pass": true,
+      "detail": "T1 Q1: $18,275.50, 6 switches; T2 D2: $7,432.90, 1 switches; T3 D1: $7,402.14, 10 switches"
+    },
+    {
+      "gate": "B4 F re-chosen on known orders == phase RO's best rule (3 patterns)",
+      "pass": true,
+      "detail": "largest profit difference $0.0e+00"
+    },
+    {
+      "gate": "B5 shift-only teacher == Step 0c's logged MPC (2 months)",
+      "pass": true,
+      "detail": "largest difference $0.0e+00"
+    }
+  ],
+  "passed": 6,
+  "total": 6,
+  "all_ok": true
+}

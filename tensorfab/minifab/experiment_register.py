@@ -100,6 +100,7 @@ MONTHS_GATE_RUN: Optional[str] = "20261219-164102_minifab_months_gate"          
 MONTHS_FULL_RUNS: Dict[str, str] = {"gates": "20261219-164114_minifab_gates",                  # every suite after the months
                                     "env_gate": "20261219-165046_minifab_env_gate",            # its environment sub-run
                                     "months_gate": "20261219-165335_minifab_months_gate"}      # its months sub-run
+BASELINES_GATE_RUN: Optional[str] = "20261219-170908_minifab_baselines_gate"                    # batched baselines, gates B0-B5
 MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
@@ -139,6 +140,12 @@ NOT_RESULTS = {
     "20261206-005408_minifab_step0b_smoke": "agent Step 0b timing smoke test on UNIFORM (not a test pattern), one "
                                             "scenario each of D1, D2, Q1 (after the gate; plumbing and timing)",
     "20261209-234617_minifab_env_gate": "quick variant of the environment gates (fewer cases), before the full run",
+    "20261219-165715_minifab_env_speed_smoke": "environment speed test smoke on the Mac that crashed at start-up (a "
+                                               "wrong load-monitor call), no data; re-run as `20261219-165725`",
+    "20261219-171913_minifab_baselines_smoke": "baselines smoke on the Mac (one month per set, 3 replays), plumbing before the PC run; its "
+                                          "numbers were seen before the baseline pre-registration was approved",
+    "20261219-170432_minifab_baselines_gate": "quick variant of the batched-baseline gates (one month in B3 and B5), "
+                                              "before the full run",
     "20261219-165725_minifab_env_speed_smoke": "environment speed test, smoke on the Mac (256 fabs, both timings), plumbing before the PC run",
     "20261219-164045_minifab_months_gate": "quick variant of the months gates (fewer draws, 4 rows in M9), before the "
                                            "full run `20261219-164102`; its M9 label overstated the conditions covered",
@@ -480,6 +487,9 @@ SUITE_WHAT = {
     "training and test months": "load x shape months: totals, shares, the held-out single-spike family and the test "
                                 "patterns never trained on, disjoint seeds, set sizes, Steps 0b-0f reproduced, the "
                                 "warm-up cap, and new extreme months against the reference simulator",
+    "batched baselines": "the 768 rule names in A0's order; batched scoring == one fab at a time; fixed-rule tables "
+                         "independent of batching; the batched teacher == each month alone; F == phase RO's best "
+                         "rule; the shift-only teacher == Step 0c's logged results",
     "release quota": "the release-plan rule (phase RQ): an unlimited plan equals the base rule; tensor equals "
                      "reference on the rule's own, zero and random plans; the differentiable rule's forward equals the "
                      "tensor rule tick for tick, hard and straight-through; plan gradient zero in hard mode, finite "
@@ -3002,7 +3012,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values())
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

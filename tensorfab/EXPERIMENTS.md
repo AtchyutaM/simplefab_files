@@ -271,3 +271,6 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261219-164114_minifab_gates` | minifab_gates | reference sim 54/54; tensor exact sim 47/47; differentiable sim 23/23; diff sim, setup_grad 27/27; diff sim, setup_price 27/27; release quota 21/21; CP-SAT window model 113/113; agent environment 33/33; training and test months 9/9 | 721 | cpu | 6af860f+dirty |
 | `20261219-165715_minifab_env_speed_smoke` | minifab_env_speed_smoke | FAILED: AttributeError | 1 | cpu | 68e47f9+dirty |
 | `20261219-165725_minifab_env_speed_smoke` | minifab_env_speed_smoke | env speed: shift peak 1,580,341 fab-ticks/s at B=256 (56 steps/month); shift+events peak 463,567 fab-ticks/s at B=256 (1,405 steps/month) | 14 | cpu | 68e47f9+dirty |
+| `20261219-170432_minifab_baselines_gate` | minifab_baselines_gate | batched baselines: 6/6 gates | 267 | cpu | bfe84c2+dirty |
+| `20261219-170908_minifab_baselines_gate` | minifab_baselines_gate | batched baselines: 6/6 gates | 604 | cpu | bfe84c2+dirty |
+| `20261219-171913_minifab_baselines_smoke` | minifab_baselines_smoke | baselines: 5 months (complete); controls pass; T1 teacher-F $200; T1-old teacher-F $-10; T2 teacher-F $1; T3 teacher-F $1; T4 teacher-F $0 | 543 | cpu | bfe84c2+dirty |

@@ -1,0 +1,14 @@
+{
+  "sets": [
+    "T1",
+    "T1-old",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "chunk": 13,
+  "ref_sample": 3,
+  "deadline": "2026-12-21T12:00",
+  "smoke": true,
+  "prereg": ""
+}
