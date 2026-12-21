@@ -99,7 +99,15 @@ alone on the GPU, with
 3. `python -m tensorfab.minifab.verify_learner` — the learner's checks L1-L8, and the in-loop rollout timed at 4,096
    fabs. Put the timing line in your message: it sets the training budget.
 4. `python -m tensorfab.minifab.imitation --log-run 20261220-113017_minifab_teacher_log --smoke` — plumbing only (two
-   shards, one epoch). The imitation run itself waits for the training pre-registration.
+   shards, one epoch).
+5. (training pre-registration approved by the user on the Mac, 2026-12-21 12:19 MST) the imitation run:
+   `python -m tensorfab.minifab.imitation --log-run 20261220-113017_minifab_teacher_log --prereg "plan §3.5.21"`.
+   It writes `agent_tau3.npz`, `agent_tau10.npz`, `agent_tau30.npz` and names the chosen one in `metrics.json`
+   (`chosen_tau`).
+6. PPO, three seeds one after another, each from the chosen file:
+   `python -m tensorfab.minifab.ppo --init tensorfab/runs/<imitation run>/agent_tau<chosen>.npz --seed <0, 1, 2> --B 4096
+   --rounds 1000 --hours 20 --deadline 2027-01-03T08:00 --prereg "plan §3.5.21"`. A seed that crashes is restarted once
+   from its start (log it); never re-run a seed to change its outcome.
 Then add a message here with the run ids, the headlines and the timing line. Committing the run folders needs the user's
 OK on the PC.
 

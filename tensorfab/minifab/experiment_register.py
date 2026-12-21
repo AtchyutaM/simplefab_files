@@ -126,6 +126,9 @@ BASELINES_GATE_RUN: Optional[str] = "20261219-170908_minifab_baselines_gate"    
 MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
+    "20261221-121746_minifab_ppo_smoke": "PPO entry-point smoke on the Mac (8 months, 3 rounds): found that a round with fewer "
+                                         "decisions than one minibatch skipped every update; fixed in ppo.py",
+    "20261221-121800_minifab_ppo_smoke": "PPO entry-point smoke on the Mac after that fix (8 months, 3 rounds): plumbing only",
     "20261112-014452_minifab_gates": "superseded by `20261113-085627` (gates re-run after the campaign); it counted one "
                                      "Q6 window twice (CP-SAT 114/114)",
     "20261108-092306_minifab_gradst": "20-step trial of stage A at 6.36 only, before the full run",

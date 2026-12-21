@@ -104,12 +104,13 @@ class PPO:
         adv = batch["adv"]
         adv = (adv - adv.mean()) / (adv.std() + 1e-8)
         n = len(adv)
+        mb = min(self.minibatch, n)                    # a small round (a smoke run, a check) is one minibatch
         stats = []
         for _ in range(self.epochs):
             perm = rng.permutation(n)
-            for i in range(0, n, self.minibatch):
-                j = np.sort(perm[i:i + self.minibatch])
-                if len(j) < self.minibatch // 4:
+            for i in range(0, n, mb):
+                j = np.sort(perm[i:i + mb])
+                if len(j) < mb // 4:                   # drop a short tail minibatch
                     continue
                 self.params, self.opt, aux = self._step(
                     self.params, self.opt, jnp.asarray(batch["x"][j]), jnp.asarray(batch["a"][j]),
@@ -140,6 +141,7 @@ def main() -> int:
     ap.add_argument("--epochs", type=int, default=4)
     ap.add_argument("--minibatch", type=int, default=4096)
     ap.add_argument("--deadline", default="", help="stop rule: no round starts after this time (ISO)")
+    ap.add_argument("--hours", type=float, default=0.0, help="stop rule: no round starts after this many hours of the run")
     ap.add_argument("--smoke", action="store_true", help="B=8, 3 rounds, 6 validation months: plumbing, not a result")
     ap.add_argument("--prereg", default="")
     args = ap.parse_args()
@@ -170,10 +172,14 @@ def main() -> int:
         best = {"round": 0, "val_mean": float(v0.mean()), "params": jax.device_get(L.params)}
         run.log(f"  round 0: validation mean ${v0.mean():,.2f} (greedy)")
         status = "complete"
+        t_start = time.perf_counter()
         with LoadMonitor() as lm:
             for rd in range(1, args.rounds + 1):
                 if deadline is not None and datetime.now() > deadline:
                     status = f"stopped at the deadline before round {rd}"
+                    break
+                if args.hours > 0 and time.perf_counter() - t_start > 3600 * args.hours:
+                    status = f"stopped at the {args.hours:g}-hour budget before round {rd}"
                     break
                 t0 = time.perf_counter()
                 months = M.training_months(stream, args.B)

@@ -1,0 +1,10 @@
+=== run 20261221-121800_minifab_ppo_smoke ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"init": null, "seed": 0, "B": 8, "rounds": 3, "value_rounds": 1, "val_every": 2, "lr": 0.0001, "ecoef": 0.001, "epochs": 4, "minibatch": 4096, "deadline": "", "hours": 1.0, "smoke": true, "prereg": ""}
+  start: random
+  round 0: validation mean $1,593.36 (greedy)
+  round 1: train $12,570; kl 0.0000 clipped 0.00 entropy 6.64; 0.0+1.66+0.22 s
+  round 2: train $9,712, validation $8,889.82; kl 0.0001 clipped 0.00 entropy 6.64; 0.0+0.47+0.21 s
+  round 3: train $9,035, validation $9,530.79; kl 0.0001 clipped 0.00 entropy 6.64; 0.0+0.75+0.21 s
+>>> PPO seed 0: complete; validation $1,593 -> best $9,531 (round 3)
+=== done in 7.0s ===
