@@ -1,0 +1,9 @@
+{
+  "chunk": 13,
+  "max_fabs": 24576,
+  "deadline": "2026-12-23T08:00",
+  "smoke": true,
+  "no_ref": false,
+  "analyze": null,
+  "prereg": "publication_plan.md \u00a73.5.19"
+}

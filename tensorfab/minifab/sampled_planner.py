@@ -18,7 +18,7 @@ Switch if the best beats the rule in force by more than $0.01; start from F; no 
 state, so with shift-start decisions, K = 4 and Step 0e's random streams the planner reproduces Step 0e (control P-C2).
 
     python -m tensorfab.minifab.sampled_planner                 # the registered run (PC GPU, alone, after the checks)
-    python -m tensorfab.minifab.sampled_planner --smoke         # 1 month, K = 2: plumbing, not a result
+    python -m tensorfab.minifab.sampled_planner --smoke         # 1 month each, controls included, K = 2: plumbing
     python -m tensorfab.minifab.sampled_planner --analyze <run> # recompute the verdicts (also on a partial run)
 
 Checks: `python -m tensorfab.minifab.verify_planner` (P1-P5).
@@ -288,7 +288,7 @@ def main() -> int:
     ap.add_argument("--chunk", type=int, default=13)
     ap.add_argument("--max-fabs", type=int, default=MAX_FABS)
     ap.add_argument("--deadline", default=DEADLINE)
-    ap.add_argument("--smoke", action="store_true", help="1 month, K = 2, no controls: plumbing only, not a result")
+    ap.add_argument("--smoke", action="store_true", help="1 month each (controls included), K = 2: plumbing only, not a result")
     ap.add_argument("--no-ref", action="store_true", help="skip the reference replays (P-C4): not for the registered run")
     ap.add_argument("--analyze", help="recompute the verdicts from a (partial) run directory name")
     ap.add_argument("--prereg", default="publication_plan.md §3.5.19")
@@ -312,48 +312,48 @@ def main() -> int:
         sets = M.test_sets()
         t1 = [m for m in sets["T1"] if m.cond in ("D1", "D2")]
         old = [m for m in sets["T1-old"] if m.cond in ("D1", "D2") and m.seed == 0]
-        if args.smoke:
-            t1, old = t1[:1], []
+        if args.smoke:                       # the whole path, controls included, on one month each
+            t1, old = t1[:1], old[:1]
         base = [bl[("T1", m.pattern, m.cond, m.seed)] for m in t1]
         lps = lp_for(t1)
         rows = [{"pattern": m.pattern, "cond": m.cond, "seed": m.seed, "F_idx": b["F_idx"], "F": b["F_actual"],
-                 "T": b["T_profit"], "HF": b["HF_profit"], "lp": L} for m, b in zip(t1, base)]
+                 "T": b["T_profit"], "HF": b["HF_profit"], "lp": L} for m, b, L in zip(t1, base, lps)]
         ctl: Dict[str, Any] = {}
         status = "complete"
         save = lambda: (run.dir / "partial.json").write_text(json.dumps({"rows": rows, "controls": ctl,
                                                                           "status": status}))
         with LoadMonitor() as lm:
-            if not args.smoke:
-                # P-C3: sampler moments
-                ctl["P-C3"] = sampler_moments(env)
-                run.log(f"  P-C3 sampler: {ctl['P-C3']['got']} vs {ctl['P-C3']['expected']} -> "
-                        f"{'pass' if ctl['P-C3']['pass'] else 'FAIL'}")
-                # P-C2: Step 0e reproduced (shift starts only, K = 4, Step 0e's streams)
-                e = json.loads((RUNS_DIR / ER.STEP0E_RUN / "metrics.json").read_text())["results"]
-                f_old = [bl[("T1-old", m.pattern, m.cond, m.seed)]["F_idx"] for m in old]
-                fn = sampled(env, old, 4)
-                t0 = time.perf_counter()
-                r2 = planner(env, space, [m.scenario(env) for m in old], f_old, fn, SHIFT_ONLY, EPS, args.chunk,
-                             args.max_fabs)
-                d2 = [abs(r["profit"] - e[f"{m.pattern}|{m.cond}|{m.seed}"]["MS"]) for m, r in zip(old, r2)]
-                ctl["P-C2"] = {"n": len(old), "worst": max(d2), "pass": max(d2) <= TOL,
-                               "wall_s": round(time.perf_counter() - t0, 1)}
-                run.log(f"  P-C2 shift-only K=4 == Step 0e on {len(old)} scenarios: largest difference "
-                        f"${max(d2):.1e} -> {'pass' if ctl['P-C2']['pass'] else 'FAIL'} ({ctl['P-C2']['wall_s']} s)")
-                # P-C1: K = 1 with the breakdown-free future reproduces stage 1's teacher
-                t0 = time.perf_counter()
-                r1 = planner(env, space, [m.scenario(env) for m in t1], [r["F_idx"] for r in rows], nominal_fn(env),
-                             SHIFT_EVENTS, EPS, args.chunk, args.max_fabs)
-                d1 = [abs(r["profit"] - b["T_profit"]) for r, b in zip(r1, base)]
-                same = [[list(x) for x in r["seq"]] == b["T_seq"] for r, b in zip(r1, base)]
-                ctl["P-C1"] = {"n": len(t1), "worst": max(d1), "same_choices": int(sum(same)),
-                               "pass": max(d1) <= TOL and all(same), "wall_s": round(time.perf_counter() - t0, 1)}
-                run.log(f"  P-C1 K=1 nominal == stage 1's teacher on {len(t1)} months: largest difference "
-                        f"${max(d1):.1e}, same choices in {sum(same)} -> {'pass' if ctl['P-C1']['pass'] else 'FAIL'}")
-                save()
-                if not (ctl["P-C1"]["pass"] and ctl["P-C2"]["pass"] and ctl["P-C3"]["pass"]):
-                    status = "stopped: a control failed"
-                    run.log(f"  {status}; nothing is claimed but the failure")
+            # controls (on one month each in a smoke run)
+            # P-C3: sampler moments
+            ctl["P-C3"] = sampler_moments(env)
+            run.log(f"  P-C3 sampler: {ctl['P-C3']['got']} vs {ctl['P-C3']['expected']} -> "
+                    f"{'pass' if ctl['P-C3']['pass'] else 'FAIL'}")
+            # P-C2: Step 0e reproduced (shift starts only, K = 4, Step 0e's streams)
+            e = json.loads((RUNS_DIR / ER.STEP0E_RUN / "metrics.json").read_text())["results"]
+            f_old = [bl[("T1-old", m.pattern, m.cond, m.seed)]["F_idx"] for m in old]
+            fn = sampled(env, old, 4)
+            t0 = time.perf_counter()
+            r2 = planner(env, space, [m.scenario(env) for m in old], f_old, fn, SHIFT_ONLY, EPS, args.chunk,
+                         args.max_fabs)
+            d2 = [abs(r["profit"] - e[f"{m.pattern}|{m.cond}|{m.seed}"]["MS"]) for m, r in zip(old, r2)]
+            ctl["P-C2"] = {"n": len(old), "worst": max(d2), "pass": max(d2) <= TOL,
+                           "wall_s": round(time.perf_counter() - t0, 1)}
+            run.log(f"  P-C2 shift-only K=4 == Step 0e on {len(old)} scenarios: largest difference "
+                    f"${max(d2):.1e} -> {'pass' if ctl['P-C2']['pass'] else 'FAIL'} ({ctl['P-C2']['wall_s']} s)")
+            # P-C1: K = 1 with the breakdown-free future reproduces stage 1's teacher
+            t0 = time.perf_counter()
+            r1 = planner(env, space, [m.scenario(env) for m in t1], [r["F_idx"] for r in rows], nominal_fn(env),
+                         SHIFT_EVENTS, EPS, args.chunk, args.max_fabs)
+            d1 = [abs(r["profit"] - b["T_profit"]) for r, b in zip(r1, base)]
+            same = [[list(x) for x in r["seq"]] == b["T_seq"] for r, b in zip(r1, base)]
+            ctl["P-C1"] = {"n": len(t1), "worst": max(d1), "same_choices": int(sum(same)),
+                           "pass": max(d1) <= TOL and all(same), "wall_s": round(time.perf_counter() - t0, 1)}
+            run.log(f"  P-C1 K=1 nominal == stage 1's teacher on {len(t1)} months: largest difference "
+                    f"${max(d1):.1e}, same choices in {sum(same)} -> {'pass' if ctl['P-C1']['pass'] else 'FAIL'}")
+            save()
+            if not (ctl["P-C1"]["pass"] and ctl["P-C2"]["pass"] and ctl["P-C3"]["pass"]):
+                status = "stopped: a control failed"
+                run.log(f"  {status}; nothing is claimed but the failure")
             for K in ((2,) if args.smoke else KS):
                 if status != "complete":
                     break

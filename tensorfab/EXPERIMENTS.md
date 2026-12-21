@@ -300,3 +300,4 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261221-120406_minifab_learner_gate` | minifab_learner_gate | learner: 8/8 gates; in-loop rollout 0.97 M fab-ticks/s at B=64 | 334 | cpu | a2b8cbc+dirty |
 | `20261221-121746_minifab_ppo_smoke` | minifab_ppo_smoke | PPO seed 0: complete; validation $1,593 -> best $1,593 (round 0) | 6 | cpu | a271671+dirty |
 | `20261221-121800_minifab_ppo_smoke` | minifab_ppo_smoke | PPO seed 0: complete; validation $1,593 -> best $9,531 (round 3) | 7 | cpu | a271671+dirty |
+| `20261221-122254_minifab_sampled_planner_smoke` | minifab_sampled_planner_smoke | stage 2 sampled-futures planner: complete; controls pass;  | 532 | cpu | 442cc4f+dirty |

@@ -113,10 +113,12 @@ PC4_RUNS: Dict[str, str] = {"env_gate_gpu": "20261220-110749_minifab_env_gate", 
                             "env_speed_4": "20261219-204737_minifab_env_speed",        # order test
                             "env_speed_5": "20261219-204918_minifab_env_speed"}        # order test, repeat
 CPSAT_SAMPLE_RUN: Optional[str] = "20261220-143147_minifab_cpsat_sample"   # stage 3: CP-SAT on 20 test months (Mac, §3.5.18)
-PLANNER_GATE_RUNS: Dict[str, str] = {"mac_quick": "20261221-112753_minifab_planner_gate"}   # stage 2 checks P1-P7
+PLANNER_GATE_RUNS: Dict[str, str] = {"mac_quick": "20261221-112753_minifab_planner_gate",   # stage 2 checks P1-P7
+                                     "pc_gpu": "20261221-121657_minifab_planner_gate"}     # on the PC (7/7, relayed)
 LEARNER_GATE_RUNS: Dict[str, str] = {"mac_quick_1": "20261221-114701_minifab_learner_gate",   # learner checks L1-L8
                                      "mac_quick_2": "20261221-115214_minifab_learner_gate",   # L7 FAIL (value scale)
-                                     "mac_quick": "20261221-120406_minifab_learner_gate"}     # after the fix: 8/8
+                                     "mac_quick": "20261221-120406_minifab_learner_gate",     # after the fix: 8/8
+                                     "pc_gpu": "20261221-122302_minifab_learner_gate"}        # on the PC (8/8, relayed)
 # the PC's runs pulled with the baselines (14a14ca)
 PC3_RUNS: Dict[str, str] = {"months_gate_gpu": "20261219-165435_minifab_months_gate",
                             "env_speed_1": "20261219-170048_minifab_env_speed",      # interrupted on request; rows in log
@@ -126,6 +128,11 @@ BASELINES_GATE_RUN: Optional[str] = "20261219-170908_minifab_baselines_gate"    
 MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
+    "20261221-122254_minifab_sampled_planner_smoke": "stage 2's whole entry point on the Mac after the fix (one month each, "
+                                                     "controls included, K = 2): plumbing, not a result",
+    "20261221-122153_minifab_sampled_planner": "stage 2's first start on the PC: crashed after 1.6 s, before any control "
+                                               "ran (NameError in main: the LP bounds were never bound to the rows; a "
+                                               "harness bug); fixed and smoke-tested on the Mac; nothing was measured",
     "20261221-121746_minifab_ppo_smoke": "PPO entry-point smoke on the Mac (8 months, 3 rounds): found that a round with fewer "
                                          "decisions than one minibatch skipped every update; fixed in ppo.py",
     "20261221-121800_minifab_ppo_smoke": "PPO entry-point smoke on the Mac after that fix (8 months, 3 rounds): plumbing only",

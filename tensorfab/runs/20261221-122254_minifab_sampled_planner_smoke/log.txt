@@ -1,0 +1,9 @@
+=== run 20261221-122254_minifab_sampled_planner_smoke ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"chunk": 13, "max_fabs": 24576, "deadline": "2026-12-23T08:00", "smoke": true, "no_ref": false, "analyze": null, "prereg": "publication_plan.md \u00a73.5.19"}
+  P-C3 sampler: {'ttf': 600.37325, 'rep': 83.9837625, 'd2_n': 3.98} vs {'ttf': 600.0, 'rep': 84.0, 'd2_n': 4.0} -> pass
+  P-C2 shift-only K=4 == Step 0e on 1 scenarios: largest difference $0.0e+00 -> pass (242.0 s)
+  P-C1 K=1 nominal == stage 1's teacher on 1 months: largest difference $0.0e+00, same choices in 1 -> pass
+  K = 2: 1 months in 181 s; mean $18,303.01; reference replay largest difference 1.5e-11
+>>> stage 2 sampled-futures planner: complete; controls pass; 
+=== done in 532.4s ===
