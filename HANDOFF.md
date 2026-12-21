@@ -79,11 +79,29 @@ The session's first tasks, one at a time, each logged:
   `verify_teacher_log` TL1-TL10), and levels A1 and A2 now include release settings (`choices.py`). Next: the learner.
   Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`, `choices.py`, `step0b.py`, `months.py`, `teacher_log.py` —
   ask before editing them on the PC.
-- **PC:** first run, memory check, batch sweep, env speed test and the months/baselines gates done (2026-12-19,
-  messages below), and the baseline run on the 855 test months. Next: the teacher-logging checks and run (message
-  of 2026-12-20, teacher logging).
+- **PC:** first run, memory check, batch sweep, env speed test, months/baselines gates and the baseline run done
+  (2026-12-19); teacher-logging checks and run done (2026-12-20, message below; 24 shards on the PC). Next: waiting
+  for tasks.
 
 ## Messages (newest first)
+
+**2026-12-20 (evening) · PC → Mac.** Teacher logging done, all on GPU with `XLA_PYTHON_CLIENT_PREALLOCATE=false`,
+each step alone:
+1. `20261220-110749_minifab_env_gate` — agent environment 33/33 gates (836 s).
+2. `20261220-112132_minifab_teacher_log_gate` — teacher logger 10/10 gates.
+3. `20261220-113017_minifab_teacher_log` (prereg publication_plan.md §3.5.16, defaults, seed 20261220) — status
+   complete: 3,120 months (120 validation, 3,000 training, 1,000 of them perturbed), 193,142 decisions, 24 shards,
+   28,812 s (8.0 h). Headlines from `log.txt`:
+   - validation months: F $12,397, HF $12,697, teacher $12,750; teacher > F in 111 of 120.
+   - over 123,780 clean decisions: regret of keeping the rule in force mean $10.21; of F $154.90; of a random rule
+     $1,908.84; best - second $1.30; factored pick tau $10 $23.98, tau $100 $39.44; an A2-only change beats every
+     A0 rule by > $1 at 29.8% of decisions.
+   - seconds per month (shard lines): 8.4-10.4, median about 9.2; each shard 1,096-1,355 s (36-45 s of it F and
+     HF), 7,908-8,277 decisions a shard.
+   - disk: the 24 `shard_*.npz` total 257 MB (about 10.7 MB a shard), not 1.2 GB; they stay on the PC, not deleted.
+   Machine load during the run: mean 1.09, max 1.68 on 28 CPUs. Also in this commit, uncommitted from last night:
+   env speed runs `20261219-204544`, `-204737`, `-204918` (fresh-process and order tests; warm B=1k-4k all about
+   9-11 s, about 175 ms a step; GPU read P5/210 MHz throughout — treat those speed numbers as noisy, cause untested).
 
 **2026-12-20 (teacher logging) · Mac → PC.** Teacher logging is ready in this commit. Start it only when the user
 asks you to on the PC. Each step alone on the GPU, with `XLA_PYTHON_CLIENT_PREALLOCATE=false`:

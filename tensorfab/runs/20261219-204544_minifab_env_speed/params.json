@@ -1,0 +1,11 @@
+{
+  "batches": [
+    1000,
+    2000,
+    4000
+  ],
+  "timings": [
+    "shift"
+  ],
+  "smoke": false
+}

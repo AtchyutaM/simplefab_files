@@ -285,3 +285,9 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261220-100145_minifab_teacher_log_smoke` | minifab_teacher_log_smoke | teacher log: 3 months, 178 decisions, 1 shards (complete) | 227 | cpu | d0f47f6+dirty |
 | `20261220-100545_minifab_teacher_log_gate` | minifab_teacher_log_gate | teacher logger: 10/10 gates | 1248 | cpu | d0f47f6+dirty |
 | `20261220-102736_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 194 | cpu | d0f47f6+dirty |
+| `20261219-204544_minifab_env_speed` | minifab_env_speed | env speed: shift peak 2,699,722 fab-ticks/s at B=4,000 (56 steps/month) | 68 | gpu | 14a14ca |
+| `20261219-204737_minifab_env_speed` | minifab_env_speed | env speed: shift peak 3,624,382 fab-ticks/s at B=4,000 (56 steps/month) | 84 | gpu | 14a14ca+dirty |
+| `20261219-204918_minifab_env_speed` | minifab_env_speed | env speed: shift peak 3,358,057 fab-ticks/s at B=4,000 (56 steps/month) | 84 | gpu | 14a14ca+dirty |
+| `20261220-110749_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 836 | gpu | d6edfa8+dirty |
+| `20261220-112132_minifab_teacher_log_gate` | minifab_teacher_log_gate | teacher logger: 10/10 gates | 542 | gpu | d6edfa8+dirty |
+| `20261220-113017_minifab_teacher_log` | minifab_teacher_log | teacher log: 3120 months, 193,142 decisions, 24 shards (complete) | 28812 | gpu | d6edfa8+dirty |

@@ -1,0 +1,59 @@
+{
+  "rows": [
+    {
+      "B": 4000,
+      "timing": "shift",
+      "prep_s": 1.7,
+      "cold_s": 6.35,
+      "warm_s": 9.61,
+      "steps": 56,
+      "decisions": 224000,
+      "fab_ticks_per_s": 3358057,
+      "observe_share": 0.171,
+      "ms_per_step": 171.53
+    },
+    {
+      "B": 1000,
+      "timing": "shift",
+      "prep_s": 0.4,
+      "cold_s": 10.73,
+      "warm_s": 9.77,
+      "steps": 56,
+      "decisions": 56000,
+      "fab_ticks_per_s": 825603,
+      "observe_share": 0.124,
+      "ms_per_step": 174.42
+    },
+    {
+      "B": 2000,
+      "timing": "shift",
+      "prep_s": 0.5,
+      "cold_s": 12.1,
+      "warm_s": 9.81,
+      "steps": 56,
+      "decisions": 112000,
+      "fab_ticks_per_s": 1643700,
+      "observe_share": 0.136,
+      "ms_per_step": 175.21
+    },
+    {
+      "B": 4000,
+      "timing": "shift",
+      "prep_s": 0.2,
+      "cold_s": 10.45,
+      "warm_s": 10.23,
+      "steps": 56,
+      "decisions": 224000,
+      "fab_ticks_per_s": 3153963,
+      "observe_share": 0.162,
+      "ms_per_step": 182.63
+    }
+  ],
+  "ticks_per_month": 8064,
+  "load": {
+    "load_mean": 1.15,
+    "load_max": 1.51,
+    "samples": 17,
+    "cpus": 28
+  }
+}

@@ -1,0 +1,9 @@
+=== run 20261219-204918_minifab_env_speed ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"batches": [4000, 1000, 2000, 4000], "timings": ["shift"], "smoke": false}
+  B= 4,000  shift         warm    9.61 s  cold    6.35 s  steps     56     3,358,057 fab-ticks/s  observe 17%  171.53 ms/step
+  B= 1,000  shift         warm    9.77 s  cold   10.73 s  steps     56       825,603 fab-ticks/s  observe 12%  174.42 ms/step
+  B= 2,000  shift         warm    9.81 s  cold   12.10 s  steps     56     1,643,700 fab-ticks/s  observe 14%  175.21 ms/step
+  B= 4,000  shift         warm   10.23 s  cold   10.45 s  steps     56     3,153,963 fab-ticks/s  observe 16%  182.63 ms/step
+>>> env speed: shift peak 3,358,057 fab-ticks/s at B=4,000 (56 steps/month)
+=== done in 83.5s ===

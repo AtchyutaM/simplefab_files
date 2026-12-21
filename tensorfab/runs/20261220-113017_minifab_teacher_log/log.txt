@@ -1,0 +1,32 @@
+=== run 20261220-113017_minifab_teacher_log ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"train": 3000, "seed": 20261220, "chunk": 13, "shard_batches": 10, "rho": 0.25, "deadline": "2026-12-22T08:00", "smoke": false, "summarize": "", "prereg": "publication_plan.md \u00a73.5.16", "perturb_every": 3, "taus": [10.0, 100.0], "within": [1.0, 10.0, 100.0], "eps": 0.01}
+  3120 months (120 validation, 1000 perturbed), 13 a batch, 130 a shard
+  shard 0: months 0-129, 7,983 decisions, 1194 s (45 s of it F and HF; 9.2 s a month)
+  shard 1: months 130-259, 7,973 decisions, 1168 s (44 s of it F and HF; 9.0 s a month)
+  shard 2: months 260-389, 8,277 decisions, 1355 s (39 s of it F and HF; 10.4 s a month)
+  shard 3: months 390-519, 8,052 decisions, 1198 s (38 s of it F and HF; 9.2 s a month)
+  shard 4: months 520-649, 8,037 decisions, 1194 s (36 s of it F and HF; 9.2 s a month)
+  shard 5: months 650-779, 8,095 decisions, 1241 s (39 s of it F and HF; 9.5 s a month)
+  shard 6: months 780-909, 7,908 decisions, 1130 s (39 s of it F and HF; 8.7 s a month)
+  shard 7: months 910-1039, 8,149 decisions, 1254 s (38 s of it F and HF; 9.6 s a month)
+  shard 8: months 1040-1169, 7,966 decisions, 1137 s (38 s of it F and HF; 8.7 s a month)
+  shard 9: months 1170-1299, 8,154 decisions, 1285 s (36 s of it F and HF; 9.9 s a month)
+  shard 10: months 1300-1429, 8,015 decisions, 1187 s (38 s of it F and HF; 9.1 s a month)
+  shard 11: months 1430-1559, 8,061 decisions, 1203 s (39 s of it F and HF; 9.3 s a month)
+  shard 12: months 1560-1689, 8,060 decisions, 1214 s (39 s of it F and HF; 9.3 s a month)
+  shard 13: months 1690-1819, 8,017 decisions, 1160 s (37 s of it F and HF; 8.9 s a month)
+  shard 14: months 1820-1949, 8,075 decisions, 1202 s (36 s of it F and HF; 9.2 s a month)
+  shard 15: months 1950-2079, 7,910 decisions, 1096 s (38 s of it F and HF; 8.4 s a month)
+  shard 16: months 2080-2209, 8,152 decisions, 1252 s (37 s of it F and HF; 9.6 s a month)
+  shard 17: months 2210-2339, 8,033 decisions, 1183 s (36 s of it F and HF; 9.1 s a month)
+  shard 18: months 2340-2469, 8,176 decisions, 1283 s (36 s of it F and HF; 9.9 s a month)
+  shard 19: months 2470-2599, 8,066 decisions, 1178 s (36 s of it F and HF; 9.1 s a month)
+  shard 20: months 2600-2729, 7,919 decisions, 1124 s (38 s of it F and HF; 8.6 s a month)
+  shard 21: months 2730-2859, 8,180 decisions, 1307 s (37 s of it F and HF; 10.1 s a month)
+  shard 22: months 2860-2989, 7,936 decisions, 1116 s (36 s of it F and HF; 8.6 s a month)
+  shard 23: months 2990-3119, 7,948 decisions, 1149 s (36 s of it F and HF; 8.8 s a month)
+  summary over 123,780 clean decisions: regret of keeping the rule in force mean $10.21; of F $154.90; of a random rule $1908.84; best - second $1.30; factored pick tau $10 $23.98, tau $100 $39.44; an A2-only change beats every A0 rule by > $1 at 29.8% of decisions
+  validation months: F $12,397, HF $12,697, teacher $12,750; teacher > F in 111 of 120
+>>> teacher log: 3120 months, 193,142 decisions, 24 shards (complete)
+=== done in 28812.2s ===
