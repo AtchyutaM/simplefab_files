@@ -1,0 +1,13 @@
+=== run 20261221-112753_minifab_planner_gate ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"quick": true}
+  [PASS] P1 sampler averages within 4 standard errors (D1 time to failure, repair; D2 outages)  ttf 600.37 vs 600.00 (se 0.64); rep 83.98 vs 84.00 (se 0.03); d2_n 3.98 vs 4.00 (se 0.04)
+  [PASS] P2 scoring with 3 copies of the breakdown-free future == score_rows (4 decisions x 768)  largest difference $1.8e-12; smaller calls change $0.0e+00
+  [PASS] P3 K = 1 breakdown-free == stage 1's teacher (2 T1 months, 146 decisions)  largest profit difference $0.0e+00; choices identical
+  [PASS] P4 shift starts only, K = 4, Step 0e's streams == Step 0e (1 scenarios)  largest difference $0.0e+00; e.g. ALTERNATING_92 D1: $18,283.716 vs $18,283.716
+  [PASS] P5 planner months replay in the reference simulator (shift starts only K = 4; shift starts and events K = 2)  largest difference $1.5e-11
+  [PASS] P7 the same month planned twice: same choices and profit  84 decisions, 47 switches
+  [PASS] P6 no leakage: true future breakdowns changed at 4 decisions; sampled futures unchanged, past breakdowns kept  0 decisions with a different future; past kept
+7/7 gates
+>>> sampled-futures planner: 7/7 gates
+=== done in 1061.9s ===

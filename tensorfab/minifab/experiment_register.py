@@ -113,6 +113,10 @@ PC4_RUNS: Dict[str, str] = {"env_gate_gpu": "20261220-110749_minifab_env_gate", 
                             "env_speed_4": "20261219-204737_minifab_env_speed",        # order test
                             "env_speed_5": "20261219-204918_minifab_env_speed"}        # order test, repeat
 CPSAT_SAMPLE_RUN: Optional[str] = "20261220-143147_minifab_cpsat_sample"   # stage 3: CP-SAT on 20 test months (Mac, §3.5.18)
+PLANNER_GATE_RUNS: Dict[str, str] = {"mac_quick": "20261221-112753_minifab_planner_gate"}   # stage 2 checks P1-P7
+LEARNER_GATE_RUNS: Dict[str, str] = {"mac_quick_1": "20261221-114701_minifab_learner_gate",   # learner checks L1-L8
+                                     "mac_quick_2": "20261221-115214_minifab_learner_gate",   # L7 FAIL (value scale)
+                                     "mac_quick": "20261221-120406_minifab_learner_gate"}     # after the fix: 8/8
 # the PC's runs pulled with the baselines (14a14ca)
 PC3_RUNS: Dict[str, str] = {"months_gate_gpu": "20261219-165435_minifab_months_gate",
                             "env_speed_1": "20261219-170048_minifab_env_speed",      # interrupted on request; rows in log
@@ -2048,7 +2052,9 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_teacher_log()}
 
-{sec_cpsat_sample()}"""
+{sec_cpsat_sample()}
+
+{sec_learner_code()}"""
 
 
 def sec_ro() -> str:
@@ -2849,6 +2855,40 @@ CPSAT_PRED = [("C0", "every F replay matches and every CP-SAT incumbent agrees i
               ("S5", "no solve stops short of its budget; no solve's mean machine load above 10.5", "0.85")]
 
 
+def sec_learner_code() -> str:
+    """Stage 2's planner and the learner: code and checks, before any result run (plan §3.5.19-3.5.20)."""
+    head = """### 5.31 Stage 2's planner and the learner: code and checks (designs drafted and approved 2026-12-21)
+
+**Drafted** 2026-12-21: the stage 2 design and pre-registration (plan §3.5.19) and the learner's design (§3.5.20), both
+before any of their code; **approved by the user 2026-12-21 12:13 MST** (with the value-scale fix below already in). **Built the same day, before any result run:** `sampled_planner.py` (Step 0e's sampler on
+the agent environment, the planner at shift starts and events), `verify_planner.py` (P1-P7); `agent_net.py` (the
+network with A2's heads picked one after another, A0's masks, Adam by hand, the imitation loss), `loop_env.py` (the
+policy inside the compiled tick loop; exact rewards from the integer accumulators), `imitation.py`, `ppo.py`,
+`verify_learner.py` (L1-L8). Found while building: XLA's float32 division by a constant is not always correctly
+rounded, so the in-loop observation divides by exact lookup tables made with numpy (otherwise it differed from
+`env.observe` in the last bit). **Check L7 failed once** (run 20261221-115214, the first run whose months include both
+breakdown kinds; the first run's months had no D1 and passed): the imitated agent's training regret stayed above keeping
+the rule. Cause, found by re-running only L7 on the same months: the value output was in $1,000, so its squared error
+(about 100) swamped the policy's loss in the shared body, and 120 optimiser steps were too few. Fixed in the code and in
+the design: value and rewards in $10,000; L7 trains 100 epochs. All three runs are listed below. **Not results:** these
+runs check code; nothing here is a prediction."""
+    rows = []
+    for label, runs in (("planner", PLANNER_GATE_RUNS), ("learner", LEARNER_GATE_RUNS)):
+        for where, run in runs.items():
+            m = metrics(run) or {}
+            for gt in m.get("gates", []):
+                rows.append([r_(run), where, gt["gate"], "pass" if gt["pass"] else "**FAIL**", gt.get("detail", "")])
+    if not rows:
+        return head + "\n\n**Checks:** running."
+    out = head + "\n\n" + table(["Run", "Where", "Check", "Outcome", "Detail"], rows)
+    for where, run in LEARNER_GATE_RUNS.items():
+        tm = (metrics(run) or {}).get("timing")
+        if tm:
+            out += (f"\n\nIn-loop rollout timing ({where}, exploratory): {tm['B']:,} fabs, "
+                    f"{tm['fab_ticks_per_s'] / 1e6:.2f} million fab-ticks a second warm ({tm['warm_s']} s a month).")
+    return out
+
+
 def sec_cpsat_sample() -> str:
     """Stage 3: CP-SAT from F on 20 clean test months, against F, the teacher and the LP bound (plan §3.5.18)."""
     head = """### 5.30 Stage 3: CP-SAT on a sample of test months (pre-registered, plan §3.5.18)
@@ -3341,7 +3381,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values())
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

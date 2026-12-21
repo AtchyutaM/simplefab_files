@@ -1,0 +1,17 @@
+=== run 20261221-114701_minifab_learner_gate ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"quick": true}
+  4 validation months: 90% F1 D2, 90% F2 Q1, 90% F3 Q2, 90% F4 none
+  teacher logged (2 months perturbed) in 265 s
+  [PASS] L1 in-loop observations == env.observe at every decision (230 decisions)  identical
+  [PASS] L2 teacher replay in the loop == the logged months (4 months, 2 perturbed)  decisions same, ticks same, kinds same; profit so far $0.0e+00; month profit $0.0e+00
+  [PASS] L3 policy-driven months replay in the reference simulator (3 months)  largest difference $1.7e-10
+  [PASS] L5 interval rewards sum to the month's profit; no decision-buffer overflow  teacher replay $0.0e+00, policy $3.6e-12; overflow 0; most decisions 62 of 192
+  [PASS] L4 A0 masks: 768 probabilities sum to 1, samples are A0 rules with tied heads equal, a non-A0 rule has probability 0, log-probabilities agree  |log sum| 0.0e+00; samples in A0 True; tied True; non-A0 log-probability -1.0e+09; largest log-probability difference 4.8e-07
+  [PASS] L6 Adam equals its formula (3 steps); the same key gives the same rollout  largest difference 2.1e-06; rollouts identical
+  [PASS] L7 imitation fits: training regret below keeping the rule (230 decisions)  regret mean $88.56 vs keep $190.91; median $0.00
+  [PASS] L8 PPO learns: greedy mean profit on 4 fixed months rises within 15 rounds from a random start  $10,929 -> $12,031 (8 s)
+  timing: B=64: cold 1.4 s, warm 0.53 s -> 0.97 million fab-ticks a second; 3,969 decisions
+8/8 gates
+>>> learner: 8/8 gates; in-loop rollout 0.97 M fab-ticks/s at B=64
+=== done in 302.3s ===

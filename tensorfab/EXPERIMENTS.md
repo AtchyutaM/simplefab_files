@@ -294,3 +294,7 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261220-131044_minifab_cpsat_sample_smoke` | minifab_cpsat_sample_smoke | CP-SAT sample smoke: 1 month, 30 s; F ok, CP-SAT scores agree (plumbing only) | 35 | cpu | d6edfa8+dirty |
 | `20261220-131134_minifab_cpsat_sample_smoke` | minifab_cpsat_sample_smoke | CP-SAT sample smoke: 1 control + 1 month, 30 s each; F replays and CP-SAT scores all agree (plumbing only) | 69 | cpu | d6edfa8+dirty |
 | `20261220-143147_minifab_cpsat_sample` | minifab_cpsat_sample | CP-SAT sample: control pass; 20 months; CP-SAT >= F in 20, median share of F's LP gap 0.15; teacher beats CP-SAT in 10; scores agree True | 39857 | cpu | db17c7e+dirty |
+| `20261221-112753_minifab_planner_gate` | minifab_planner_gate | sampled-futures planner: 7/7 gates | 1062 | cpu | a2b8cbc+dirty |
+| `20261221-114701_minifab_learner_gate` | minifab_learner_gate | learner: 8/8 gates; in-loop rollout 0.97 M fab-ticks/s at B=64 | 302 | cpu | a2b8cbc+dirty |
+| `20261221-115214_minifab_learner_gate` | minifab_learner_gate | learner: 7/8 gates — FAILURES; in-loop rollout 0.97 M fab-ticks/s at B=64 | 330 | cpu | a2b8cbc+dirty |
+| `20261221-120406_minifab_learner_gate` | minifab_learner_gate | learner: 8/8 gates; in-loop rollout 0.97 M fab-ticks/s at B=64 | 334 | cpu | a2b8cbc+dirty |

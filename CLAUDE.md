@@ -114,6 +114,9 @@ shape families; single spike held out; fixed validation/test sets. Gates: `pytho
 month; gates `verify_baselines`), `lp_bounds.py`, `teacher_log.py` (stage 4: the teacher's score for every choice at
 every decision; shards stay on the PC; gates `verify_teacher_log` TL1-TL10), `cpsat_sample.py` (stage 3, run alone).
 `progress.py` holds the one step list behind the progress chart in the study page and both training documents.
+**Stage 2 and the learner (2026-12-21):** `sampled_planner.py` (stage 2, gates `verify_planner` P1-P7); `agent_net.py`
+(network, A0 masks, Adam by hand), `loop_env.py` (policy inside the compiled tick loop, exact rewards), `imitation.py`,
+`ppo.py`; gates `verify_learner` L1-L8 (also times the in-loop rollout).
 Working rules: pre-register predictions and stop rules before a run; log every run via `tensorfab/logbook.py`; run
 CP-SAT, LP and timing runs alone; never hand-type numbers into deliverables.
 

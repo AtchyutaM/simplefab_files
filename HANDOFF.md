@@ -77,8 +77,9 @@ The session's first tasks, one at a time, each logged:
   single spike held out, test sets T1/T1-old/T2/T3/T4) and the warm-up is capped at capacity above 100%. The
   baselines and their LP bounds are done (2026-12-20). Teacher logging is built (`teacher_log.py`, checks
   `verify_teacher_log` TL1-TL10), and levels A1 and A2 now include release settings (`choices.py`). Stage 3, CP-SAT on
-  a sample of test months, ran on the Mac (2026-12-20/21, `cpsat_sample.py`). Next: the designs for stage 2 and the
-  learner, then the learner.
+  a sample of test months, ran on the Mac (2026-12-20/21, `cpsat_sample.py`). Stage 2's planner and the learner are built
+  (2026-12-21: `sampled_planner.py`, `agent_net.py`, `loop_env.py`, `imitation.py`, `ppo.py`, checks `verify_planner`
+  and `verify_learner`, all passing on the Mac); their designs were approved by the user on 2026-12-21.
   Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`, `choices.py`, `step0b.py`, `months.py`, `teacher_log.py` —
   ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test, months/baselines gates and the baseline run done
@@ -86,6 +87,21 @@ The session's first tasks, one at a time, each logged:
   for tasks.
 
 ## Messages (newest first)
+
+**2026-12-21 (evening) · Mac → PC.** New code for stage 2 and the learner (their designs are in the
+master document). The user approved both designs on the Mac (2026-12-21 12:13 MST). Run these when the user asks you to on the PC, each
+alone on the GPU, with
+`XLA_PYTHON_CLIENT_PREALLOCATE=false`, in this order; stop and report if any check fails.
+1. `python -m tensorfab.minifab.verify_planner` — stage 2's checks P1-P7 (4 months in P3, 3 Step 0e scenarios in P4).
+2. `python -m tensorfab.minifab.sampled_planner` — stage 2 itself: controls P-C1 to P-C3 first (it stops by itself if
+   one fails), then K = 4 and K = 32 on T1's 44 breakdown months, every month replayed in the reference simulator.
+   About 4 h estimated; its stop rule (`--deadline 2026-12-23T08:00`) is built in. Leave the defaults.
+3. `python -m tensorfab.minifab.verify_learner` — the learner's checks L1-L8, and the in-loop rollout timed at 4,096
+   fabs. Put the timing line in your message: it sets the training budget.
+4. `python -m tensorfab.minifab.imitation --log-run 20261220-113017_minifab_teacher_log --smoke` — plumbing only (two
+   shards, one epoch). The imitation run itself waits for the training pre-registration.
+Then add a message here with the run ids, the headlines and the timing line. Committing the run folders needs the user's
+OK on the PC.
 
 **2026-12-21 · Mac → PC.** Pulled `db17c7e`; the teacher-log run is catalogued from its `metrics.json` (keep the shards
 on the PC, nothing needs them on the Mac). Stage 3 ran on the Mac overnight, alone: `20261220-143147_minifab_cpsat_sample`

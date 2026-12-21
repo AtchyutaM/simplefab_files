@@ -112,6 +112,29 @@ def r_cpsat() -> str:
             f"{held} of 7 predictions held")
 
 
+def _gates(runs: Dict[str, str]) -> str:
+    """The latest check run on each machine (keys containing 'gpu' are the PC's): 'n of N checks pass on the Mac'."""
+    latest = {}
+    for where, run in runs.items():
+        latest["PC" if "gpu" in where else "Mac"] = run
+    parts = []
+    for machine, run in latest.items():
+        g = _m(run)
+        if g.get("total"):
+            parts.append(f"{g['passed']} of {g['total']} checks pass on the {machine}")
+    return "; ".join(parts)
+
+
+def r_planner() -> str:
+    chk = _gates(getattr(_er(), "PLANNER_GATE_RUNS", {}))
+    return "design approved; code built" + (f", {chk}" if chk else "") + "; next, about 4 h on the PC"
+
+
+def r_learner() -> str:
+    chk = _gates(getattr(_er(), "LEARNER_GATE_RUNS", {}))
+    return "network, in-loop rollout, imitation, PPO built" + (f"; {chk}" if chk else "") + "; design approved"
+
+
 STEPS: List[Dict[str, Any]] = [
     # ---- foundations
     {"group": 0, "name": "Agent environment", "when": "Dec 9", "status": "done", "kind": "step", "detail": r_env},
@@ -130,15 +153,15 @@ STEPS: List[Dict[str, Any]] = [
      "detail": r_teacher_log},
     {"group": 1, "name": "Stage 3 · CP-SAT sample", "when": "Dec 20–21", "status": "done", "kind": "step",
      "detail": r_cpsat},
-    {"group": 1, "name": "Stage 2 · Sampled-futures planner", "when": "Dec 21–23", "status": "next", "kind": "step",
-     "detail": "the bar for G1 (b): re-selection that plans for sampled breakdowns (4 and 32 futures); design, then the PC"},
-    {"group": 1, "name": "Learner and imitation (stage 5)", "when": "Dec 21–24", "status": "next", "kind": "step",
-     "detail": "A2-shaped network, heads tied at A0, settings picked jointly; ranks choices as the teacher scores them"},
+    {"group": 1, "name": "Stage 2 · Sampled-futures planner", "when": "Dec 21–23", "status": "active", "kind": "step",
+     "detail": r_planner},
+    {"group": 1, "name": "Learner and imitation (stage 5)", "when": "Dec 21–24", "status": "active", "kind": "step",
+     "detail": r_learner},
     {"group": 1, "name": "Your decisions: G1 bars, training plan", "when": "by Dec 23", "status": "todo",
      "kind": "decision", "detail": "regret bar (c) proposed from the teacher logs; predictions and stop rules"},
-    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 24–Jan 3", "status": "todo", "kind": "step",
-     "detail": "on the RTX 4080, unattended over the holidays"},
-    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "about Jan 7", "status": "todo", "kind": "gate",
+    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "from Dec 24", "status": "todo", "kind": "step",
+     "detail": "on the RTX 4080; its length set by the measured speed, at most to Jan 3"},
+    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "by Jan 7", "status": "todo", "kind": "gate",
      "detail": "beats F; 80% of the sampled-futures gain; regret under the bar; under 50 ms; 3 seeds"},
     # ---- after G1
     {"group": 2, "name": "Part 2 · Dial A: per-machine choices", "when": "after G1", "status": "todo", "kind": "gate",

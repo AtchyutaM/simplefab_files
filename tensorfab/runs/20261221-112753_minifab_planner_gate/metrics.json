@@ -1,0 +1,46 @@
+{
+  "gates": [
+    {
+      "gate": "P1 sampler averages within 4 standard errors (D1 time to failure, repair; D2 outages)",
+      "pass": true,
+      "detail": "ttf 600.37 vs 600.00 (se 0.64); rep 83.98 vs 84.00 (se 0.03); d2_n 3.98 vs 4.00 (se 0.04)"
+    },
+    {
+      "gate": "P2 scoring with 3 copies of the breakdown-free future == score_rows (4 decisions x 768)",
+      "pass": true,
+      "detail": "largest difference $1.8e-12; smaller calls change $0.0e+00"
+    },
+    {
+      "gate": "P3 K = 1 breakdown-free == stage 1's teacher (2 T1 months, 146 decisions)",
+      "pass": true,
+      "detail": "largest profit difference $0.0e+00; choices identical"
+    },
+    {
+      "gate": "P4 shift starts only, K = 4, Step 0e's streams == Step 0e (1 scenarios)",
+      "pass": true,
+      "detail": "largest difference $0.0e+00; e.g. ALTERNATING_92 D1: $18,283.716 vs $18,283.716"
+    },
+    {
+      "gate": "P5 planner months replay in the reference simulator (shift starts only K = 4; shift starts and events K = 2)",
+      "pass": true,
+      "detail": "largest difference $1.5e-11"
+    },
+    {
+      "gate": "P7 the same month planned twice: same choices and profit",
+      "pass": true,
+      "detail": "84 decisions, 47 switches"
+    },
+    {
+      "gate": "P6 no leakage: true future breakdowns changed at 4 decisions; sampled futures unchanged, past breakdowns kept",
+      "pass": true,
+      "detail": "0 decisions with a different future; past kept"
+    }
+  ],
+  "passed": 7,
+  "total": 7,
+  "all_ok": true,
+  "timing": {
+    "p4_wall_s": 376.19,
+    "p5_wall_s": 226.28
+  }
+}
