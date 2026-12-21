@@ -1,0 +1,20 @@
+=== run 20261220-131044_minifab_cpsat_sample_smoke ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"list": false, "smoke": true, "budget": 30.0, "deadline": "2026-12-21T09:00", "workers": 8, "cp_seed": 0, "seed": 20261220, "loads": [35, 55, 75, 95, 115], "per_load": 2, "sets": ["T2", "T3"], "control": {"ALTERNATING_92": "20261111-223341_minifab_demand_cpsat", "PEAK_120": "20261112-224725_minifab_demand_cpsat"}, "control_tol": 50.0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+  [1/1] T2 u=35% F1 only [33, 33, 32, 32]: F $7,432.95 (ok); CP-SAT $7,433.43 (FEASIBLE, 30 s, load 2.51; reference $7,433.43, tensor $7,433.43: agree); teacher $7,433.54; lp $7,438.95
+>>> CP-SAT sample smoke: 1 month, 30 s; F ok, CP-SAT scores agree (plumbing only)
+=== done in 34.7s ===

@@ -1,0 +1,26 @@
+{
+  "list": false,
+  "smoke": false,
+  "budget": 1800.0,
+  "deadline": "2026-12-21T09:00",
+  "workers": 8,
+  "cp_seed": 0,
+  "seed": 20261220,
+  "loads": [
+    35,
+    55,
+    75,
+    95,
+    115
+  ],
+  "per_load": 2,
+  "sets": [
+    "T2",
+    "T3"
+  ],
+  "control": {
+    "ALTERNATING_92": "20261111-223341_minifab_demand_cpsat",
+    "PEAK_120": "20261112-224725_minifab_demand_cpsat"
+  },
+  "control_tol": 50.0
+}

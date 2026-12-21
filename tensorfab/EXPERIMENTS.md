@@ -291,3 +291,6 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261220-110749_minifab_env_gate` | minifab_env_gate | agent environment: 33/33 gates | 836 | gpu | d6edfa8+dirty |
 | `20261220-112132_minifab_teacher_log_gate` | minifab_teacher_log_gate | teacher logger: 10/10 gates | 542 | gpu | d6edfa8+dirty |
 | `20261220-113017_minifab_teacher_log` | minifab_teacher_log | teacher log: 3120 months, 193,142 decisions, 24 shards (complete) | 28812 | gpu | d6edfa8+dirty |
+| `20261220-131044_minifab_cpsat_sample_smoke` | minifab_cpsat_sample_smoke | CP-SAT sample smoke: 1 month, 30 s; F ok, CP-SAT scores agree (plumbing only) | 35 | cpu | d6edfa8+dirty |
+| `20261220-131134_minifab_cpsat_sample_smoke` | minifab_cpsat_sample_smoke | CP-SAT sample smoke: 1 control + 1 month, 30 s each; F replays and CP-SAT scores all agree (plumbing only) | 69 | cpu | d6edfa8+dirty |
+| `20261220-143147_minifab_cpsat_sample` | minifab_cpsat_sample | CP-SAT sample: control pass; 20 months; CP-SAT >= F in 20, median share of F's LP gap 0.15; teacher beats CP-SAT in 10; scores agree True | 39857 | cpu | db17c7e+dirty |

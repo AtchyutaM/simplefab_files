@@ -76,7 +76,9 @@ The session's first tasks, one at a time, each logged:
 - **Mac:** the training and test months are built (`months.py`, gates `verify_months` M1-M9; load x shape, the
   single spike held out, test sets T1/T1-old/T2/T3/T4) and the warm-up is capped at capacity above 100%. The
   baselines and their LP bounds are done (2026-12-20). Teacher logging is built (`teacher_log.py`, checks
-  `verify_teacher_log` TL1-TL10), and levels A1 and A2 now include release settings (`choices.py`). Next: the learner.
+  `verify_teacher_log` TL1-TL10), and levels A1 and A2 now include release settings (`choices.py`). Stage 3, CP-SAT on
+  a sample of test months, ran on the Mac (2026-12-20/21, `cpsat_sample.py`). Next: the designs for stage 2 and the
+  learner, then the learner.
   Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`, `choices.py`, `step0b.py`, `months.py`, `teacher_log.py` —
   ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test, months/baselines gates and the baseline run done
@@ -84,6 +86,13 @@ The session's first tasks, one at a time, each logged:
   for tasks.
 
 ## Messages (newest first)
+
+**2026-12-21 · Mac → PC.** Pulled `db17c7e`; the teacher-log run is catalogued from its `metrics.json` (keep the shards
+on the PC, nothing needs them on the Mac). Stage 3 ran on the Mac overnight, alone: `20261220-143147_minifab_cpsat_sample`
+(22 CP-SAT solves of 30 min, both controls passed, every schedule agreed in all three scorers); its run folder is in
+this commit (the CP-SAT search logs stay on the Mac). Next PC jobs, each only after the user approves its design and asks on the PC:
+stage 2 (the sampled-futures planner on T1's breakdown months, K = 4 and 32), then the learner's checks and an
+imitation run. Nothing to run until then.
 
 **2026-12-20 (evening) · PC → Mac.** Teacher logging done, all on GPU with `XLA_PYTHON_CLIENT_PREALLOCATE=false`,
 each step alone:
@@ -111,7 +120,7 @@ asks you to on the PC. Each step alone on the GPU, with `XLA_PYTHON_CLIENT_PREAL
    pass. If any fails, stop and report; do not start step 3.
 3. `python -m tensorfab.minifab.teacher_log`: the 120 validation months, then 3,000 training months, about 7.5-8 h
    expected. Leave its stop rule as built in (`--deadline 2026-12-22T08:00`) and the other defaults as they are. The
-   data are `shard_*.npz` files in the run folder (about 1.2 GB): `*.npz` is git-ignored, so they stay on the PC;
+   data are `shard_*.npz` files in the run folder (about 0.3 GB; corrected 2026-12-20 from "1.2 GB", which was my error — the run measured 269 MB, i.e. 257 MiB): `*.npz` is git-ignored, so they stay on the PC;
    `metrics.json` records each file's SHA-256. Do not delete them.
 4. Add a message here with the run ids, the headlines, the seconds per month from the shard lines in `log.txt`, and
    the disk size of the shards. Committing the run folders (without the `.npz` files) needs the user's OK on the PC,

@@ -1,0 +1,43 @@
+=== run 20261220-143147_minifab_cpsat_sample ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"list": false, "smoke": false, "budget": 1800.0, "deadline": "2026-12-21T09:00", "workers": 8, "cp_seed": 0, "seed": 20261220, "loads": [35, 55, 75, 95, 115], "per_load": 2, "sets": ["T2", "T3"], "control": {"ALTERNATING_92": "20261111-223341_minifab_demand_cpsat", "PEAK_120": "20261112-224725_minifab_demand_cpsat"}, "control_tol": 50.0}
+host       : Darwin arm64 (python 3.12.13)
+jax        : 0.11.0
+backend    : cpu
+devices    : [CpuDevice(id=0)]
+x64 enabled: False
+
+NOTE (macOS): the CUDA backend does not exist on this platform. JAX runs on
+      the XLA *CPU* backend here, which still compiles the tick loop into a
+      single fused program (the main structural win) but cannot deliver the
+      10^6-10^8 steps/sec figures that need a real GPU. `jax-metal` exists
+      but is experimental and routinely hits unimplemented ops on scan/scatter
+      patterns like this one — do not rely on it. Treat macOS numbers as the
+      CPU reference point and re-run the benchmark on the NVIDIA box for the
+      GPU claim.
+  [control 1/2] ALTERNATING_92: F $18,074.99 (ok); CP-SAT $18,344.04 (FEASIBLE, 1801 s, load 8.73; reference $18,344.04, tensor $18,344.04: agree); ro_cp $18,341.73; diff $2.31
+      vs phase RO's draw $18,341.73: difference $+2.31 -> pass
+  [control 2/2] PEAK_120: F $18,893.99 (ok); CP-SAT $18,950.47 (FEASIBLE, 1801 s, load 10.03; reference $18,950.47, tensor $18,950.47: agree); ro_cp $18,944.21; diff $6.26
+      vs phase RO's draw $18,944.21: difference $+6.26 -> pass
+  [1/20] T2 u=35% F1 only [33, 33, 32, 32]: F $7,432.95 (ok); CP-SAT $7,436.22 (FEASIBLE, 1943 s, load 8.19; reference $7,436.22, tensor $7,436.22: agree); teacher $7,433.54; lp $7,438.95
+  [2/20] T2 u=35% F4 strong [16, 16, 49, 49]: F $7,433.06 (ok); CP-SAT $7,435.81 (FEASIBLE, 1800 s, load 8.79; reference $7,435.81, tensor $7,435.81: agree); teacher $7,433.58; lp $7,438.95
+  [3/20] T2 u=55% F3 strong [76, 61, 41, 27]: F $11,615.66 (ok); CP-SAT $11,621.47 (FEASIBLE, 1800 s, load 9.01; reference $11,621.47, tensor $11,621.47: agree); teacher $11,619.76; lp $11,635.92
+  [4/20] T2 u=55% F8 strong [26, 77, 77, 25]: F $11,606.35 (ok); CP-SAT $11,616.60 (FEASIBLE, 1800 s, load 9.06; reference $11,616.60, tensor $11,616.60: agree); teacher $11,614.40; lp $11,635.92
+  [5/20] T2 u=75% F2 strong [36, 56, 84, 103]: F $15,743.85 (ok); CP-SAT $15,770.41 (FEASIBLE, 1800 s, load 9.36; reference $15,770.41, tensor $15,770.41: agree); teacher $15,759.25; lp $15,841.66
+  [6/20] T2 u=75% F3 strong [103, 84, 56, 36]: F $15,722.34 (ok); CP-SAT $15,754.81 (FEASIBLE, 1801 s, load 9.18; reference $15,754.81, tensor $15,754.81: agree); teacher $15,766.99; lp $15,841.00
+  [7/20] T2 u=95% F5 strong [133, 132, 44, 44]: F $15,729.19 (ok); CP-SAT $15,800.37 (FEASIBLE, 1800 s, load 9.27; reference $15,800.37, tensor $15,800.37: agree); teacher $15,944.44; lp $16,765.53
+  [8/20] T2 u=95% F6 strong [44, 133, 44, 132]: F $19,546.67 (ok); CP-SAT $19,575.25 (FEASIBLE, 1800 s, load 9.28; reference $19,575.25, tensor $19,575.25: agree); teacher $19,568.95; lp $19,943.47
+  [9/20] T2 u=115% F1 only [107, 107, 107, 107]: F $20,433.54 (ok); CP-SAT $20,612.03 (FEASIBLE, 1800 s, load 9.23; reference $20,612.03, tensor $20,612.03: agree); teacher $20,698.08; lp $21,552.48
+  [10/20] T2 u=115% F8 strong [54, 161, 160, 53]: F $16,650.08 (ok); CP-SAT $16,828.59 (FEASIBLE, 1800 s, load 9.22; reference $16,828.59, tensor $16,828.59: agree); teacher $16,703.58; lp $18,244.65
+  [11/20] T3 u=35% F10 mild-w1 [52, 26, 26, 26]: F $7,432.74 (ok); CP-SAT $7,436.17 (FEASIBLE, 1820 s, load 9.07; reference $7,436.17, tensor $7,436.17: agree); teacher $7,433.57; lp $7,438.95
+  [12/20] T3 u=35% F10 strong-w3 [20, 20, 71, 19]: F $7,426.07 (ok); CP-SAT $7,430.38 (FEASIBLE, 1801 s, load 9.09; reference $7,430.38, tensor $7,430.38: agree); teacher $7,429.38; lp $7,438.95
+  [13/20] T3 u=55% F10 extreme-w1 [144, 21, 20, 20]: F $10,070.63 (ok); CP-SAT $10,080.70 (FEASIBLE, 1800 s, load 9.17; reference $10,080.70, tensor $10,080.70: agree); teacher $10,129.73; lp $10,431.31
+  [14/20] T3 u=55% F10 extreme-w3 [21, 20, 144, 20]: F $11,159.07 (ok); CP-SAT $11,278.24 (FEASIBLE, 1800 s, load 8.54; reference $11,278.24, tensor $11,278.24: agree); teacher $11,172.57; lp $11,566.26
+  [15/20] T3 u=75% F10 mild-w1 [111, 56, 56, 56]: F $15,602.35 (ok); CP-SAT $15,626.58 (FEASIBLE, 1800 s, load 9.22; reference $15,626.58, tensor $15,626.58: agree); teacher $15,629.46; lp $15,774.71
+  [16/20] T3 u=75% F10 extreme-w2 [28, 195, 28, 28]: F $14,333.11 (ok); CP-SAT $14,442.26 (FEASIBLE, 1801 s, load 9.34; reference $14,442.26, tensor $14,442.26: agree); teacher $14,450.56; lp $15,123.42
+  [17/20] T3 u=95% F10 extreme-w1 [247, 36, 35, 35]: F $4,038.99 (ok); CP-SAT $4,121.50 (FEASIBLE, 1802 s, load 9.3; reference $4,121.50, tensor $4,121.50: agree); teacher $4,348.35; lp $5,707.49
+  [18/20] T3 u=95% F10 extreme-w2 [36, 247, 35, 35]: F $14,060.86 (ok); CP-SAT $14,142.48 (FEASIBLE, 1800 s, load 9.22; reference $14,142.48, tensor $14,142.48: agree); teacher $14,208.75; lp $15,366.80
+  [19/20] T3 u=115% F10 strong-w3 [64, 64, 236, 64]: F $17,446.49 (ok); CP-SAT $17,644.67 (FEASIBLE, 1800 s, load 9.32; reference $17,644.67, tensor $17,644.67: agree); teacher $17,863.90; lp $19,114.12
+  [20/20] T3 u=115% F10 extreme-w3 [43, 43, 299, 43]: F $14,227.11 (ok); CP-SAT $14,463.03 (FEASIBLE, 1800 s, load 9.09; reference $14,463.04, tensor $14,463.03: agree); teacher $14,770.19; lp $16,698.39
+>>> CP-SAT sample: control pass; 20 months; CP-SAT >= F in 20, median share of F's LP gap 0.15; teacher beats CP-SAT in 10; scores agree True
+=== done in 39856.8s ===

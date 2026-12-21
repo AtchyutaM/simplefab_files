@@ -49,3 +49,4 @@ events.out.tfevents.*
 # code state of every run. Schedules (*.npz) are ignored above. CP-SAT search logs are large and nothing
 # reads them, so they stay on disk only.
 tensorfab/runs/**/cpsat_log.txt
+tensorfab/runs/**/cpsat_log_*.txt

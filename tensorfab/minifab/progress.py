@@ -17,7 +17,7 @@ import json
 import sys
 from typing import Any, Callable, Dict, List, Optional, Union
 
-AS_OF = "2026-12-20"
+AS_OF = "2026-12-21"
 
 # status: done | active (in progress) | next | todo;  kind: step | decision | gate
 GROUPS = ("Foundations", "Training, to gate G1", "After G1")
@@ -91,9 +91,25 @@ def r_teacher_log() -> str:
     ER = _er()
     g, m = _m(getattr(ER, "TEACHER_LOG_GATE_RUN", None)), _m(getattr(ER, "TEACHER_LOG_RUN", None))
     if m.get("shards"):
-        return f"{len(m['months']):,} months, {m['decisions']:,} decisions logged ({m['status']})"
+        a = m["summary"]["all"]
+        return (f"{len(m['months']):,} months, {m['decisions']:,} decisions; mean regret of keeping the rule "
+                f"${a['regret_keep']['mean']:.2f}, of F ${a['regret_F']['mean']:.0f}")
     chk = f"{g['passed']} of {g['total']} checks pass on the Mac" if g else "checks to run"
     return f"approved and built; {chk}; next, 3,120 months on the PC (about 8 hours)"
+
+
+def r_cpsat() -> str:
+    ER = _er()
+    m = _m(getattr(ER, "CPSAT_SAMPLE_RUN", None))
+    v = m.get("verdicts") or {}
+    if not v:
+        return "CP-SAT from F on 20 test months without disruptions, 30 minutes each, on the Mac overnight"
+    R = m["rows"]
+    hi = [r for r in R if r["u"] >= 75]
+    held = sum(bool(v[k]) for k in ("C0", "C1", "S1", "S2", "S3", "S4", "S5"))
+    return (f"teacher beats 30-min CP-SAT in {v['S3_teacher_beats_cp']} of {v['n']} months "
+            f"({sum(r['teacher'] > r['cp'] + 1e-6 for r in hi)} of {len(hi)} at 75–115% load); "
+            f"{held} of 7 predictions held")
 
 
 STEPS: List[Dict[str, Any]] = [
@@ -110,14 +126,14 @@ STEPS: List[Dict[str, Any]] = [
     {"group": 1, "name": "Stage 1 · Baselines", "when": "Dec 19–20", "status": "done", "kind": "step",
      "detail": r_baselines},
     {"group": 1, "name": "A2's choices fixed", "when": "Dec 20", "status": "done", "kind": "step", "detail": r_a2},
-    {"group": 1, "name": "Stage 4 · Teacher logging", "when": "Dec 20–22", "status": "active", "kind": "step",
+    {"group": 1, "name": "Stage 4 · Teacher logging", "when": "Dec 20", "status": "done", "kind": "step",
      "detail": r_teacher_log},
-    {"group": 1, "name": "Stage 2 · Sampled-futures planner", "when": "Dec 21–22", "status": "next", "kind": "step",
-     "detail": "the bar for G1 (b): re-selection that plans for sampled breakdowns (4 and 32 futures)"},
-    {"group": 1, "name": "Stage 3 · CP-SAT sample", "when": "Dec 21–23", "status": "next", "kind": "step",
-     "detail": "24 test months without disruptions, 30 minutes each, on the Mac overnight"},
-    {"group": 1, "name": "Learner and imitation (stage 5)", "when": "Dec 22–24", "status": "todo", "kind": "step",
-     "detail": "A2-shaped network, heads tied at A0; learns to rank choices as the teacher scores them"},
+    {"group": 1, "name": "Stage 3 · CP-SAT sample", "when": "Dec 20–21", "status": "done", "kind": "step",
+     "detail": r_cpsat},
+    {"group": 1, "name": "Stage 2 · Sampled-futures planner", "when": "Dec 21–23", "status": "next", "kind": "step",
+     "detail": "the bar for G1 (b): re-selection that plans for sampled breakdowns (4 and 32 futures); design, then the PC"},
+    {"group": 1, "name": "Learner and imitation (stage 5)", "when": "Dec 21–24", "status": "next", "kind": "step",
+     "detail": "A2-shaped network, heads tied at A0, settings picked jointly; ranks choices as the teacher scores them"},
     {"group": 1, "name": "Your decisions: G1 bars, training plan", "when": "by Dec 23", "status": "todo",
      "kind": "decision", "detail": "regret bar (c) proposed from the teacher logs; predictions and stop rules"},
     {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 24–Jan 3", "status": "todo", "kind": "step",

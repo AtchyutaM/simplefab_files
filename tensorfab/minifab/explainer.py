@@ -867,18 +867,20 @@ batch can hold many different months; a mixed batch gives every fab exactly the 
 the dispatch settings, or both. If releases carry at least half, they grow with dial A and design B (release
 quantities) becomes a level of the paper; below a quarter they stay as they are. {s0f}</p>"""
 
-PLAN_TASKS = [  # (lane, label, start, end inclusive); the plan as of 2026-12-19 (§3.5.12-3.5.15)
+PLAN_TASKS = [  # (lane, label, start, end inclusive); the plan as of 2026-12-21 (§3.5.12-3.5.18); done items at actual dates
     ("Build", "Environment, demand per fab, training months", "2026-12-07", "2026-12-19"),
-    ("Build", "Teacher logging; learner (imitation, PPO) on the GPU", "2026-12-20", "2026-12-23"),
+    ("Build", "Teacher logging code and checks (done)", "2026-12-20", "2026-12-20"),
+    ("Build", "Learner (imitation, PPO in the GPU loop) with checks", "2026-12-21", "2026-12-23"),
     ("Build", "Dial B code, alongside training", "2026-12-25", "2027-01-03"),
     ("Build", "Dial B in both simulators; CP-SAT generalised", "2027-01-11", "2027-01-17"),
-    ("Agent", "Baselines on the 855 test months (GPU)", "2026-12-19", "2026-12-19"),
-    ("Agent", "Teacher logging on training months (GPU)", "2026-12-20", "2026-12-22"),
+    ("Agent", "Baselines on the 855 test months (GPU, done)", "2026-12-19", "2026-12-19"),
+    ("Agent", "Teacher logging, 3,120 months (GPU, done)", "2026-12-20", "2026-12-20"),
+    ("Agent", "Sampled-futures planner on T1 (GPU)", "2026-12-22", "2026-12-23"),
     ("Agent", "Training on A0: imitation, then PPO, 3 seeds (GPU)", "2026-12-24", "2027-01-03"),
     ("Agent", "Evaluation on the test months", "2027-01-04", "2027-01-07"),
     ("Agent", "Agent on A1 and A2", "2027-01-08", "2027-01-14"),
     ("Agent", "Agent at B2, B4; 5 seeds; combined disruptions", "2027-01-18", "2027-01-24"),
-    ("Runs alone", "LP bounds, CP-SAT sample (Mac, overnight)", "2026-12-19", "2026-12-24"),
+    ("Runs alone", "LP bounds, CP-SAT sample (Mac, done)", "2026-12-19", "2026-12-21"),
     ("Runs alone", "CP-SAT at B1 and B2 (overnight)", "2027-01-11", "2027-01-17"),
     ("Paper", "Deck and draft, generated from the logged runs", "2027-01-25", "2027-02-05"),
 ]
@@ -1070,14 +1072,80 @@ def progress_html() -> str:
         wide=True)}"""
 
 
+def stage34_html(d) -> str:
+    """Stages 4 and 3: the teacher's logged scores (their spread) and CP-SAT on a sample of clean test months, read
+    from the logged runs (the register's sections 5.29 and 5.30 hold the full tables)."""
+    tl = (metrics(ER.TEACHER_LOG_RUN) if getattr(ER, "TEACHER_LOG_RUN", None) else None) or {}
+    cp = (metrics(ER.CPSAT_SAMPLE_RUN) if getattr(ER, "CPSAT_SAMPLE_RUN", None) else None) or {}
+    out = []
+    if tl.get("summary"):
+        a, v = tl["summary"]["all"], tl["validation"]
+        lab = [("regret_keep", "keep the rule in force"), ("regret_F", "F, the month's best fixed rule"),
+               ("regret_factored_10", "each setting picked on its own (temperature $10)"),
+               ("regret_random", "a random rule"), ("gap_second", "best minus second-best rule")]
+        rows = [[t, money(a[k]["mean"], 2), money(a[k]["median"], 2), money(a[k]["p90"], 2)] for k, t in lab]
+        k, fk = a["regret_keep"], a["regret_factored_10"]
+        out.append(f"""
+<h3>The teacher's scores, logged</h3>
+<p>Stage 4 (design approved 2026-12-20, run <code>{E(ER.TEACHER_LOG_RUN)}</code> on the GPU): the teacher ran on
+{len(tl['months']):,} months ({v['n']} validation months and the rest training months, one in three driven by a
+deliberately perturbed teacher) and recorded, at each of {tl['decisions']:,} decisions, what the agent sees and its score
+for every choice. On the validation months it beats F in {v['teacher_beats_F']} of {v['n']}. The scores show how
+much a choice matters, over the {a['n']:,} decisions of months that followed the teacher exactly (regret = the best
+rule's score minus the choice's, in dollars over the rest of the month):</p>
+<div class="scroll">{html_table(["Per decision, regret of …", "Mean", "Median", "90th percentile"], rows, num_cols=(1, 2, 3))}</div>
+<p><strong>What it shows.</strong> Most decisions are near-ties: at the median decision keeping the rule in force
+loses {'nothing' if k['median'] < 0.005 else money(k['median'], 2)}, and {a['within_1']['median']:.0f} rules lie within
+$1 of the best. The averages come from the few decisions that matter: keeping the rule loses at most
+{money(k['p90'], 2)} at nine decisions in ten, yet {money(k['mean'], 2)} on average. Picking each setting on its own
+(its most likely option when the teacher's scores are turned into probabilities at a temperature of $10), as a
+network with one output per setting would, loses {money(fk['mean'], 2)} a decision on average,
+{'more' if fk['mean'] > k['mean'] else 'less'} than keeping the rule. So the learner should pick the settings together,
+or one after another with each pick seeing the earlier ones. A single per-machine (A2) change beats every A0 rule by more than $1 at
+{pct(a['a2_share_gain_over_1'])} of decisions.</p>""")
+    if cp.get("rows"):
+        R, vv = cp["rows"], cp["verdicts"]
+        mean = lambda key: float(np.mean([r[key] for r in R]))
+        share = lambda key: float(np.median([(r[key] - r["F_ref"]) / (r["lp"] - r["F_ref"]) for r in R]))
+        rows = [["F, the best fixed rule", money(mean("F_ref")), "0"],
+                ["CP-SAT, 30 minutes, started from F's schedule", money(mean("cp")), f"{share('cp'):.2f}"],
+                ["Teacher (no foresight)", money(mean("teacher")), f"{share('teacher'):.2f}"],
+                ["LP bound", money(mean("lp")), "1"]]
+        lrow = []
+        for u in sorted({r["u"] for r in R}):
+            rs = [r for r in R if r["u"] == u]
+            dd = [r["teacher"] - r["cp"] for r in rs]
+            lrow.append([f"{u:g}%", str(len(rs)), str(sum(x > 1e-6 for x in dd)), signed(float(np.mean(dd)))])
+        held = sum(bool(vv[x]) for x in ("C0", "C1", "S1", "S2", "S3", "S4", "S5"))
+        lo = [r for r in R if r["u"] <= 55]
+        hi = [r for r in R if r["u"] >= 75]
+        out.append(f"""
+<h3>CP-SAT on a sample of test months</h3>
+<p>Stage 3 (pre-registered 2026-12-20, run <code>{E(ER.CPSAT_SAMPLE_RUN)}</code> on the Mac, alone): CP-SAT, given 30
+minutes and F's schedule as its start, on {len(R)} test months without disruptions at loads 35–115%, against F, the
+teacher and the LP bound; two control months re-solved phase RO's results. {held} of 7 pre-registered predictions held,
+both controls included.</p>
+<div class="scroll">{html_table(["Over the " + str(len(R)) + " months", "Mean profit", "Median share of F's gap to the LP bound closed"], rows, num_cols=(1, 2))}</div>
+<div class="scroll">{html_table(["Load", "Months", "Teacher ahead of CP-SAT", "Teacher − CP-SAT, mean"], lrow, num_cols=(1, 2, 3))}</div>
+<p><strong>What it shows.</strong> Who wins depends on load: at 35–55% CP-SAT ends ahead in
+{sum(r['cp'] > r['teacher'] + 1e-6 for r in lo)} of {len(lo)} months, by small amounts; at 75–115% the teacher ends
+ahead in {sum(r['teacher'] > r['cp'] + 1e-6 for r in hi)} of {len(hi)}. On these months, 30 minutes of CP-SAT is not a
+stronger yardstick than the teacher where the stakes are high. Both close only a small share of F's gap to the LP
+bound, and this run cannot say how much of what remains is the bound's own looseness. One CP-SAT draw per month,
+default parameters, started from F only.</p>""")
+    return "".join(out)
+
+
 def training_html(d) -> str:
     return """
 <h3>How the training runs</h3>
 <ol>
- <li><strong>Teacher logging.</strong> The teacher runs on a few thousand training months and records, at every
- decision, what the agent sees and its score for all 768 choices.</li>
- <li><strong>Imitation (warm start).</strong> A small network learns to rank the choices as the teacher scores them:
- one answer per setting, five settings, 23 outputs.</li>
+ <li><strong>Teacher logging</strong> (done, above). The teacher ran on 3,120 months and recorded, at every
+ decision, what the agent sees and its score for every choice.</li>
+ <li><strong>Imitation (warm start).</strong> A network learns to rank the choices as the teacher scores them. It is
+ built for level A2's eleven settings (per-machine priorities and batch sizes, release settings) with its outputs tied
+ to A0's five settings for gate G1, so later parts continue the same network. How it picks the settings together is
+ being designed (see the logged scores above).</li>
  <li><strong>Reinforcement learning (PPO).</strong> Thousands of training months at once on the GPU, a decision at
  every shift and after every event, paid the exact profit each decision earns; checked on the validation months as it
  goes; three training seeds.</li>
@@ -1274,7 +1342,8 @@ scalability dials test.</p>"""
     return f"""
 <section id="agent"><h2><span class="num">9</span>The reactive agent: plan for the journal paper</h2>
 <p class="eyebrow">Direction set 2026-11-30 · framing set 2026-12-06 · environment built 2026-12-09 · demand per fab,
-training and test months and the GPU machine 2026-12-19 · baselines measured; agent not yet trained</p>
+training and test months and the GPU machine 2026-12-19 · baselines, teacher scores and a CP-SAT sample measured
+2026-12-19 to 21; agent not yet trained</p>
 <p>The claim: <strong>an agent trained offline in the exact tensorised fab reacts to every change in the factory at
 once</strong>, because the work of weighing the options was done in training. Enumeration (scoring every rule in the
 simulator) and CP-SAT have to recompute after every change. On the Mini-Fab, where both can be run, they are the
@@ -1290,6 +1359,7 @@ and the agent still can. Training is paid once, offline.</p>
 {env_section(d)}
 {months_html(d)}
 {baselines_html(d)}
+{stage34_html(d)}
 {training_html(d)}
 {speed_html(d)}
 <h3>What the tensorised simulator makes possible</h3>

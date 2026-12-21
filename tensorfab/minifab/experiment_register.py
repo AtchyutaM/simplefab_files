@@ -105,7 +105,14 @@ BASELINES_RUN: Optional[str] = "20261219-174215_minifab_baselines"   # stage 1 b
 LP_BOUNDS_RUN: Optional[str] = "20261219-174324_minifab_lp_bounds"   # LP bounds of the test months' profiles (Mac)
 A2_PROBE_RUN: Optional[str] = "20261220-092949_minifab_a2_grid_probe"   # A2's release settings probe (Mac, plan §3.5.17)
 TEACHER_LOG_GATE_RUN: Optional[str] = "20261220-100545_minifab_teacher_log_gate"   # teacher-logger checks TL1-TL10 (Mac, --quick)
-TEACHER_LOG_RUN: Optional[str] = None                                              # stage 4: the logging run (PC GPU)
+TEACHER_LOG_RUN: Optional[str] = "20261220-113017_minifab_teacher_log"           # stage 4: the logging run (PC GPU)
+# the PC's runs pulled with the teacher log (db17c7e)
+PC4_RUNS: Dict[str, str] = {"env_gate_gpu": "20261220-110749_minifab_env_gate",            # 33/33 before the log
+                            "teacher_log_gate_gpu": "20261220-112132_minifab_teacher_log_gate",  # 10/10, 13 months
+                            "env_speed_3": "20261219-204544_minifab_env_speed",        # fresh-process re-timing
+                            "env_speed_4": "20261219-204737_minifab_env_speed",        # order test
+                            "env_speed_5": "20261219-204918_minifab_env_speed"}        # order test, repeat
+CPSAT_SAMPLE_RUN: Optional[str] = "20261220-143147_minifab_cpsat_sample"   # stage 3: CP-SAT on 20 test months (Mac, §3.5.18)
 # the PC's runs pulled with the baselines (14a14ca)
 PC3_RUNS: Dict[str, str] = {"months_gate_gpu": "20261219-165435_minifab_months_gate",
                             "env_speed_1": "20261219-170048_minifab_env_speed",      # interrupted on request; rows in log
@@ -155,6 +162,10 @@ NOT_RESULTS = {
                                                "wrong load-monitor call), no data; re-run as `20261219-165725`",
     "20261220-100145_minifab_teacher_log_smoke": "teacher-logger smoke on the Mac (2 validation + 1 training month), plumbing "
                                                  "before the checks; not a result",
+    "20261220-131044_minifab_cpsat_sample_smoke": "stage-3 CP-SAT sample smoke on the Mac (one month, 30 s), plumbing before "
+                                                  "the pre-registration (disclosed in plan §3.5.18); not a result",
+    "20261220-131134_minifab_cpsat_sample_smoke": "stage-3 CP-SAT sample smoke on the Mac (one control + one month, 30 s "
+                                                  "each), plumbing; disclosed in plan §3.5.18; not a result",
     "20261220-092919_minifab_a2_grid_probe_smoke": "A2 grid probe smoke on the Mac (2 training months), plumbing before the "
                                                    "registered probe; seen before it ran (disclosed in plan §3.5.17)",
     "20261219-171913_minifab_baselines_smoke": "baselines smoke on the Mac (one month per set, 3 replays), plumbing before the PC run; its "
@@ -2035,7 +2046,9 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_a2_grid()}
 
-{sec_teacher_log()}"""
+{sec_teacher_log()}
+
+{sec_cpsat_sample()}"""
 
 
 def sec_ro() -> str:
@@ -2766,9 +2779,158 @@ claim); its descriptive spread summary is the evidence for G1's bar (c). **Chang
         tail = ("\n\n**The logging run:** " + (f"running ({r_(TEACHER_LOG_RUN)})." if TEACHER_LOG_RUN else
                 "not started; the PC runs it after its own checks pass (HANDOFF.md)."))
     else:
-        tail = (f"\n\n**The logging run** ({r_(TEACHER_LOG_RUN)}, {m['status']}): {len(m['months'])} months, "
-                f"{m['decisions']:,} decisions in {len(m['shards'])} shards.")
+        tail = _teacher_log_result(m)
     return head + gate + tail
+
+
+def _teacher_log_result(m: Dict[str, Any]) -> str:
+    """The logging run's result: the PC's checks before it, validation months, the spread of the scores."""
+    wall = json.loads((RUNS_DIR / TEACHER_LOG_RUN / "meta.json").read_text()).get("wall_seconds")
+    g_env, g_tl = metrics(PC4_RUNS["env_gate_gpu"]) or {}, metrics(PC4_RUNS["teacher_log_gate_gpu"]) or {}
+    v, s = m.get("validation", {}), m["summary"]
+    a = s["all"]
+    sh = m["shards"]
+    disk = sum(x.get("bytes", 0) for x in sh)
+    out = (f"\n\n**The logging run** ({r_(TEACHER_LOG_RUN)}, PC GPU, alone, {m['status']}): {len(m['months']):,} "
+           f"months, {m['decisions']:,} decisions in {len(sh)} shards, {wall / 3600:.1f} h. Before it, on the PC: the "
+           f"environment's checks {g_env.get('passed', '?')}/{g_env.get('total', '?')} ({r_(PC4_RUNS['env_gate_gpu'])}) "
+           f"and the logger's checks on 13 months {g_tl.get('passed', '?')}/{g_tl.get('total', '?')} "
+           f"({r_(PC4_RUNS['teacher_log_gate_gpu'])}).")
+    if disk:
+        out += f" The shards (`*.npz`, kept on the PC, SHA-256 in `metrics.json`) total {disk / 1e6:,.0f} MB."
+    if v:
+        out += (f"\n\n**Validation months** ({v['n']}): F {money(v['F'])}, hindsight rule {money(v['HF'])}, teacher "
+                f"{money(v['teacher'])} a month on average; the teacher beats F in {v['teacher_beats_F']} of {v['n']}.")
+    lab = {"regret_keep": "keep the rule in force", "regret_F": "F (the month's best fixed rule)",
+           "regret_random": "a random rule (mean of the 768)", "gap_second": "best − second best",
+           "regret_factored_10": "factored pick, temperature $10", "regret_factored_100": "factored pick, temperature $100",
+           "a2_room": "best single A2 change − best A0 rule"}
+    rows = [[lab[k], money(a[k]["mean"], 2), money(a[k]["median"], 2), money(a[k]["p90"], 2)] for k in lab]
+    rows += [[f"rules within ${w} of the best", f"{a[f'within_{w}']['mean']:.1f}", f"{a[f'within_{w}']['median']:.0f}",
+              f"{a[f'within_{w}']['p90']:.0f}"] for w in (1, 10, 100)]
+    out += (f"\n\n**Spread of the teacher's scores** over the {a['n']:,} decisions of unperturbed training months "
+            f"(regret = the best of the 768 rules' score minus the choice's score, in dollars of the rest of the month; "
+            f"a factored pick takes each head's most likely option under a softmax of the scores at that temperature):"
+            f"\n\n" + table(["Per decision", "Mean", "Median", "90th percentile"], rows))
+    grp = []
+    for gname, gk in (("Condition", "by_cond"), ("Decision", "by_kind"), ("Load", "by_band"), ("Week", "by_week")):
+        for k, x in s[gk].items():
+            if x.get("n"):
+                grp.append([gname, k, f"{x['n']:,}", money(x["regret_keep"]["mean"], 2), money(x["regret_F"]["mean"], 2),
+                            money(x["regret_factored_10"]["mean"], 2), money(x["a2_room"]["mean"], 2),
+                            pct(x["a2_share_gain_over_1"])])
+    out += ("\n\nBy group (means):\n\n" + table(["Group", "", "Decisions", "Keep", "F", "Factored, $10",
+                                                   "A2 change − best A0", "A2 change wins by > $1"], grp))
+    hd = s.get("a2_best_change_heads") or {}
+    if hd:
+        tot = sum(hd.values())
+        out += ("\n\nWhere a single A2 change beats every A0 rule by more than $1 "
+                f"({tot:,} decisions), the setting it changes: "
+                + ", ".join(f"{k} {pct(n / tot)}" for k, n in sorted(hd.items(), key=lambda kv: -kv[1])) + ".")
+    sp = []
+    for k in ("env_speed_3", "env_speed_4", "env_speed_5"):
+        r = PC4_RUNS[k]
+        sp.append(f"{r_(r)} ({json.loads((RUNS_DIR / r / 'meta.json').read_text())['headline']})")
+    out += ("\n\n**Also pulled with it** (PC, exploratory, from 2026-12-19 night): agent-environment speed re-timings "
+            "in fresh processes and in a different batch order: " + "; ".join(sp) + ". The PC reports a warm month "
+            "at 1,000–4,000 fabs of about 9–11 s either way, and GPU clock readings that look unreliable under WSL2; "
+            "treated as noisy, cause untested.")
+    return out
+
+
+
+CPSAT_PRED = [("C0", "every F replay matches and every CP-SAT incumbent agrees in all three scorers, no refused action, "
+                     "all 22 solves", "0.95"),
+              ("C1", "both control re-solves within $50 of phase RO's draws", "0.8"),
+              ("S1", "CP-SAT ≥ F in all 20 months", "0.9"),
+              ("S2", "median share of F's gap to the LP bound closed by CP-SAT in 0.05–0.25", "0.6"),
+              ("S3", "the teacher earns more than CP-SAT in at least 10 of the 20 months", "0.5"),
+              ("S4", "CP-SAT's own bound looser than the LP bound in all 20 months", "0.9"),
+              ("S5", "no solve stops short of its budget; no solve's mean machine load above 10.5", "0.85")]
+
+
+def sec_cpsat_sample() -> str:
+    """Stage 3: CP-SAT from F on 20 clean test months, against F, the teacher and the LP bound (plan §3.5.18)."""
+    head = """### 5.30 Stage 3: CP-SAT on a sample of test months (pre-registered, plan §3.5.18)
+
+**Pre-registered** 2026-12-20 13:15 MST and approved by the user 14:31, with one change from §3.5.14: T1's months
+without disruptions are the eleven patterns phase RO already solved this way, so two of them are re-solved as a
+control and T2 and T3 get 10 months each (22 solves, not 24). Two 30-second smoke runs came first (plumbing; disclosed
+in the plan, listed in section 8). **Changed:** nothing in the simulator or the CP-SAT model; `cpsat_sample.py`.
+**Fixed:** each month's known orders without disruptions, the 14-shift warm-up; CP-SAT 1,800 s, 8 workers, random
+seed 0, default parameters, hinted with F's schedule (phase RO's set-up). **Measured:** CP-SAT's incumbent (at 60,
+120, 300, 600 and 1,800 s), against F and the no-foresight teacher from stage 1 and the LP bound."""
+    m = (metrics(CPSAT_SAMPLE_RUN) if CPSAT_SAMPLE_RUN else None) or {}
+    if not m.get("rows"):
+        return head + "\n\n**Result:** " + (f"running ({r_(CPSAT_SAMPLE_RUN)})." if CPSAT_SAMPLE_RUN else "not run.")
+    wall = json.loads((RUNS_DIR / CPSAT_SAMPLE_RUN / "meta.json").read_text()).get("wall_seconds")
+    v, R, ctl = m["verdicts"], m["rows"], m["control"]
+    crow = [[c["family"], money(c["ro_cp"], 2), money(c["cp"], 2), money(c["diff"], 2), str(c["load"]["load_mean"]),
+             "pass" if c["control_ok"] else "**FAIL**"] for c in ctl]
+
+    def passes(r):
+        return next((s for s, p, *_ in r["curve"] if p > r["teacher"] + 1e-6), None)
+
+    rows = []
+    for r in R:
+        gap = r["lp"] - r["F_ref"]
+        sh = lambda x: f"{(x - r['F_ref']) / gap:.2f}" if gap > 1e-6 else "n/a"
+        fp = passes(r)
+        rows.append([r["set"], f"{r['u']:g}%", f"{r['family']} {r['setting']}", " ".join(str(x) for x in r["weekly"]),
+                     money(r["F_ref"], 2), money(r["teacher"], 2), money(r["cp"], 2), money(r["lp"], 2), sh(r["teacher"]),
+                     sh(r["cp"]), signed(r["teacher"] - r["cp"]), sh(r["at"]["60s"]), sh(r["at"]["300s"]),
+                     "never" if fp is None else f"{fp:.0f} s"])
+    loads = sorted({r["u"] for r in R})
+    lrow = []
+    for u in loads:
+        rs = [r for r in R if r["u"] == u]
+        d = [r["teacher"] - r["cp"] for r in rs]
+        lrow.append([f"{u:g}%", str(len(rs)), str(sum(x > 1e-6 for x in d)), money(float(np.mean(d)), 2),
+                     money(float(np.mean([r["cp"] - r["F_ref"] for r in rs])), 2),
+                     money(float(np.mean([r["teacher"] - r["F_ref"] for r in rs])), 2)])
+    mean = lambda k: float(np.mean([r[k] for r in R]))
+    share = lambda k: float(np.median([(r[k] - r["F_ref"]) / (r["lp"] - r["F_ref"]) for r in R]))
+    meas = {"C0": "all agree" if v["C0"] else "a disagreement", "C1": "; ".join(f"{c['family']} {signed(c['diff'])}" if abs(c["diff"]) >= 0.5 else f"{c['family']} {money(c['diff'], 2)}" for c in ctl),
+            "S1": f"{v['S1_count']} of {v['n']}", "S2": f"{v['S2_median_share']:.3f}",
+            "S3": f"{v['S3_teacher_beats_cp']} of {v['n']}", "S4": f"{v['S4_cp_bound_looser']} of {v['n']}",
+            "S5": f"{v['S5_short']} short, {v['S5_load_flag']} above 10.5"}
+    prow = [[k, txt, p, meas[k], "held" if v[k] else "**wrong**"] for k, txt, p in CPSAT_PRED]
+    fps = [passes(r) for r in R if r["cp"] > r["teacher"] + 1e-6]
+    fps = [x for x in fps if x is not None]
+    lo = [r for r in R if r["u"] <= 55]
+    hi = [r for r in R if r["u"] >= 75]
+    return head + f"""
+
+**Run** {r_(CPSAT_SAMPLE_RUN)} (Mac, alone, {wall / 3600:.1f} h; stopped: {m['stopped'] or 'no'}; re-runs: {len(m['reruns'])}).
+
+**Controls** (against phase RO's seed-0 draws, tolerance $50):
+
+{table(['Pattern', 'Phase RO', 'This run', 'Difference', 'Mean load', 'Control'], crow)}
+
+**Every month** (shares = the method's gain over F as a share of F's gap to the LP bound; "passes" = when CP-SAT's
+incumbent first exceeds the teacher's profit):
+
+{table(['Set', 'Load', 'Shape', 'Weekly orders', 'F', 'Teacher', 'CP-SAT', 'LP bound', 'Teacher share', 'CP-SAT share', 'Teacher − CP-SAT', 'CP-SAT share at 60 s', 'at 300 s', 'CP-SAT passes the teacher'], rows)}
+
+**By load:**
+
+{table(['Load', 'Months', 'Teacher ahead', 'Teacher − CP-SAT, mean', 'CP-SAT − F, mean', 'Teacher − F, mean'], lrow)}
+
+Means over the {len(R)} months: F {money(mean('F_ref'))}, CP-SAT {money(mean('cp'))}, teacher {money(mean('teacher'))},
+LP bound {money(mean('lp'))}. Median share of F's gap to the LP bound: teacher {share('teacher'):.3f}, CP-SAT
+{share('cp'):.3f}.
+
+**Predictions** (written before the run; verdicts computed by `cpsat_sample.verdicts`):
+
+{table(['', 'Prediction', 'Prior', 'Measured', 'Verdict'], prow)}
+
+*Reading (not pre-registered).* At 35–55% load CP-SAT ends ahead in {sum(r['cp'] > r['teacher'] + 1e-6 for r in lo)} of
+{len(lo)} months (CP-SAT − teacher averages {money(float(np.mean([r['cp'] - r['teacher'] for r in lo])), 2)} over the
+{len(lo)}); at 75–115% the teacher ends ahead in {sum(r['teacher'] > r['cp'] + 1e-6 for r in hi)} of {len(hi)} (teacher −
+CP-SAT averages {money(float(np.mean([r['teacher'] - r['cp'] for r in hi])), 2)} over the {len(hi)}). Where CP-SAT ends ahead it first passes the teacher
+after {min(fps):.0f}–{max(fps):.0f} s (median {float(np.median(fps)):.0f} s). S3 held exactly at its threshold. Both
+methods leave most of F's gap to the LP bound open, and this run cannot say how much of that gap is the bound's
+looseness. One CP-SAT draw per month, default parameters, one hint (F)."""
 
 
 def sec_rq() -> str:
@@ -3179,7 +3341,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN) if r}
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

@@ -110,6 +110,10 @@ disruptions, warm-up): `env.scenario(pattern_or_weekly_list, cond, seed)`, `env.
 **GPU under WSL2:** set `XLA_PYTHON_CLIENT_PREALLOCATE=false` (default preallocation fails above ~4 GiB).
 **Training and test months (2026-12-19):** `tensorfab/minifab/months.py` — load (30-120% of 372 lots a month) x
 shape families; single spike held out; fixed validation/test sets. Gates: `python -m tensorfab.minifab.verify_months`.
+**Yardsticks for the agent (2026-12-19 to 21):** `baselines.py` (stage 1: F, hindsight rule, teacher on every test
+month; gates `verify_baselines`), `lp_bounds.py`, `teacher_log.py` (stage 4: the teacher's score for every choice at
+every decision; shards stay on the PC; gates `verify_teacher_log` TL1-TL10), `cpsat_sample.py` (stage 3, run alone).
+`progress.py` holds the one step list behind the progress chart in the study page and both training documents.
 Working rules: pre-register predictions and stop rules before a run; log every run via `tensorfab/logbook.py`; run
 CP-SAT, LP and timing runs alone; never hand-type numbers into deliverables.
 
