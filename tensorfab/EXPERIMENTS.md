@@ -308,3 +308,4 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261221-123316_minifab_sampled_planner` | minifab_sampled_planner | stage 2 sampled-futures planner: complete; controls pass; SP1 held; SP2 held; SP3 held | 14393 | gpu | f3c32c4+dirty |
 | `20261221-163338_minifab_imitation` | minifab_imitation | imitation: tau $10 chosen; validation regret mean $9.44 (keeping the rule $8.53), median $0.00 | 442 | gpu | f3c32c4+dirty |
 | `20261221-123314_minifab_evaluate_gate` | minifab_evaluate_gate | evaluation checks: 4/4 | 900 | cpu | f3c32c4+dirty |
+| `20261226-193512_minifab_learner_gate` | minifab_learner_gate | learner: 8/8 gates; in-loop rollout 1.54 M fab-ticks/s at B=4096 | 234 | gpu | bfa5711 |

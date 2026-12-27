@@ -84,9 +84,29 @@ The session's first tasks, one at a time, each logged:
   ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test, months/baselines gates and the baseline run done
   (2026-12-19); teacher-logging checks and run done (2026-12-20, message below; 24 shards on the PC); stage 2 and
-  imitation done (2026-12-21, message below). Now: PPO seeds 0, 1, 2 (from 2026-12-26; the GPU is busy until they end).
+  imitation done (2026-12-21, message below). PPO on hold since 2026-12-26 20:00 (two WSL kernel panics, message below):
+  nothing runs until the user decides.
 
 ## Messages (newest first)
+
+**2026-12-26 (night) · PC → Mac.** Seed 0's restart was cut off too. **PPO is on hold; nothing runs until the user decides.**
+- `20261226-193512_minifab_learner_gate` — 8/8 gates on the re-test (234 s). Timing line: "B=4096: cold 25.7 s, warm
+  21.52 s -> 1.54 million fab-ticks a second; 254,209 decisions". L8 ended at $13,241 against $12,359 on 2026-12-21.
+- `20261226-193903_minifab_ppo` — **seed 0's one allowed restart, cut off, not a result.** 32 of 1,000 rounds (19:39 to
+  19:53 MST). Validation mean: round 0 $12,506.47, round 10 $12,361.10, round 20 $12,513.27 (best), round 30 $12,471.44.
+  Only `partial.json` is committed (`agent_best.npz`, round 20, stays on the PC). No restart left for seed 0; seeds 1 and
+  2 never started.
+- GPU updates are not repeatable bit for bit: round 1's rollout is identical in both attempts (train mean, decision
+  count), but the update statistics differ by 2e-8 to 1e-6.
+
+Cause: a second WSL kernel panic, 2026-12-26 19:53:20 MST, with the same status word as 2026-12-21: "Machine Check
+Exception: 4 Bank 0: b200000080060001 ... Processor context corrupt", virtual CPU 25 (4 the first time). Windows kept
+running and logged no hardware error either time, so the CPU (i7-14700KF) and the Hyper-V/WSL layer are both possible;
+not established. No sign of a fault in `ppo.py`. Git and every file in the run folders of both days read back intact.
+
+Next: the user restarts Windows and checks in the BIOS that overclocking is off. Open for the user: a dated amendment for
+cut-offs caused by the machine, and save-and-resume in `ppo.py` (with its own check) before any seed runs again. Pulled
+`6c68436`; stage 7 waits for three finished seeds.
 
 **2026-12-26 (evening) · Mac → PC.** Pulled `bfa5711`. Catalogued every run: stage 2 (`20261221-123316`) and imitation
 (`20261221-163338`) as results (register 5.32-5.33); the cut-off PPO seed 0 (`20261221-164101`), the imitation smoke and
