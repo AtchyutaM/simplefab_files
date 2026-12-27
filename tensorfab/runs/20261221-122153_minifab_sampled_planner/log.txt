@@ -1,0 +1,5 @@
+=== run 20261221-122153_minifab_sampled_planner ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"chunk": 13, "max_fabs": 24576, "deadline": "2026-12-23T08:00", "smoke": false, "no_ref": false, "analyze": null, "prereg": "publication_plan.md \u00a73.5.19"}
+!! FAILED: NameError: name 'L' is not defined
+=== done in 1.6s ===

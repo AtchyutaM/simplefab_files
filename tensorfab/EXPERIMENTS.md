@@ -301,3 +301,9 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261221-121746_minifab_ppo_smoke` | minifab_ppo_smoke | PPO seed 0: complete; validation $1,593 -> best $1,593 (round 0) | 6 | cpu | a271671+dirty |
 | `20261221-121800_minifab_ppo_smoke` | minifab_ppo_smoke | PPO seed 0: complete; validation $1,593 -> best $9,531 (round 3) | 7 | cpu | a271671+dirty |
 | `20261221-122254_minifab_sampled_planner_smoke` | minifab_sampled_planner_smoke | stage 2 sampled-futures planner: complete; controls pass;  | 532 | cpu | 442cc4f+dirty |
+| `20261221-121657_minifab_planner_gate` | minifab_planner_gate | sampled-futures planner: 7/7 gates | 287 | gpu | 442cc4f |
+| `20261221-122153_minifab_sampled_planner` | minifab_sampled_planner | FAILED: NameError | 2 | gpu | 442cc4f+dirty |
+| `20261221-122302_minifab_learner_gate` | minifab_learner_gate | learner: 8/8 gates; in-loop rollout 1.58 M fab-ticks/s at B=4096 | 231 | gpu | 442cc4f+dirty |
+| `20261221-122702_minifab_imitation_smoke` | minifab_imitation_smoke | imitation: tau $3 chosen; validation regret mean $401.33 (keeping the rule $8.53), median $3.59 | 10 | gpu | 442cc4f+dirty |
+| `20261221-123316_minifab_sampled_planner` | minifab_sampled_planner | stage 2 sampled-futures planner: complete; controls pass; SP1 held; SP2 held; SP3 held | 14393 | gpu | f3c32c4+dirty |
+| `20261221-163338_minifab_imitation` | minifab_imitation | imitation: tau $10 chosen; validation regret mean $9.44 (keeping the rule $8.53), median $0.00 | 442 | gpu | f3c32c4+dirty |

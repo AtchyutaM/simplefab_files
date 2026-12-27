@@ -1,0 +1,7 @@
+=== run 20261221-122702_minifab_imitation_smoke ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"log_run": "20261220-113017_minifab_teacher_log", "taus": [3.0, 10.0, 30.0], "epochs": 20, "batch": 256, "lr": 0.0003, "seed": 0, "smoke": true, "prereg": ""}
+  data: 15,956 decisions (8,576 training, 7,380 validation) from 2 shards in 0 s; 316,037 parameters
+    tau $3 epoch 1: train loss 6.6052; validation regret mean $401.33 median $3.59 p90 $953.65 (keep $8.53); value mse 0.517; 6.3 s
+>>> imitation: tau $3 chosen; validation regret mean $401.33 (keeping the rule $8.53), median $3.59
+=== done in 9.8s ===

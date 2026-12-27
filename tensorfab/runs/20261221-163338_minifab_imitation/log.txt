@@ -1,0 +1,66 @@
+=== run 20261221-163338_minifab_imitation ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"log_run": "20261220-113017_minifab_teacher_log", "taus": [3.0, 10.0, 30.0], "epochs": 20, "batch": 256, "lr": 0.0003, "seed": 0, "smoke": false, "prereg": "plan \u00a73.5.21"}
+  data: 193,142 decisions (185,762 training, 7,380 validation) from 24 shards in 3 s; 316,037 parameters
+    tau $3 epoch 1: train loss 4.5010; validation regret mean $38.00 median $0.00 p90 $2.85 (keep $8.53); value mse 0.046; 13.1 s
+    tau $3 epoch 2: train loss 3.9972; validation regret mean $19.98 median $0.00 p90 $2.47 (keep $8.53); value mse 0.034; 7.2 s
+    tau $3 epoch 3: train loss 3.9173; validation regret mean $14.90 median $0.00 p90 $2.10 (keep $8.53); value mse 0.028; 7.1 s
+    tau $3 epoch 4: train loss 3.8718; validation regret mean $14.47 median $0.00 p90 $1.98 (keep $8.53); value mse 0.025; 7.1 s
+    tau $3 epoch 5: train loss 3.8395; validation regret mean $12.95 median $0.00 p90 $2.12 (keep $8.53); value mse 0.023; 7.1 s
+    tau $3 epoch 6: train loss 3.8139; validation regret mean $15.84 median $0.00 p90 $2.02 (keep $8.53); value mse 0.022; 7.1 s
+    tau $3 epoch 7: train loss 3.7929; validation regret mean $12.28 median $0.00 p90 $1.98 (keep $8.53); value mse 0.021; 7.0 s
+    tau $3 epoch 8: train loss 3.7748; validation regret mean $10.99 median $0.00 p90 $2.10 (keep $8.53); value mse 0.020; 7.0 s
+    tau $3 epoch 9: train loss 3.7590; validation regret mean $14.50 median $0.00 p90 $2.02 (keep $8.53); value mse 0.019; 7.1 s
+    tau $3 epoch 10: train loss 3.7448; validation regret mean $12.22 median $0.00 p90 $1.97 (keep $8.53); value mse 0.019; 6.9 s
+    tau $3 epoch 11: train loss 3.7319; validation regret mean $11.47 median $0.00 p90 $2.02 (keep $8.53); value mse 0.019; 7.0 s
+    tau $3 epoch 12: train loss 3.7205; validation regret mean $12.94 median $0.00 p90 $1.98 (keep $8.53); value mse 0.019; 7.0 s
+    tau $3 epoch 13: train loss 3.7099; validation regret mean $12.08 median $0.00 p90 $1.86 (keep $8.53); value mse 0.019; 6.9 s
+    tau $3 epoch 14: train loss 3.6999; validation regret mean $12.59 median $0.00 p90 $1.94 (keep $8.53); value mse 0.019; 7.1 s
+    tau $3 epoch 15: train loss 3.6913; validation regret mean $11.20 median $0.00 p90 $1.88 (keep $8.53); value mse 0.018; 7.0 s
+    tau $3 epoch 16: train loss 3.6827; validation regret mean $11.89 median $0.00 p90 $1.76 (keep $8.53); value mse 0.019; 7.0 s
+    tau $3 epoch 17: train loss 3.6751; validation regret mean $13.43 median $0.00 p90 $1.90 (keep $8.53); value mse 0.018; 7.1 s
+    tau $3 epoch 18: train loss 3.6675; validation regret mean $12.60 median $0.00 p90 $1.83 (keep $8.53); value mse 0.019; 7.0 s
+    tau $3 epoch 19: train loss 3.6613; validation regret mean $13.48 median $0.00 p90 $1.60 (keep $8.53); value mse 0.019; 7.0 s
+    tau $3 epoch 20: train loss 3.6543; validation regret mean $13.01 median $0.00 p90 $1.83 (keep $8.53); value mse 0.019; 7.1 s
+    tau $10 epoch 1: train loss 4.8949; validation regret mean $31.95 median $0.00 p90 $8.60 (keep $8.53); value mse 0.044; 7.8 s
+    tau $10 epoch 2: train loss 4.4664; validation regret mean $18.02 median $0.00 p90 $4.86 (keep $8.53); value mse 0.032; 7.0 s
+    tau $10 epoch 3: train loss 4.3951; validation regret mean $14.14 median $0.00 p90 $4.57 (keep $8.53); value mse 0.026; 7.0 s
+    tau $10 epoch 4: train loss 4.3531; validation regret mean $13.29 median $0.00 p90 $3.80 (keep $8.53); value mse 0.024; 7.0 s
+    tau $10 epoch 5: train loss 4.3232; validation regret mean $13.29 median $0.00 p90 $3.80 (keep $8.53); value mse 0.022; 7.1 s
+    tau $10 epoch 6: train loss 4.2997; validation regret mean $13.80 median $0.00 p90 $3.70 (keep $8.53); value mse 0.021; 7.0 s
+    tau $10 epoch 7: train loss 4.2805; validation regret mean $12.70 median $0.00 p90 $3.95 (keep $8.53); value mse 0.020; 7.1 s
+    tau $10 epoch 8: train loss 4.2644; validation regret mean $10.84 median $0.00 p90 $3.88 (keep $8.53); value mse 0.020; 7.2 s
+    tau $10 epoch 9: train loss 4.2505; validation regret mean $12.82 median $0.00 p90 $3.73 (keep $8.53); value mse 0.019; 7.2 s
+    tau $10 epoch 10: train loss 4.2385; validation regret mean $10.75 median $0.00 p90 $3.67 (keep $8.53); value mse 0.019; 7.1 s
+    tau $10 epoch 11: train loss 4.2278; validation regret mean $10.56 median $0.00 p90 $3.89 (keep $8.53); value mse 0.019; 7.2 s
+    tau $10 epoch 12: train loss 4.2180; validation regret mean $10.79 median $0.00 p90 $4.03 (keep $8.53); value mse 0.019; 7.2 s
+    tau $10 epoch 13: train loss 4.2093; validation regret mean $10.84 median $0.00 p90 $3.89 (keep $8.53); value mse 0.019; 7.2 s
+    tau $10 epoch 14: train loss 4.2009; validation regret mean $11.32 median $0.00 p90 $3.94 (keep $8.53); value mse 0.018; 7.5 s
+    tau $10 epoch 15: train loss 4.1940; validation regret mean $10.67 median $0.00 p90 $3.97 (keep $8.53); value mse 0.018; 7.3 s
+    tau $10 epoch 16: train loss 4.1865; validation regret mean $9.44 median $0.00 p90 $3.78 (keep $8.53); value mse 0.018; 7.2 s
+    tau $10 epoch 17: train loss 4.1806; validation regret mean $10.79 median $0.00 p90 $3.82 (keep $8.53); value mse 0.018; 7.3 s
+    tau $10 epoch 18: train loss 4.1741; validation regret mean $10.48 median $0.00 p90 $4.07 (keep $8.53); value mse 0.018; 7.3 s
+    tau $10 epoch 19: train loss 4.1689; validation regret mean $10.26 median $0.00 p90 $3.99 (keep $8.53); value mse 0.018; 7.3 s
+    tau $10 epoch 20: train loss 4.1632; validation regret mean $11.78 median $0.00 p90 $4.03 (keep $8.53); value mse 0.018; 7.3 s
+    tau $30 epoch 1: train loss 5.2724; validation regret mean $26.73 median $0.00 p90 $22.19 (keep $8.53); value mse 0.042; 8.2 s
+    tau $30 epoch 2: train loss 4.9324; validation regret mean $18.91 median $0.00 p90 $18.70 (keep $8.53); value mse 0.030; 7.6 s
+    tau $30 epoch 3: train loss 4.8710; validation regret mean $18.04 median $0.00 p90 $18.47 (keep $8.53); value mse 0.024; 7.2 s
+    tau $30 epoch 4: train loss 4.8342; validation regret mean $17.28 median $0.00 p90 $16.43 (keep $8.53); value mse 0.022; 7.3 s
+    tau $30 epoch 5: train loss 4.8089; validation regret mean $16.28 median $0.00 p90 $14.51 (keep $8.53); value mse 0.020; 7.2 s
+    tau $30 epoch 6: train loss 4.7896; validation regret mean $17.13 median $0.00 p90 $13.38 (keep $8.53); value mse 0.020; 7.2 s
+    tau $30 epoch 7: train loss 4.7742; validation regret mean $16.65 median $0.00 p90 $15.42 (keep $8.53); value mse 0.019; 7.1 s
+    tau $30 epoch 8: train loss 4.7616; validation regret mean $14.19 median $0.00 p90 $14.51 (keep $8.53); value mse 0.019; 7.2 s
+    tau $30 epoch 9: train loss 4.7503; validation regret mean $14.48 median $0.00 p90 $13.71 (keep $8.53); value mse 0.018; 7.2 s
+    tau $30 epoch 10: train loss 4.7405; validation regret mean $13.62 median $0.00 p90 $14.51 (keep $8.53); value mse 0.018; 7.1 s
+    tau $30 epoch 11: train loss 4.7322; validation regret mean $13.48 median $0.00 p90 $14.25 (keep $8.53); value mse 0.018; 7.2 s
+    tau $30 epoch 12: train loss 4.7246; validation regret mean $15.44 median $0.00 p90 $14.36 (keep $8.53); value mse 0.018; 7.1 s
+    tau $30 epoch 13: train loss 4.7175; validation regret mean $13.25 median $0.00 p90 $13.03 (keep $8.53); value mse 0.018; 7.2 s
+    tau $30 epoch 14: train loss 4.7110; validation regret mean $13.50 median $0.00 p90 $13.61 (keep $8.53); value mse 0.017; 7.5 s
+    tau $30 epoch 15: train loss 4.7052; validation regret mean $12.70 median $0.00 p90 $11.84 (keep $8.53); value mse 0.017; 7.1 s
+    tau $30 epoch 16: train loss 4.6995; validation regret mean $13.66 median $0.00 p90 $11.33 (keep $8.53); value mse 0.017; 7.1 s
+    tau $30 epoch 17: train loss 4.6948; validation regret mean $12.33 median $0.00 p90 $11.84 (keep $8.53); value mse 0.017; 7.1 s
+    tau $30 epoch 18: train loss 4.6896; validation regret mean $11.99 median $0.00 p90 $11.84 (keep $8.53); value mse 0.017; 7.1 s
+    tau $30 epoch 19: train loss 4.6856; validation regret mean $12.68 median $0.00 p90 $12.07 (keep $8.53); value mse 0.017; 7.0 s
+    tau $30 epoch 20: train loss 4.6814; validation regret mean $13.41 median $0.00 p90 $12.17 (keep $8.53); value mse 0.017; 7.0 s
+>>> imitation: tau $10 chosen; validation regret mean $9.44 (keeping the rule $8.53), median $0.00
+=== done in 442.3s ===
