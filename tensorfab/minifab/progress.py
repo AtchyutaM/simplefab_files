@@ -169,9 +169,9 @@ STEPS: List[Dict[str, Any]] = [
      "detail": r_learner},
     {"group": 1, "name": "Your decisions: G1 bars, training plan", "when": "Dec 21", "status": "done",
      "kind": "decision", "detail": "G1 registered (regret below keeping the rule; every seed must pass); training plan approved"},
-    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 21–28", "status": "active", "kind": "step",
-     "detail": "seed 0 cut off at round 811 by a kernel panic on the PC (Dec 21); restarting Dec 26, then seeds 1, 2"},
-    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "Dec 28–Jan 7", "status": "todo", "kind": "gate",
+    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "on hold", "status": "next", "kind": "step",
+     "detail": "seed 0 cut off twice by a CPU fault on the PC (Dec 21, Dec 26); training on hold"},
+    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "by Jan 7", "status": "todo", "kind": "gate",
      "detail": "beats F; 80% of the sampled-futures gain; regret under the bar; under 50 ms; 3 seeds"},
     # ---- after G1
     {"group": 2, "name": "Part 2 · Dial A: per-machine choices", "when": "after G1", "status": "todo", "kind": "gate",

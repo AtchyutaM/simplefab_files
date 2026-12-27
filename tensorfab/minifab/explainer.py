@@ -876,8 +876,8 @@ PLAN_TASKS = [  # (lane, label, start, end inclusive); the plan as of 2026-12-26
     ("Agent", "Baselines on the 855 test months (GPU, done)", "2026-12-19", "2026-12-19"),
     ("Agent", "Teacher logging, 3,120 months (GPU, done)", "2026-12-20", "2026-12-20"),
     ("Agent", "Sampled-futures planner on T1; imitation (GPU, done)", "2026-12-21", "2026-12-21"),
-    ("Agent", "PPO, 3 seeds (GPU; seed 0 cut off Dec 21, restart Dec 26)", "2026-12-21", "2026-12-28"),
-    ("Agent", "Evaluation on the test months", "2026-12-28", "2027-01-07"),
+    ("Agent", "PPO, 3 seeds (GPU; cut off by a fault Dec 21 and Dec 26; on hold)", "2026-12-21", "2026-12-26"),
+    ("Agent", "PPO resumed, 3 seeds, then the evaluation", "2027-01-04", "2027-01-07"),
     ("Agent", "Agent on A1 and A2", "2027-01-08", "2027-01-14"),
     ("Agent", "Agent at B2, B4; 5 seeds; combined disruptions", "2027-01-18", "2027-01-24"),
     ("Runs alone", "LP bounds, CP-SAT sample (Mac, done)", "2026-12-19", "2026-12-21"),
@@ -1166,8 +1166,8 @@ def training_html(d) -> str:
  <li><strong>Reinforcement learning (PPO, in progress).</strong> Thousands of training months at once on the GPU,
  with the policy inside the compiled simulation loop, a decision at every shift and after every event, paid the exact
  profit each decision earns; checked on the validation months as it goes; three training seeds. The first run of
- seed 0 was cut off by a fault on the GPU machine (its Linux kernel stopped) and is not a result; it is restarted
- from its start once the machine passes its checks again.</li>
+ seed 0 was cut off by a fault on the GPU machine (its Linux kernel stopped), and so was its restart on
+ 2026-12-26; neither is a result. Training is on hold until the fault is fixed or worked around.</li>
  <li><strong>Evaluation.</strong> Once, on the test months: T1 decides gate G1; T2 to T4 show other loads, a new shape
  and loads outside training. The evaluation code is built and checked.</li>
 </ol>

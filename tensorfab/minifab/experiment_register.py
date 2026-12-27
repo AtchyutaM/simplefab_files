@@ -118,7 +118,8 @@ PLANNER_GATE_RUNS: Dict[str, str] = {"mac_quick": "20261221-112753_minifab_plann
 LEARNER_GATE_RUNS: Dict[str, str] = {"mac_quick_1": "20261221-114701_minifab_learner_gate",   # learner checks L1-L8
                                      "mac_quick_2": "20261221-115214_minifab_learner_gate",   # L7 FAIL (value scale)
                                      "mac_quick": "20261221-120406_minifab_learner_gate",     # after the fix: 8/8
-                                     "pc_gpu": "20261221-122302_minifab_learner_gate"}        # on the PC (8/8, relayed)
+                                     "pc_gpu": "20261221-122302_minifab_learner_gate",        # on the PC (8/8)
+                                     "pc_gpu_retest": "20261226-193512_minifab_learner_gate"} # after the kernel panic (8/8, relayed)
 EVAL_GATE_RUNS: Dict[str, str] = {"mac_check": "20261221-123314_minifab_evaluate_gate"}      # stage 7 checks V1-V4
 STAGE2_RUN: Optional[str] = "20261221-123316_minifab_sampled_planner"     # stage 2 on T1's 44 breakdown months (PC GPU)
 IMITATION_RUN: Optional[str] = "20261221-163338_minifab_imitation"        # stage 5 (PC GPU, plan §3.5.21)
@@ -131,6 +132,9 @@ BASELINES_GATE_RUN: Optional[str] = "20261219-170908_minifab_baselines_gate"    
 MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
+    "20261226-193903_minifab_ppo": "PPO seed 0, second attempt (its one allowed restart), cut off at round 32 of 1,000 by a "
+                                   "second WSL kernel panic on the PC (fatal machine check, same status word, 2026-12-26 "
+                                   "19:53 MST); only partial.json; not a result; its validation scores were seen",
     "20261221-122702_minifab_imitation_smoke": "imitation entry point on the PC (2 shards, 1 epoch): plumbing, not a result",
     "20261221-164101_minifab_ppo": "PPO seed 0, cut off at round 811 of 1,000 when the PC's WSL kernel panicked (fatal "
                                    "machine check, 2026-12-21 22:20 MST); only partial.json exists; restarted from its "
@@ -2974,8 +2978,13 @@ Keeping the rule in force on the same decisions: mean {money(ch['keep_mean'], 2)
 regret below keeping's, p = 0.65): {money(ch['regret_mean'], 2)} against {money(ch['keep_mean'], 2)}. The imitated
 agent's median regret is $0 like keeping's, but its 90th percentile is higher: it gives up small amounts at more
 decisions than keeping the rule does. IM2 and IM3 are measured at PPO's round 0 (the same agent on the validation months, in
-the loop). **PPO seed 0's first run was cut off** at round 811 by a kernel panic on the PC (section 8); it is restarted
-from its start, as the pre-registration allows once."""
+the loop). **PPO seed 0's first run was cut off** at round 811 by a kernel panic on the PC (section 8). It was restarted
+from its start on 2026-12-26 (run 20261226-193903, its one allowed restart), after the machine passed the learner's checks
+again (run 20261226-193512, 8 of 8). That attempt was cut off too, at round 32, by a second fatal machine check on the
+PC (section 8). Seed 0 has no restart left under the pre-registration; training is stopped until the user decides.
+*Limitation found on the way:* PPO on the GPU is not
+bit-reproducible between attempts (the first round's months and decisions are identical, the updates differ from the
+eighth digit on: float32 rounding), so a re-run seed gives close but not identical numbers."""
 
 
 def sec_cpsat_sample() -> str:
