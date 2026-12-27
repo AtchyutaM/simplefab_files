@@ -867,17 +867,17 @@ batch can hold many different months; a mixed batch gives every fab exactly the 
 the dispatch settings, or both. If releases carry at least half, they grow with dial A and design B (release
 quantities) becomes a level of the paper; below a quarter they stay as they are. {s0f}</p>"""
 
-PLAN_TASKS = [  # (lane, label, start, end inclusive); the plan as of 2026-12-21 (§3.5.12-3.5.18); done items at actual dates
+PLAN_TASKS = [  # (lane, label, start, end inclusive); the plan as of 2026-12-26 (§3.5.12-3.5.21); done items at actual dates
     ("Build", "Environment, demand per fab, training months", "2026-12-07", "2026-12-19"),
     ("Build", "Teacher logging code and checks (done)", "2026-12-20", "2026-12-20"),
-    ("Build", "Learner (imitation, PPO in the GPU loop) with checks", "2026-12-21", "2026-12-23"),
+    ("Build", "Planner, learner and evaluation code with checks (done)", "2026-12-21", "2026-12-21"),
     ("Build", "Dial B code, alongside training", "2026-12-25", "2027-01-03"),
     ("Build", "Dial B in both simulators; CP-SAT generalised", "2027-01-11", "2027-01-17"),
     ("Agent", "Baselines on the 855 test months (GPU, done)", "2026-12-19", "2026-12-19"),
     ("Agent", "Teacher logging, 3,120 months (GPU, done)", "2026-12-20", "2026-12-20"),
-    ("Agent", "Sampled-futures planner on T1 (GPU)", "2026-12-22", "2026-12-23"),
-    ("Agent", "Training on A0: imitation, then PPO, 3 seeds (GPU)", "2026-12-24", "2027-01-03"),
-    ("Agent", "Evaluation on the test months", "2027-01-04", "2027-01-07"),
+    ("Agent", "Sampled-futures planner on T1; imitation (GPU, done)", "2026-12-21", "2026-12-21"),
+    ("Agent", "PPO, 3 seeds (GPU; seed 0 cut off Dec 21, restart Dec 26)", "2026-12-21", "2026-12-28"),
+    ("Agent", "Evaluation on the test months", "2026-12-28", "2027-01-07"),
     ("Agent", "Agent on A1 and A2", "2027-01-08", "2027-01-14"),
     ("Agent", "Agent at B2, B4; 5 seeds; combined disruptions", "2027-01-18", "2027-01-24"),
     ("Runs alone", "LP bounds, CP-SAT sample (Mac, done)", "2026-12-19", "2026-12-21"),
@@ -1137,20 +1137,39 @@ default parameters, started from F only.</p>""")
 
 
 def training_html(d) -> str:
-    return """
+    s2 = metrics(getattr(ER, "STAGE2_RUN", None)) or {}
+    im = metrics(getattr(ER, "IMITATION_RUN", None)) or {}
+    if s2.get("g1b_comparator"):
+        mean, cb = s2["mean"], s2["g1b_comparator"]
+        planner = (f"On T1's {s2['n']} breakdown months the planner with {cb['K']} futures earns "
+                   f"${cb['mean_gain_over_F']:,.0f} a month more than F, the teacher ${mean['teacher'] - mean['F']:,.0f}; "
+                   f"gate G1 asks the agent for at least 80% of the planner's gain there.")
+    else:
+        planner = "It runs on T1's breakdown months."
+    if im.get("chosen"):
+        c = im["chosen"]
+        imit = (f"Its mean regret on the validation months' decisions is ${c['regret_mean']:.2f} a decision, above "
+                f"keeping the rule in force on the same decisions (${c['keep_mean']:.2f}), so the pre-registered "
+                f"prediction that it would beat keeping was wrong; at most decisions both lose nothing.")
+    else:
+        imit = ""
+    return f"""
 <h3>How the training runs</h3>
 <ol>
  <li><strong>Teacher logging</strong> (done, above). The teacher ran on 3,120 months and recorded, at every
  decision, what the agent sees and its score for every choice.</li>
- <li><strong>Imitation (warm start).</strong> A network learns to rank the choices as the teacher scores them. It is
- built for level A2's eleven settings (per-machine priorities and batch sizes, release settings) with its outputs tied
- to A0's five settings for gate G1, so later parts continue the same network. How it picks the settings together is
- being designed (see the logged scores above).</li>
- <li><strong>Reinforcement learning (PPO).</strong> Thousands of training months at once on the GPU, a decision at
- every shift and after every event, paid the exact profit each decision earns; checked on the validation months as it
- goes; three training seeds.</li>
+ <li><strong>A planner that plans for breakdowns</strong> (done 2026-12-21). It re-selects the rule like the teacher,
+ but scores each rule over sampled futures of breakdowns instead of one future without them. {planner}</li>
+ <li><strong>Imitation (warm start, done 2026-12-21).</strong> A network learns to rank the choices as the teacher
+ scores them. It picks level A2's eleven settings one after another, each pick seeing the earlier ones, with A0's
+ five settings tied for gate G1, so later parts continue the same network. {imit}</li>
+ <li><strong>Reinforcement learning (PPO, in progress).</strong> Thousands of training months at once on the GPU,
+ with the policy inside the compiled simulation loop, a decision at every shift and after every event, paid the exact
+ profit each decision earns; checked on the validation months as it goes; three training seeds. The first run of
+ seed 0 was cut off by a fault on the GPU machine (its Linux kernel stopped) and is not a result; it is restarted
+ from its start once the machine passes its checks again.</li>
  <li><strong>Evaluation.</strong> Once, on the test months: T1 decides gate G1; T2 to T4 show other loads, a new shape
- and loads outside training.</li>
+ and loads outside training. The evaluation code is built and checked.</li>
 </ol>
 <p>The simulator, the observations, the network and the rewards run inside one compiled GPU loop: the speed test below
 showed that stopping in Python at every breakdown makes the environment many times slower (46 times in one run;
@@ -1343,7 +1362,7 @@ scalability dials test.</p>"""
 <section id="agent"><h2><span class="num">9</span>The reactive agent: plan for the journal paper</h2>
 <p class="eyebrow">Direction set 2026-11-30 · framing set 2026-12-06 · environment built 2026-12-09 · demand per fab,
 training and test months and the GPU machine 2026-12-19 · baselines, teacher scores and a CP-SAT sample measured
-2026-12-19 to 21; agent not yet trained</p>
+2026-12-19 to 21 · planner and imitation 2026-12-21; agent in training</p>
 <p>The claim: <strong>an agent trained offline in the exact tensorised fab reacts to every change in the factory at
 once</strong>, because the work of weighing the options was done in training. Enumeration (scoring every rule in the
 simulator) and CP-SAT have to recompute after every change. On the Mini-Fab, where both can be run, they are the

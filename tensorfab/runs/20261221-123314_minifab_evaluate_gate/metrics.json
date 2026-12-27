@@ -1,0 +1,33 @@
+{
+  "gates": [
+    {
+      "gate": "V1 the teacher as a chooser == stage 1's teacher (2 T1 months); its regret <= $0.01",
+      "pass": true,
+      "detail": "profit difference $0.0e+00; choices identical; largest regret $0.0000"
+    },
+    {
+      "gate": "V2 an agent stepped == the same agent in the compiled loop (2 months)",
+      "pass": true,
+      "detail": "largest difference $0.0e+00"
+    },
+    {
+      "gate": "V3 an agent's month replays in the reference simulator",
+      "pass": true,
+      "detail": "difference $1.1e-11"
+    },
+    {
+      "gate": "V4 a chooser that always keeps the rule in force has regret equal to keeping's",
+      "pass": true,
+      "detail": "largest difference $0.0e+00; mean keep $89.89"
+    }
+  ],
+  "passed": 4,
+  "total": 4,
+  "all_ok": true,
+  "timing": {
+    "median_ms": 0.2974790404550731,
+    "p90_ms": 0.31267539598047733,
+    "reps": 50,
+    "backend": "cpu"
+  }
+}

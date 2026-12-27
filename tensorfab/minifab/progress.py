@@ -17,7 +17,7 @@ import json
 import sys
 from typing import Any, Callable, Dict, List, Optional, Union
 
-AS_OF = "2026-12-21"
+AS_OF = "2026-12-26"
 
 # status: done | active (in progress) | next | todo;  kind: step | decision | gate
 GROUPS = ("Foundations", "Training, to gate G1", "After G1")
@@ -126,11 +126,21 @@ def _gates(runs: Dict[str, str]) -> str:
 
 
 def r_planner() -> str:
+    m = _m(getattr(_er(), "STAGE2_RUN", None))
+    if m.get("status") == "complete":
+        mean, held = m["mean"], sum(v["held"] for v in m["predictions"].values())
+        return (f"32 futures gain ${m['g1b_comparator']['mean_gain_over_F']:,.0f} a month over F, the teacher "
+                f"${mean['teacher'] - mean['F']:,.0f}; controls pass; {held} of 3 predictions held")
     chk = _gates(getattr(_er(), "PLANNER_GATE_RUNS", {}))
     return "design approved; code built" + (f", {chk}" if chk else "") + "; next, about 4 h on the PC"
 
 
 def r_learner() -> str:
+    m = _m(getattr(_er(), "IMITATION_RUN", None))
+    if m.get("chosen"):
+        c = m["chosen"]
+        return (f"τ ${m['chosen_tau']:g}; validation regret ${c['regret_mean']:.2f} a decision, keeping the rule "
+                f"${c['keep_mean']:.2f}: IM1 wrong")
     chk = _gates(getattr(_er(), "LEARNER_GATE_RUNS", {}))
     return "network, in-loop rollout, imitation, PPO built" + (f"; {chk}" if chk else "") + "; design approved"
 
@@ -153,15 +163,15 @@ STEPS: List[Dict[str, Any]] = [
      "detail": r_teacher_log},
     {"group": 1, "name": "Stage 3 · CP-SAT sample", "when": "Dec 20–21", "status": "done", "kind": "step",
      "detail": r_cpsat},
-    {"group": 1, "name": "Stage 2 · Sampled-futures planner", "when": "Dec 21–23", "status": "active", "kind": "step",
+    {"group": 1, "name": "Stage 2 · Sampled-futures planner", "when": "Dec 21", "status": "done", "kind": "step",
      "detail": r_planner},
-    {"group": 1, "name": "Learner and imitation (stage 5)", "when": "Dec 21–24", "status": "active", "kind": "step",
+    {"group": 1, "name": "Learner and imitation (stage 5)", "when": "Dec 21", "status": "done", "kind": "step",
      "detail": r_learner},
     {"group": 1, "name": "Your decisions: G1 bars, training plan", "when": "Dec 21", "status": "done",
      "kind": "decision", "detail": "G1 registered (regret below keeping the rule; every seed must pass); training plan approved"},
-    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 22–25", "status": "todo", "kind": "step",
-     "detail": "on the RTX 4080, after imitation; at most 1,000 rounds or 20 hours a seed"},
-    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "Dec 27–Jan 7", "status": "todo", "kind": "gate",
+    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 21–28", "status": "active", "kind": "step",
+     "detail": "seed 0 cut off at round 811 by a kernel panic on the PC (Dec 21); restarting Dec 26, then seeds 1, 2"},
+    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "Dec 28–Jan 7", "status": "todo", "kind": "gate",
      "detail": "beats F; 80% of the sampled-futures gain; regret under the bar; under 50 ms; 3 seeds"},
     # ---- after G1
     {"group": 2, "name": "Part 2 · Dial A: per-machine choices", "when": "after G1", "status": "todo", "kind": "gate",

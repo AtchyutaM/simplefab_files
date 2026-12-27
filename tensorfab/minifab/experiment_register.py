@@ -119,6 +119,9 @@ LEARNER_GATE_RUNS: Dict[str, str] = {"mac_quick_1": "20261221-114701_minifab_lea
                                      "mac_quick_2": "20261221-115214_minifab_learner_gate",   # L7 FAIL (value scale)
                                      "mac_quick": "20261221-120406_minifab_learner_gate",     # after the fix: 8/8
                                      "pc_gpu": "20261221-122302_minifab_learner_gate"}        # on the PC (8/8, relayed)
+EVAL_GATE_RUNS: Dict[str, str] = {"mac_check": "20261221-123314_minifab_evaluate_gate"}      # stage 7 checks V1-V4
+STAGE2_RUN: Optional[str] = "20261221-123316_minifab_sampled_planner"     # stage 2 on T1's 44 breakdown months (PC GPU)
+IMITATION_RUN: Optional[str] = "20261221-163338_minifab_imitation"        # stage 5 (PC GPU, plan §3.5.21)
 # the PC's runs pulled with the baselines (14a14ca)
 PC3_RUNS: Dict[str, str] = {"months_gate_gpu": "20261219-165435_minifab_months_gate",
                             "env_speed_1": "20261219-170048_minifab_env_speed",      # interrupted on request; rows in log
@@ -128,6 +131,11 @@ BASELINES_GATE_RUN: Optional[str] = "20261219-170908_minifab_baselines_gate"    
 MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
+    "20261221-122702_minifab_imitation_smoke": "imitation entry point on the PC (2 shards, 1 epoch): plumbing, not a result",
+    "20261221-164101_minifab_ppo": "PPO seed 0, cut off at round 811 of 1,000 when the PC's WSL kernel panicked (fatal "
+                                   "machine check, 2026-12-21 22:20 MST); only partial.json exists; restarted from its "
+                                   "start on 2026-12-26 (its one allowed restart, plan §3.5.21); its validation curve "
+                                   "was seen before the restart (disclosed in the plan); not a result",
     "20261221-122254_minifab_sampled_planner_smoke": "stage 2's whole entry point on the Mac after the fix (one month each, "
                                                      "controls included, K = 2): plumbing, not a result",
     "20261221-122153_minifab_sampled_planner": "stage 2's first start on the PC: crashed after 1.6 s, before any control "
@@ -2064,7 +2072,11 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_cpsat_sample()}
 
-{sec_learner_code()}"""
+{sec_learner_code()}
+
+{sec_stage2()}
+
+{sec_imitation()}"""
 
 
 def sec_ro() -> str:
@@ -2883,7 +2895,7 @@ the rule. Cause, found by re-running only L7 on the same months: the value outpu
 the design: value and rewards in $10,000; L7 trains 100 epochs. All three runs are listed below. **Not results:** these
 runs check code; nothing here is a prediction."""
     rows = []
-    for label, runs in (("planner", PLANNER_GATE_RUNS), ("learner", LEARNER_GATE_RUNS)):
+    for label, runs in (("planner", PLANNER_GATE_RUNS), ("learner", LEARNER_GATE_RUNS), ("evaluation", EVAL_GATE_RUNS)):
         for where, run in runs.items():
             m = metrics(run) or {}
             for gt in m.get("gates", []):
@@ -2897,6 +2909,73 @@ runs check code; nothing here is a prediction."""
             out += (f"\n\nIn-loop rollout timing ({where}, exploratory): {tm['B']:,} fabs, "
                     f"{tm['fab_ticks_per_s'] / 1e6:.2f} million fab-ticks a second warm ({tm['warm_s']} s a month).")
     return out
+
+
+def sec_stage2() -> str:
+    """Stage 2: the sampled-futures planner on T1's 44 breakdown months, G1 (b)'s comparator (plan §3.5.19)."""
+    head = """### 5.32 Stage 2: the sampled-futures planner (pre-registered, plan §3.5.19)
+
+**Pre-registered** 2026-12-21 and approved by the user 12:13 MST, before the run. **Run** on the PC's GPU, alone, after
+`verify_planner` passed there; the first start crashed before any control ran (a harness bug, section 8). **Changed:**
+nothing in the simulator; `sampled_planner.py`. **Fixed:** T1's 44 breakdown months; rolling re-selection over the 768
+at shift starts and events, each rule scored by its mean over K sampled futures (Step 0e's sampler), switch above
+$0.01, start from F, no thinking time. **Measured:** profit per month for K = 4 and K = 32, against stage 1's F and
+teacher and the LP bound."""
+    m = (metrics(STAGE2_RUN) if STAGE2_RUN else None) or {}
+    if not m.get("rows"):
+        return head + "\n\n**Result:** " + (f"running ({r_(STAGE2_RUN)})." if STAGE2_RUN else "not run.")
+    mean, g, bt, c = m["mean"], m["gain_pct"], m["beats_teacher"], m["controls"]
+    rows = [["F", money(mean["F"], 2), "–", "–"], ["Teacher (stage 1)", money(mean["teacher"], 2), f"{g['T']:.2f}", "–"],
+            ["Planner, K = 4", money(mean["K4"], 2), f"{g['K4']:.2f}", f"{bt['K4']} of {m['n']}"],
+            ["Planner, K = 32", money(mean["K32"], 2), f"{g['K32']:.2f}", f"{bt['K32']} of {m['n']}"]]
+    ctl = (f"P-C1 (K = 1 without breakdowns == stage 1's teacher) {c['P-C1']['same_choices']} of {c['P-C1']['n']} months "
+           f"identical, largest difference ${c['P-C1']['worst']:.1e}; P-C2 (== Step 0e) {c['P-C2']['n']} scenarios, "
+           f"${c['P-C2']['worst']:.1e}; P-C3 sampler {'pass' if c['P-C3']['pass'] else 'FAIL'}; P-C4 reference replays "
+           f"K = 4 ${c['P-C4 K4']['worst']:.1e}, K = 32 ${c['P-C4 K32']['worst']:.1e}")
+    pr = "; ".join(f"**{k}** {'held' if v['held'] else 'WRONG'} ({v['text']}, p = {v['p']})" for k, v in m["predictions"].items())
+    cb = m["g1b_comparator"]
+    wall = json.loads((RUNS_DIR / STAGE2_RUN / "meta.json").read_text()).get("wall_seconds")
+    return head + f"""
+
+**Result** (run {r_(STAGE2_RUN)}, {m['status']}{f', {wall / 3600:.1f} h' if wall else ''}). Controls: {ctl}.
+
+{table(['Over the 44 months', 'Mean profit', 'Gain over F, % of LP', 'Beats the teacher'], rows)}
+
+Predictions: {pr}. **G1 (b)'s comparator** is K = {cb['K']}: mean gain over F {money(cb['mean_gain_over_F'], 2)}, so
+the agent must gain at least {money(0.8 * cb['mean_gain_over_F'], 2)} over F on these months."""
+
+
+def sec_imitation() -> str:
+    """Stage 5: imitation of the teacher log (plan §3.5.21)."""
+    head = """### 5.33 Stage 5: imitation (pre-registered, plan §3.5.21)
+
+**Pre-registered** 2026-12-21 (training pre-registration, approved by the user 12:19 MST), after G1's bars were set.
+**Run** on the PC's GPU, alone. **Fixed:** the teacher log's 3,000 training months train, its 120 validation months
+choose; τ = $3, $10, $30, 20 epochs each, minibatches of 256, Adam 0.0003, seed 0; per τ the epoch with the lowest mean
+validation regret is kept, and the τ with the lowest wins. **Measured:** the greedy rule's regret on the validation
+decisions, beside keeping the rule in force on the same decisions."""
+    m = (metrics(IMITATION_RUN) if IMITATION_RUN else None) or {}
+    if not m.get("results"):
+        return head + "\n\n**Result:** " + (f"running ({r_(IMITATION_RUN)})." if IMITATION_RUN else "not run.")
+    rows = [[f"${r['tau']:g}", str(r["best"]["epoch"]), money(r["best"]["regret_mean"], 2),
+             money(r["best"]["regret_median"], 2), money(r["best"]["regret_p90"], 2), f"{r['best']['value_mse']:.3f}"]
+            for r in m["results"]]
+    ch = m["chosen"]
+    im1 = ch["regret_mean"] < ch["keep_mean"]
+    return head + f"""
+
+**Result** (run {r_(IMITATION_RUN)}; {m['n_train']:,} training and {m['n_val']:,} validation decisions). τ =
+${m['chosen_tau']:g} chosen.
+
+{table(['τ', 'Best epoch', 'Validation regret, mean', 'Median', '90th percentile', 'Value error'], rows)}
+
+Keeping the rule in force on the same decisions: mean {money(ch['keep_mean'], 2)}, median {money(ch['keep_median'], 2)},
+90th percentile {money(ch['keep_p90'], 2)}. **IM1 {'held' if im1 else 'WRONG'}** (the imitated agent's mean validation
+regret below keeping's, p = 0.65): {money(ch['regret_mean'], 2)} against {money(ch['keep_mean'], 2)}. The imitated
+agent's median regret is $0 like keeping's, but its 90th percentile is higher: it gives up small amounts at more
+decisions than keeping the rule does. IM2 and IM3 are measured at PPO's round 0 (the same agent on the validation months, in
+the loop). **PPO seed 0's first run was cut off** at round 811 by a kernel panic on the PC (section 8); it is restarted
+from its start, as the pre-registration allows once."""
 
 
 def sec_cpsat_sample() -> str:
@@ -3391,7 +3470,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values())
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values()) | set(EVAL_GATE_RUNS.values()) | {r for r in (STAGE2_RUN, IMITATION_RUN) if r}
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

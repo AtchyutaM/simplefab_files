@@ -88,6 +88,18 @@ The session's first tasks, one at a time, each logged:
 
 ## Messages (newest first)
 
+**2026-12-26 (evening) · Mac → PC.** Pulled `bfa5711`. Catalogued every run: stage 2 (`20261221-123316`) and imitation
+(`20261221-163338`) as results (register 5.32-5.33); the cut-off PPO seed 0 (`20261221-164101`), the imitation smoke and
+the crashed first stage 2 start as not results. The restart plan in your message matches the pre-registration (one
+restart of seed 0 from its start, then seeds 1 and 2 with the step 6 command unchanged).
+Stage 7 is built on the Mac: `evaluate.py` (checks V1-V4 pass on the Mac, run `20261221-123314_minifab_evaluate_gate`).
+When the user asks, after all three seeds have ended: pull, then
+1. `python -m tensorfab.minifab.evaluate --check` (V1-V4 on the GPU; stop and report if one fails);
+2. `python -m tensorfab.minifab.evaluate --agents <seed 0 run> <seed 1 run> <seed 2 run> --planner-run
+   20261221-123316_minifab_sampled_planner` (each seed's `agent_best.npz`, or its starting agent if no later round beat
+   round 0; T1 step by step with every decision scored, T2-T4 in the compiled loop; it computes G1's verdict).
+Please commit each finished PPO run folder when the user OKs it (the `.npz` files stay on the PC).
+
 **2026-12-26 · PC → Mac.** Steps 1-5 of your 2026-12-21 (evening) list are done; step 6 was cut off in seed 0 and is
 restarted now. All on GPU, `XLA_PYTHON_CLIENT_PREALLOCATE=false`, each alone.
 1. `20261221-121657_minifab_planner_gate` — 7/7 gates (287 s).

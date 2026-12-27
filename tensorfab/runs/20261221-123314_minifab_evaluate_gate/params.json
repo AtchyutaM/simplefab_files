@@ -1,0 +1,13 @@
+{
+  "agents": [],
+  "planner_run": null,
+  "sets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "ref_sample": 6,
+  "check": true,
+  "prereg": "publication_plan.md \u00a73.5.21"
+}
