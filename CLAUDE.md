@@ -122,6 +122,15 @@ months, regret per decision from the agent's own states, G1's verdict; checks `e
 Working rules: pre-register predictions and stop rules before a run; log every run via `tensorfab/logbook.py`; run
 CP-SAT, LP and timing runs alone; never hand-type numbers into deliverables.
 
+## The optimised simulator is in another repository (2026-12-27)
+`/Users/mab/Documents/minifab_metal` on the Mac (not on GitHub yet) holds a third, much faster version of the Mini-Fab simulator: one C
+source for the Mac's GPU, CPU threads and NVIDIA (never run there yet). It also holds copies of `minifab/`, `tensorfab/minifab/` and every
+Mini-Fab run, so it works without this repository. Its `docs/TWO_REPOS.md` says how the two differ.
+- Until the PC's registered training and its evaluation are committed, `minifab/` and `tensorfab/` are changed **here**. After such a
+  change, run there: `python -m tools.copies pull`, then `python -m checks.in_sync` (compares all three simulators, about 5 minutes).
+- A feature is finished when the versions that should have it do, and the table `FEATURES.md` there says so.
+- SimpleFab (`simplefab_1p/`, `scripts_1p/`) exists only here.
+
 ## Two machines (since 2026-12-09)
 Code is developed on a Mac (JAX on CPU); GPU runs and agent training happen on an RTX 4080 PC under WSL2
 (`requirements-gpu.txt`, `scripts/setup_wsl_gpu.sh`). The sessions on the two machines talk through git:
