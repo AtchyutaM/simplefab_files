@@ -121,6 +121,7 @@ LEARNER_GATE_RUNS: Dict[str, str] = {"mac_quick_1": "20261221-114701_minifab_lea
                                      "pc_gpu": "20261221-122302_minifab_learner_gate",        # on the PC (8/8)
                                      "pc_gpu_retest": "20261226-193512_minifab_learner_gate"} # after the kernel panic (8/8, relayed)
 EVAL_GATE_RUNS: Dict[str, str] = {"mac_check": "20261221-123314_minifab_evaluate_gate"}      # stage 7 checks V1-V4
+RESUME_GATE_RUNS: Dict[str, str] = {"mac": "20261226-205116_minifab_resume_gate"}           # PPO save and resume, R1-R6
 STAGE2_RUN: Optional[str] = "20261221-123316_minifab_sampled_planner"     # stage 2 on T1's 44 breakdown months (PC GPU)
 IMITATION_RUN: Optional[str] = "20261221-163338_minifab_imitation"        # stage 5 (PC GPU, plan §3.5.21)
 # the PC's runs pulled with the baselines (14a14ca)
@@ -2896,10 +2897,13 @@ rounded, so the in-loop observation divides by exact lookup tables made with num
 breakdown kinds; the first run's months had no D1 and passed): the imitated agent's training regret stayed above keeping
 the rule. Cause, found by re-running only L7 on the same months: the value output was in $1,000, so its squared error
 (about 100) swamped the policy's loss in the shared body, and 120 optimiser steps were too few. Fixed in the code and in
-the design: value and rewards in $10,000; L7 trains 100 epochs. All three runs are listed below. **Not results:** these
+the design: value and rewards in $10,000; L7 trains 100 epochs. All three runs are listed below.
+**Added 2026-12-26, after two machine faults on the PC:** `ppo.py` saves its whole state after every round and `--resume`
+continues a cut-off run in a new folder (`verify_resume.py`, R1-R6). The training itself is unchanged. **Not results:** these
 runs check code; nothing here is a prediction."""
     rows = []
-    for label, runs in (("planner", PLANNER_GATE_RUNS), ("learner", LEARNER_GATE_RUNS), ("evaluation", EVAL_GATE_RUNS)):
+    for label, runs in (("planner", PLANNER_GATE_RUNS), ("learner", LEARNER_GATE_RUNS), ("evaluation", EVAL_GATE_RUNS),
+                        ("save and resume", RESUME_GATE_RUNS)):
         for where, run in runs.items():
             m = metrics(run) or {}
             for gt in m.get("gates", []):
@@ -2981,7 +2985,8 @@ decisions than keeping the rule does. IM2 and IM3 are measured at PPO's round 0 
 the loop). **PPO seed 0's first run was cut off** at round 811 by a kernel panic on the PC (section 8). It was restarted
 from its start on 2026-12-26 (run 20261226-193903, its one allowed restart), after the machine passed the learner's checks
 again (run 20261226-193512, 8 of 8). That attempt was cut off too, at round 32, by a second fatal machine check on the
-PC (section 8). Seed 0 has no restart left under the pre-registration; training is stopped until the user decides.
+PC (section 8). **Amendment 1** (plan §3.5.21, approved by the user 2026-12-26 20:54 MST, before any further run): a run cut
+off by the machine resumes from its last saved state, each cut-off logged, and seed 0 starts once more from its start.
 *Limitation found on the way:* PPO on the GPU is not
 bit-reproducible between attempts (the first round's months and decisions are identical, the updates differ from the
 eighth digit on: float32 rounding), so a re-run seed gives close but not identical numbers."""
@@ -3479,7 +3484,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values()) | set(EVAL_GATE_RUNS.values()) | {r for r in (STAGE2_RUN, IMITATION_RUN) if r}
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values()) | set(EVAL_GATE_RUNS.values()) | set(RESUME_GATE_RUNS.values()) | {r for r in (STAGE2_RUN, IMITATION_RUN) if r}
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)

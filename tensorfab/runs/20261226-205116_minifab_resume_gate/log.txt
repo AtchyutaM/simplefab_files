@@ -1,0 +1,12 @@
+=== run 20261226-205116_minifab_resume_gate ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"rounds": 11, "save_every": 4, "kill_at": 6}
+  [PASS] R1 killed after round 6, resumed from round 4: ends as the uninterrupted run  largest difference 0.0e+00; Adam identical; random streams identical
+  [PASS] R2 the first redone round (5) has the same training profit and decisions  [(9172.6885, 496), (9172.6885, 496)]
+  [PASS] R3 newest save cut short: resumed from the one before (round 0)  largest difference 0.0e+00
+  [PASS] R4 saving changes nothing in the training  largest difference 0.0e+00
+  [PASS] R5 a finished run and a folder without a state are refused  exit codes 2, 1
+  [PASS] R6 a resume with a wrong random stream does not match  round 5 training profit $11,468 against $9,173
+  state file 5.1 MB
+>>> PPO save and resume: 6/6 gates
+=== done in 66.7s ===

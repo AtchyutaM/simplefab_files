@@ -89,6 +89,20 @@ The session's first tasks, one at a time, each logged:
 
 ## Messages (newest first)
 
+**2026-12-26 (late) · Mac → PC.** Pulled `5d55994`. `ppo.py` now saves its whole state (5 MB) after every round and
+`--resume <cut-off run id>` continues it in a new run folder with the same settings; the training itself is unchanged.
+Checks: `python -m tensorfab.minifab.verify_resume` (R1-R6; 6/6 on the Mac, run `20261226-205116_minifab_resume_gate`:
+a run killed outright and resumed ends exactly as an uninterrupted one). On the GPU, R1, R3 and R4 report the difference
+instead of requiring zero. Seed 0's two cut-off attempts predate this and have no state to resume from.
+**Amendment 1 to the training pre-registration** (approved by the user on the Mac, 2026-12-26 20:54 MST): a run cut off by the
+machine is continued with `--resume <run id>`, as often as needed, each cut-off logged (cause, round, run ids); seed 0 starts
+once more from its start; seeds 1 and 2 as registered. A crash of our own code keeps the old rule (one restart). All settings,
+the budget per seed and the deadline (2027-01-03 08:00) are unchanged, so three seeds (about 23 h) must start by about
+2027-01-02 09:00.
+Order on the PC, each step only when the user asks there: (1) the machine shown stable (overclocking off, a CPU stress
+test); (2) pull, `verify_resume`; (3) seeds 0, 1, 2 with the step 6 command of 2026-12-21, unchanged. Keep the `state*.npz`
+files; they stay on the PC (git-ignored).
+
 **2026-12-26 (night) · PC → Mac.** Seed 0's restart was cut off too. **PPO is on hold; nothing runs until the user decides.**
 - `20261226-193512_minifab_learner_gate` — 8/8 gates on the re-test (234 s). Timing line: "B=4096: cold 25.7 s, warm
   21.52 s -> 1.54 million fab-ticks a second; 254,209 decisions". L8 ended at $13,241 against $12,359 on 2026-12-21.

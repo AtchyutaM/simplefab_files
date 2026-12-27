@@ -11,12 +11,21 @@ output only (an imitated policy starts good, its value output does not). Every `
 
     python -m tensorfab.minifab.ppo --init <imitation run>/agent_tau10.npz --seed 0     # the PC
     python -m tensorfab.minifab.ppo --smoke                                             # tiny: plumbing, not a result
+    python -m tensorfab.minifab.ppo --resume <cut-off run id>                           # continue from its last save
+
+Save and resume (2026-12-26, after two machine faults): after every `--save-every` rounds the whole training state goes to
+`state.npz` (network, Adam, random streams, history, best agent, hours used), written to a temporary file, flushed to disk
+and swapped in, with the previous one kept as `state_prev.npz`. `--resume` opens a NEW run folder that continues from that
+state with the cut-off run's own settings (other options are ignored) and names the run it continues. On the CPU a
+resumed run ends exactly where an uninterrupted one does (`verify_resume.py`); GPU updates are not repeatable to the
+last bit with or without a resume.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from datetime import datetime
@@ -128,12 +137,56 @@ class PPO:
         return np.concatenate(out)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# save and resume
+# ---------------------------------------------------------------------------------------------------------------------
+def _swap_in(tmp, path) -> None:
+    """Flush `tmp` to disk, then rename it over `path`: a crash leaves the old file or the new one, never half of one."""
+    with open(tmp, "rb") as fh:
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def write_json(path, obj) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(obj))
+    _swap_in(tmp, path)
+
+
+def save_state(d, params, opt: N.AdamState, norm: N.Norm, best_params, info: Dict[str, Any]) -> None:
+    """`info`: everything that is not an array (JSON keeps floats and the generators' integers exactly)."""
+    arr = {"norm_mu": norm.mu, "norm_sd": norm.sd, "adam_t": opt.t}
+    for tag, tree in (("p", params), ("m", opt.m), ("v", opt.v), ("best", best_params)):
+        arr.update({f"{tag}/{k}": x for k, x in tree.items()})
+    tmp, path = d / "state_tmp.npz", d / "state.npz"
+    np.savez(tmp, info=np.array(json.dumps(info)), **{k: np.asarray(x) for k, x in arr.items()})
+    if path.exists():
+        os.replace(path, d / "state_prev.npz")
+    _swap_in(tmp, path)
+
+
+def load_state(d) -> Dict[str, Any]:
+    """The newest readable state in a run folder (every array's checksum is verified as it is read)."""
+    errors = []
+    for name in ("state.npz", "state_prev.npz"):
+        try:
+            with np.load(d / name, allow_pickle=False) as z:
+                a = {k: z[k] for k in z.files}
+            tree = lambda tag: {k[len(tag) + 1:]: jnp.asarray(x) for k, x in a.items() if k.startswith(tag + "/")}
+            return {"params": tree("p"), "opt": N.AdamState(m=tree("m"), v=tree("v"), t=jnp.asarray(a["adam_t"])),
+                    "norm": N.Norm(mu=a["norm_mu"], sd=a["norm_sd"]), "best_params": tree("best"),
+                    "info": json.loads(str(a["info"])), "file": name}
+        except Exception as e:                     # missing, truncated or corrupt: try the one before it
+            errors.append(f"{name}: {type(e).__name__}: {e}")
+    raise RuntimeError(f"no readable state in {d}: " + "; ".join(errors))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--init", help="imitation checkpoint (.npz); none = random start")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--B", type=int, default=4096, help="months per round")
-    ap.add_argument("--rounds", type=int, default=200)
+    ap.add_argument("--rounds", type=int, default=None, help="default 200 (3 with --smoke)")
     ap.add_argument("--value-rounds", type=int, default=5)
     ap.add_argument("--val-every", type=int, default=10)
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -144,15 +197,30 @@ def main() -> int:
     ap.add_argument("--hours", type=float, default=0.0, help="stop rule: no round starts after this many hours of the run")
     ap.add_argument("--smoke", action="store_true", help="B=8, 3 rounds, 6 validation months: plumbing, not a result")
     ap.add_argument("--prereg", default="")
+    ap.add_argument("--save-every", type=int, default=1, help="rounds between saves of the full state (0 = never)")
+    ap.add_argument("--resume", default="", help="run id of a cut-off run: continue it with its own settings")
     args = ap.parse_args()
+    if args.rounds is None:
+        args.rounds = 3 if args.smoke else 200
     if args.smoke:
-        args.B, args.rounds, args.value_rounds, args.val_every = 8, 3, 1, 2
+        args.B, args.value_rounds, args.val_every = 8, 1, 2
+    st0 = None
+    if args.resume:
+        if (RUNS_DIR / args.resume / "metrics.json").exists() and \
+                json.loads((RUNS_DIR / args.resume / "metrics.json").read_text()).get("status"):
+            ap.error(f"{args.resume} ended by itself; only a cut-off run can be resumed")
+        st0 = load_state(RUNS_DIR / args.resume)
+        args = argparse.Namespace(**{**st0["info"]["args"], "resume": args.resume})
     name = "minifab_ppo_smoke" if args.smoke else "minifab_ppo"
     deadline = datetime.fromisoformat(args.deadline) if args.deadline else None
     with Run(name, params=vars(args).copy(), note="stage 6: PPO in the compiled loop (plan §3.5.20)") as run:
         env = AgentEnv("PEAK_120")
         lay = N.Layout(env.spec)
-        if args.init:
+        write_json(run.dir / "params.json", vars(args))            # now, so that a cut-off run still says what it was
+        if st0:
+            params, norm = st0["params"], st0["norm"]
+            run.log(f"  resumed: {args.resume}, after round {st0['info']['round']} ({st0['file']})")
+        elif args.init:
             params, norm, meta = IM.load(args.init)
             run.log(f"  start: {args.init} ({meta})")
         else:
@@ -167,14 +235,34 @@ def main() -> int:
         stream = np.random.default_rng([20261221, args.seed])
         rng = np.random.default_rng([args.seed, 1])
         key = jax.random.PRNGKey(args.seed)
-        hist, best = [], None
-        v0 = L.validate(vscens)
-        best = {"round": 0, "val_mean": float(v0.mean()), "params": jax.device_get(L.params)}
-        run.log(f"  round 0: validation mean ${v0.mean():,.2f} (greedy)")
+        if st0:
+            i0 = st0["info"]
+            L.opt = st0["opt"]
+            stream.bit_generator.state, rng.bit_generator.state = i0["stream"], i0["rng"]
+            key = jnp.asarray(np.array(i0["key"], dtype=np.uint32))
+            hist, val0, used, segments = i0["history"], i0["val_round0"], i0["seconds"], i0["segments"]
+            best = {"round": i0["best_round"], "val_mean": i0["best_val_mean"], "params": st0["best_params"]}
+            if best["round"] > 0:                                  # the final run's folder holds the kept agent
+                IM.save(run.dir / "agent_best.npz", best["params"], norm,
+                        {"round": best["round"], "seed": args.seed, "init": args.init})
+        else:
+            hist, val0, used, segments = [], float(L.validate(vscens).mean()), 0.0, []
+            best = {"round": 0, "val_mean": val0, "params": jax.device_get(L.params)}
+            run.log(f"  round 0: validation mean ${val0:,.2f} (greedy)")
+        segments = segments + [{"run": run.run_id, "from_round": len(hist) + 1}]
+        t_start = time.perf_counter() - used                       # the hour budget counts the rounds that were kept
+
+        def save():
+            save_state(run.dir, L.params, L.opt, norm, best["params"], {
+                "args": vars(args), "round": len(hist), "history": hist, "val_round0": val0, "segments": segments,
+                "best_round": best["round"], "best_val_mean": best["val_mean"], "key": np.asarray(key).tolist(),
+                "stream": stream.bit_generator.state, "rng": rng.bit_generator.state,
+                "seconds": time.perf_counter() - t_start})
+        if args.save_every:
+            save()
         status = "complete"
-        t_start = time.perf_counter()
         with LoadMonitor() as lm:
-            for rd in range(1, args.rounds + 1):
+            for rd in range(len(hist) + 1, args.rounds + 1):
                 if deadline is not None and datetime.now() > deadline:
                     status = f"stopped at the deadline before round {rd}"
                     break
@@ -204,12 +292,15 @@ def main() -> int:
                         (f", validation ${row['val_mean']:,.2f}" if "val_mean" in row else "") +
                         f"; kl {st['kl']:.4f} clipped {st['clipped']:.2f} entropy {st['entropy']:.2f}; "
                         f"{row['s_months']}+{row['s_rollout']}+{row['s_update']} s")
-                (run.dir / "partial.json").write_text(json.dumps({"history": hist, "best_round": best["round"]}))
+                write_json(run.dir / "partial.json", {"history": hist, "best_round": best["round"], "val_round0": val0,
+                                                      "seed": args.seed, "segments": segments})
+                if args.save_every and rd % args.save_every == 0:
+                    save()
             load = lm.summary()
         IM.save(run.dir / "agent_last.npz", jax.device_get(L.params), norm, {"round": len(hist), "seed": args.seed})
         run.set_metrics(history=hist, status=status, best_round=best["round"], best_val_mean=best["val_mean"],
-                        val_round0=float(v0.mean()), load=load, prereg=args.prereg)
-        run.headline(f"PPO seed {args.seed}: {status}; validation ${v0.mean():,.0f} -> best ${best['val_mean']:,.0f} "
+                        val_round0=val0, segments=segments, load=load, prereg=args.prereg)
+        run.headline(f"PPO seed {args.seed}: {status}; validation ${val0:,.0f} -> best ${best['val_mean']:,.0f} "
                      f"(round {best['round']})")
     return 0
 
