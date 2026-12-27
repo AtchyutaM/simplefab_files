@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -3466,15 +3467,18 @@ def sec_not_shown(D) -> str:
   set-up-changing decisions any better than the default (§5.14), so it was not run as an optimiser; a training-only
   setup price stopped at its gate for the same reason (§5.15): on the gradient's open-loop tape most of a decision's
   effect on setups is a knock-on through later requests, which no local slope sees.
-- **Whether a release-plan gradient beats the rule is untested** (§5.16): its slope (A) predicts timing moves above
-  the bar but weakly (rank correlation about 0.2), and not at the rule's own plan; no optimisation has been run, and an
-  exact local search over the same moves is the baseline it would have to beat.
+- **The release-plan gradient's slope is weak** (§5.16): it predicts timing moves above the bar but only just (rank
+  correlation about 0.2), and not at the rule's own plan. Phase RO (§5.17) then ran the optimisation, against an exact
+  local search over the same moves.
 - **CP-SAT is one time-indexed formulation**, mostly with default parameters. Not tried: a terminal value or other
   coupling between rolling windows, an interval model, other solver parameters.
 - **Optimality:** the best schedules sit a few percent below the LP bound; how that splits into the bound's slack
   (whole lots, batches, setups relaxed) and profit the solvers miss is not shown.
-- **Robustness to disturbances:** every schedule is open-loop, tailored to one known future, in a deterministic fab.
-  Rules react; the gradient's tape does not. Phase 3 of the plan covers this.
+- **Robustness to disturbances:** the schedules of §3–5.17 are open-loop, tailored to one known future, in a deterministic
+  fab. From §5.18 on, every method decides again at each shift and event, under breakdowns and order changes.
+- **The trained agent has no verdict yet:** gate G1 needs all three PPO seeds and the test months (§5.33 has the imitation it
+  starts from).
+- **One small fab:** five machines, one product. Nothing here shows what survives on a fab of realistic size.
 - **PM is off.** Headline numbers for a paper should be re-run with `pm=True` (open question 8).
 - **Equal-compute comparison:** {comp}; wall times are on one Mac.
 - **SimpleFab's PPO results** were only ever compared with a push rule; a demand-gated rule there is untested."""
@@ -3550,7 +3554,8 @@ Every result run, its logged headline (truncated) and the command rebuilt from i
 {table(['Run', 'Headline', 'Command'], idx)}"""
 
 
-def index_rows(D, F, S) -> List[List[str]]:
+def index_rows(D, F, S, private: bool = False) -> List[List[str]]:
+    """The index; `private` adds the other repository's cards, which must stay off the public study page (explainer.py)."""
     L = C.load_ledger()
     nF = sum(1 for s in C.STEPS if s["phase"] == "F" and step_status(L, s["id"]).startswith("done"))
     nS = sum(1 for s in C.STEPS if s["phase"] == "S" and step_status(L, s["id"]).startswith("done"))
@@ -3626,13 +3631,38 @@ def index_rows(D, F, S) -> List[List[str]]:
         ["SG", "2026-11-15", "Does a set-up-aware gradient predict E's decisions better?",
          ("stopped (K1 failed)" if not (metrics(SG_CHECK_RUN) or {}).get("verdict", {}).get("K1", True) else "done")
          if metrics(SG_CHECK_RUN) else "planned", "see §5.14"],
+    ] + stage_rows() + (other_repository()["index"] if private else [])
+
+
+def stage_rows() -> List[List[str]]:
+    """The agent's training stages in the index, one line each, results read from the runs (progress.py's texts)."""
+    from tensorfab.minifab import progress as PG
+    return [
+        ["ST1", "2026-12-19", "Stage 1: what does re-choosing the rule gain on the 855 test months?", "done",
+         f"{PG.r_baselines()} (§5.27)"],
+        ["A2", "2026-12-20", "Which release settings should level A2 have?", "decided", f"{PG.r_a2()} (§5.28)"],
+        ["ST4", "2026-12-20", "Stage 4: the teacher's score for every choice at every decision", "done",
+         f"{PG.r_teacher_log()} (§5.29)"],
+        ["ST3", "2026-12-20", "Stage 3: how good is 30 minutes of CP-SAT on test months?", "done", f"{PG.r_cpsat()} (§5.30)"],
+        ["ST2", "2026-12-21", "Stage 2: what does planning for breakdowns gain?", "done", f"{PG.r_planner()} (§5.32)"],
+        ["ST5", "2026-12-21", "Stage 5: does an agent that imitates the teacher beat keeping the rule?", "done",
+         f"{PG.r_learner()} (§5.33)"],
+        ["ST6", "2026-12-26", "Stage 6: does PPO improve on the imitated agent?", "running",
+         "three seeds on the PC; run files not in yet"],
     ]
+
+
+def other_repository() -> Dict[str, Any]:
+    """Cards of the experiments logged in the repository that holds the optimised simulator, written there from its runs
+    (docs/register_cards.json: {"index": [[ID, date, question, status, one line]], "text": markdown}). Empty without it."""
+    f = Path(os.environ.get("MINIFAB_OTHER_CARDS", RUNS_DIR.resolve().parents[2] / "minifab_metal" / "docs" / "register_cards.json"))
+    return json.loads(f.read_text()) if f.exists() else {"index": [], "text": ""}
 
 
 def build(out_dir: Path) -> Path:
     D = WU.load_all()
     F, S = firmup_data(), sweep_data()
-    idx = table(["ID", "Date", "Question", "Status", "In one line"], index_rows(D, F, S))
+    idx = table(["ID", "Date", "Question", "Status", "In one line"], index_rows(D, F, S, private=True))
     head = f"""# Mini-Fab experiment register
 
 *Generated by `tensorfab/minifab/experiment_register.py` on {datetime.now():%Y-%m-%d %H:%M} from the logged runs,
@@ -3647,10 +3677,12 @@ from a run directory or computed from the code.*
   (beyond the standing setup of §1); what it **measured**; the **predictions** written into [[publication_plan]]
   before it ran, with their verdicts; the **result**; how to **read** it; what it does **not show**; the **runs**.
 - **IDs:** G = verification; X = the fixed-release experiments ([T97]'s framing, before 2026-11-11), kept for the
-  record; D = the demand problem; F and S = the campaign under way.
+  record; D = the demand problem; F and S = the November campaign and RS to RO its follow-ups; VC to SF = the agent's Steps 0 to
+  0f; ST = the numbered stages of the agent's training (December); O = work done in the repository that holds the optimised
+  simulator (§5A).
 - **Status words:** done · decided (it set a parameter) · correction (it overturned an earlier reading) · superseded
   (the framing changed) · running · planned.
-- Run ids are directories under `tensorfab/runs/`. "Settings" lines list every parameter a run recorded, verbatim.
+- Run ids are directories under `tensorfab/runs/` (those of §5A under `runs/` in the other repository). "Settings" lines list every parameter a run recorded, verbatim.
 
 ## Index
 
@@ -3660,7 +3692,8 @@ from a run directory or computed from the code.*
                         "## 4. The demand problem\n\n" + "\n\n".join([card_D1(D), card_D2(D), card_D3(D), card_D4(D),
                                                                       card_D5(D), card_D6(D), card_D7(D), card_D8(D),
                                                                       card_D9(D)]),
-                        sec_campaign(), sec_not_shown(D), sec_runs(D)]) + "\n"
+                        sec_campaign()] + ([other_repository()["text"]] if other_repository()["text"] else []) +
+                       [sec_not_shown(D), sec_runs(D)]) + "\n"
     note = out_dir / NOTE
     note.write_text(text)
     return note

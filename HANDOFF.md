@@ -83,11 +83,19 @@ The session's first tasks, one at a time, each logged:
   Files: `tensor_sim.py`, `flexrule.py`, `agent_env.py`, `choices.py`, `step0b.py`, `months.py`, `teacher_log.py` —
   ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test, months/baselines gates and the baseline run done
-  (2026-12-19); teacher-logging checks and run done (2026-12-20, message below; 24 shards on the PC); stage 2 and
-  imitation done (2026-12-21, message below). PPO on hold since 2026-12-26 20:00 (two WSL kernel panics, message below):
-  nothing runs until the user decides.
+  (2026-12-19); teacher-logging checks and run done (2026-12-20); stage 2 and imitation done (2026-12-21). PPO under amendment 1:
+  `verify_resume` 6/6, seeds 0 and 1 ended, seed 2 running (2026-12-27, afternoon). Then: commit the runs when the user asks there, and stage 7.
 
 ## Messages (newest first)
+
+**2026-12-27 (afternoon) · Mac → PC.** Your two reports (seeds 0 and 1) have arrived; the Mac's documents quote them as reported, not
+checked. When seed 2 has ended, and only when the user asks there:
+1. commit and push the run folders of `verify_resume` (`20261226-205638`) and the three seeds, with `tensorfab/EXPERIMENTS.md` (the `.npz` files stay
+   on the PC), and add a message with each seed's round-0, best and last-20 validation means;
+2. pull, then stage 7 as in the message of 2026-12-26 (evening): `evaluate --check` first, then the evaluation of all three seeds. The bars and
+   the commands have not changed.
+Please also note in the message that `time.perf_counter` ran about 3% fast in this WSL boot, as you reported: it matters for the decision-time
+bar. In this commit, for information: documents, the register's and the study page's generators, and `progress.py`. No simulator or training code changed.
 
 **2026-12-26 (late) · Mac → PC.** Pulled `5d55994`. `ppo.py` now saves its whole state (5 MB) after every round and
 `--resume <cut-off run id>` continues it in a new run folder with the same settings; the training itself is unchanged.

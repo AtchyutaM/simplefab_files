@@ -1,6 +1,17 @@
 # `tensorfab` — the SimpleFab line as a batched, differentiable JAX program
 
-**Status:** Phase 1 complete and verified. Phase 2a env wrapper complete and
+> **Read this first (2026-12-27).** This page is the pickup document for the four-machine **SimpleFab** line and was written in August 2026; §4C and later
+> notes were added in November and December. What has changed since:
+> - **The work moved to Intel's Mini-Fab** in November (§4C). Its current state is in `CLAUDE.md` at the top of the repository, "Mini-Fab track".
+> - **GPU numbers exist now.** The RTX 4080 runs under WSL2 as §5 describes; its figures are for the Mini-Fab (`tensorfab.minifab.bench`), not for this line.
+> - **§6 was not followed.** The closed-loop gradient test, the PPO swap on this line and the hybrid with the solver were never run. The scale study (Phase 3) was run for
+>   more machines and two products; the solver still gave the best schedule in every configuration tested. The Mini-Fab took over re-entrant routing.
+> - **A claim was withdrawn in October:** the gradient's advantage does not grow with the number of machines. It came from a routing bug in `diffsim.py`, fixed since.
+> - **A faster way to simulate the Mini-Fab** was written on 2026-12-26, in a separate repository that is not public.
+> - **The PDFs in this folder** (`deck.pdf`, `plan_deck.pdf`, `tensorised_line.pdf`) are older copies of SimpleFab-era presentations. `deck.pdf` is the version of 6 September, before the
+>   claim above was withdrawn.
+
+**Status (August 2026):** Phase 1 complete and verified. Phase 2a env wrapper complete and
 verified. Phase 2b de-risking spike run — mechanism confirmed, competitive
 advantage not yet demonstrated (§ 4B). Built 2026-08-02 on macOS (Apple Silicon,
 XLA CPU backend); no GPU numbers yet.
@@ -444,6 +455,11 @@ vault's "Mini-Fab experiment register" is generated from the logged runs by
 `experiment_register.py`, and `explainer.py` generates an illustrated overview of
 the problem, the plan, every experiment, the results and the next step.
 
+**Since then (to 2026-12-27):** breakdowns, litho outages and order changes; one demand month per fab in a batch; the agent's environment
+(`agent_env.py`, `flexrule.py`, `choices.py`); training and test months (`months.py`); the yardsticks (`baselines.py`, `sampled_planner.py`,
+`cpsat_sample.py`, `lp_bounds.py`); and the learner (`agent_net.py`, `loop_env.py`, `imitation.py`, `ppo.py`, `evaluate.py`). `CLAUDE.md` says what each is for.
+The counts below (39/39, 16/16) are from November; the present ones are in the generated register.
+
 Same discipline as above: an exact integer tick, one `lax.scan`, proven exact
 against the reference. What changes:
 
@@ -597,7 +613,7 @@ python -m tensorfab.bench --batches 1 64 1024 10000 100000 1000000
 
 ---
 
-## 6. Next steps
+## 6. Next steps (as of August 2026; see the note at the top)
 
 Updated 2026-08-02 after the env port and the Phase 2b spike.
 

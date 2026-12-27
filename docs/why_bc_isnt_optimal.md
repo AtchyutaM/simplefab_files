@@ -8,6 +8,9 @@ This doc explains:
 3. What PPO is supposed to fix that BC doesn't
 4. What we actually observed in this project
 
+> **Note, 2026-12-27.** Written in spring 2026 for the SimpleFab line. The same lesson came back on the Mini-Fab in December: an agent that copied its teacher kept only part of the
+> teacher's gain. Most decisions hardly matter, and it gave up small amounts at many of them.
+
 ---
 
 ## 1. The MIP — what it solves

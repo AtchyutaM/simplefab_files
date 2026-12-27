@@ -3,6 +3,10 @@
 *SimpleFab RL Project — technical report*
 *Draft v1 — 2026-07-12*
 
+> **Note, 2026-12-27.** This report made the case for the tensor simulator, which was then built (`tensorfab/`, August 2026) and is exact and fast. Two of its hopes were not borne out.
+> Gradients did not beat the exact solver in any configuration tested on this line. And on Intel's Mini-Fab, where the work moved in November, a timetable planned by gradient beat the best
+> dispatching rule on 2 of 11 demand patterns. Its background and literature are still useful. Current state: `CLAUDE.md`, "Mini-Fab track".
+
 ---
 
 ## Executive summary

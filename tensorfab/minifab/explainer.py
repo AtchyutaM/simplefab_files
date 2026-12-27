@@ -548,7 +548,7 @@ def diagram_agent(d) -> str:
     s.append('<text x="20" y="336" class="t-xs t-mut">Training, offline: imitate enumeration\'s scores where they are cheap '
              '(warm start), then improve by trial and error (PPO) inside the tensorised fab.</text>')
     s.append("</svg>")
-    return figure("".join(s), "The architecture (not built yet). The agent never schedules a machine directly: a rule "
+    return figure("".join(s), "The architecture (built; the agent is in training). The agent never schedules a machine directly: a rule "
                   "does, every 5 minutes, so a wrong choice costs profit but cannot leave the line in an impossible "
                   "state. All the weighing of options happens in training; in the factory a decision is one network "
                   "evaluation.", wide=True)
@@ -635,6 +635,8 @@ def fig_ladder(d) -> str:
 
 
 def _fmt_t(v: float) -> str:
+    if v < 0.01:
+        return f"{v * 1000:.2g} ms"
     if v < 1:
         return f"{v * 1000:.0f} ms"
     if v < 120:
@@ -650,19 +652,24 @@ def fig_dial_time(d) -> str:
     n768 = tm["n_rules"]
     ratio = a["e"]["dec_s"] / a["c_dec"]
     agent_t = 0.05
-    items = [("Agent (target, not yet measured)", agent_t, "bar s4", ' style="opacity:.55"', "target")]
+    from tensorfab.minifab import progress as PG
+    fast = PG.fast()
+    items = [("Agent, measured on the faster simulator", fast["agent_s"], "bar s4", "", "measured")] if fast else \
+        [("Agent (target, not yet measured)", agent_t, "bar s4", ' style="opacity:.55"', "target")]
     for lev, n in dial_levels(d):
         t = t768 * n / n768
         items.append((f"{lev}: enumeration, {n:,} choices", t, "bar s1", "", "measured" if n == n768 else "scaled"))
         items.append((f"{lev}: over sampled futures", t * ratio, "bar s2", "", "scaled"))
+        if fast and lev in ("A0", "A2"):
+            items.append((f"{lev}: enumeration, faster simulator", fast[f"{lev}_s"], "bar s3", "", "measured"))
     cp = float(C.CPSAT["rule_budget"])
     shift = d["shift_h"] * 3600
     W, left, right, rowh, top = 900, 260, 860, 28, 44
-    lo, hi = -2, 5
+    lo, hi = (-4 if fast else -2), 5
     lx = lambda v: left + (np.log10(v) - lo) / (hi - lo) * (right - left)
     H = top + rowh * len(items) + 44
     s = [svg_open(W, H, "Time to make one decision as the choices grow, log scale")]
-    for t, lab in ((0.01, "10 ms"), (0.1, "0.1 s"), (1, "1 s"), (10, "10 s"), (100, "100 s"), (1000, "1,000 s"),
+    for t, lab in (((0.001, "1 ms"),) if fast else ()) + ((0.01, "10 ms"), (0.1, "0.1 s"), (1, "1 s"), (10, "10 s"), (100, "100 s"), (1000, "1,000 s"),
                    (10000, "10,000 s"), (100000, "100,000 s")):
         s.append(f'<line x1="{lx(t):.1f}" y1="{top - 6}" x2="{lx(t):.1f}" y2="{top + rowh * len(items)}" class="grid"/>'
                  f'<text x="{lx(t):.1f}" y="{top + rowh * len(items) + 16}" class="t-c t-xs t-mut">{lab}</text>')
@@ -677,12 +684,16 @@ def fig_dial_time(d) -> str:
                  f'{tip(f"{lab}: {_fmt_t(v)} ({kind})")}/>'
                  f'<text x="{lx(v) + 6:.1f}" y="{y + 18}" class="t-s t-num">{_fmt_t(v)}</text>')
     s.append(f'<text x="{(left + right) / 2}" y="{H - 4}" class="t-c t-xs t-mut">time for one decision at the start of the '
-             f'month, one laptop CPU (log scale)</text></svg>')
-    return figure("".join(s), f"Why the dials matter. The A0 bar is the measured time to score all {n768} rules over a "
+             f'month, on one laptop (log scale)</text></svg>')
+    tail = ("<strong>The green bars are measurements of 2026-12-27</strong> with a faster version of the simulator on the same "
+            f"laptop's GPU (run <code>{fast['run']}</code>): they are why more choices alone no longer make enumeration slow on "
+            "this fab. The agent's bar comes from the same run." if fast else
+            "The agent's bar is the target in gate G1, not a measurement.")
+    return figure("".join(s), f"Time for one decision as the choices grow. Blue and orange are the plan's estimates of 2026-12-06 "
+                  f"for the older simulator on the laptop's processor. The A0 bar is the measured time to score all {n768} rules over a "
                   f"month ({_fmt_t(t768)}); the others scale it by the number of choices and by the measured cost of "
-                  f"sampled futures ({ratio:.1f}× per decision in Step 0e against Step 0c). They are estimates until "
-                  "the dial A timing runs measure them. Later in the month less remains to simulate, so decisions get cheaper. The "
-                  "agent's bar is the target in gate G1, not a measurement.", wide=True)
+                  f"sampled futures ({ratio:.1f}× per decision in Step 0e against Step 0c). "
+                  "Later in the month less remains to simulate, so decisions get cheaper. " + tail, wide=True)
 
 
 def diagram_parts(d) -> str:
@@ -692,9 +703,9 @@ def diagram_parts(d) -> str:
     cols = [("Part 1 · Validate", "Mini-Fab · 768 rules", "G1 · about Jan 7",
              [("Enumeration", "seconds: the answer key"), ("CP-SAT", f"up to {C.CPSAT['rule_budget'] / 60:.0f} min a re-solve"),
               ("Agent", "milliseconds")]),
-            ("Part 2 · Dial A", f"same fab · up to {dict(dial_levels(d))['A2']:,} choices", "G2 · after G1",
-             [("Enumeration", "minutes to hours"), ("CP-SAT", "unchanged"), ("Agent", "still milliseconds")]),
-            ("Part 3 · Dial B", "coupled copies · 2×, 4× the fab", "G3 · about Jan 17",
+            ("Part 2 · Dial A", f"same fab · up to {dict(dial_levels(d))['A2']:,} choices", "G2 · in question",
+             [("Enumeration", "planned: hours; now under 1 s"), ("CP-SAT", "unchanged"), ("Agent", "still milliseconds")]),
+            ("Part 3 · Dial B", "coupled copies · 2×, 4× the fab", "G3 · date open",
              [("Enumeration", "slower with the fab"), ("CP-SAT", "harder to build and solve"),
               ("Agent", "milliseconds; judged on the LP bound")])]
     bw, gx = 262, 42
@@ -712,11 +723,11 @@ def diagram_parts(d) -> str:
         s.append(f'<text x="{x + 16}" y="238" class="t-xs t-mono" style="fill:var(--accent)">{E(gate)}</text>')
         if i < 2:
             s.append(f'<line x1="{x + bw + 4}" y1="136" x2="{x + bw + gx - 6}" y2="136" class="ln" marker-end="url(#ar10)"/>')
-    s.append('<text x="20" y="284" class="t-xs t-mut">On the Mini-Fab, enumeration and CP-SAT confirm the agent decides '
-             'well. Along the dials they can no longer react in time, and the agent can.</text>')
+    s.append('<text x="20" y="284" class="t-xs t-mut">Part 1 stands. Part 2 is in question: more choices alone do not '
+             'make enumeration slow on this fab. Part 3 is not started.</text>')
     s.append("</svg>")
-    return figure("".join(s), "The paper in three parts. Each part ends at a gate with thresholds set before it runs.",
-                  wide=True)
+    return figure("".join(s), "The paper in three parts, as planned on 2026-12-06, with the status of 2026-12-27. Each part ends "
+                  "at a gate with thresholds set before it runs.", wide=True)
 
 
 def dial_levels(d) -> List[Tuple[str, int]]:
@@ -794,7 +805,7 @@ def env_section(d) -> str:
         cat.append(f'<details class="tbl"><summary>{E(name)}: {E(p["what"])} ({p["heads"]} heads, '
                    f'{p["combinations"]:,} combinations)</summary><div class="scroll">{t}</div>'
                    f'<p class="t-mut">Outputs {E(p["sum_expr"])} = {p["outputs"]}; combinations '
-                   f'{E(p["prod_expr"])} = {p["combinations"]:,}. Fixed: {E("; ".join(p["fixed"]))}.</p></details>')
+                   f'{E(p["prod_expr"])} = {p["combinations"]:,}. Fixed: {E("; ".join(p["fixed"]) or "nothing")}.</p></details>')
     fr = html_table(["Pattern", "Lots ordered, weeks 1–4", "Best fixed rule F", "Priority", "Min batch", "Campaign",
                      "Look-ahead", "WIP cap"],
                     [[E(q["name"]), " / ".join(map(str, q["weekly"])), f"<code>{E(q['rule'])}</code>", q["priority"],
@@ -844,7 +855,8 @@ drop-down menu, called a <strong>head</strong>, and it picks one option on each:
 output is {E(a0['sum_expr'])} = {a0['outputs']} numbers. Enumeration has to score every combination,
 {E(a0['prod_expr'])} = {a0['combinations']}. The agent's work grows with the <em>sum</em> of the menu sizes,
 enumeration's with their <em>product</em>: at level A2, {a2['outputs']} outputs against {a2['combinations']:,}
-combinations. That gap is dial A.</p>
+combinations. That gap is dial A. (On this fab the faster simulator closes it: see the correction at the top of this
+section.)</p>
 <h3>Where each choice applies, and the ready-made levels</h3>
 <p>A dispatch setting can be chosen once for the whole fab, once per tool group ({E(', '.join(F['groups']))}), or
 once per machine; each value is one head. Priority per tool group is {len(F['groups'])} heads, per machine
@@ -867,25 +879,22 @@ batch can hold many different months; a mixed batch gives every fab exactly the 
 the dispatch settings, or both. If releases carry at least half, they grow with dial A and design B (release
 quantities) becomes a level of the paper; below a quarter they stay as they are. {s0f}</p>"""
 
-PLAN_TASKS = [  # (lane, label, start, end inclusive); the plan as of 2026-12-26 (§3.5.12-3.5.21); done items at actual dates
-    ("Build", "Environment, demand per fab, training months", "2026-12-07", "2026-12-19"),
+PLAN_TASKS = [  # (lane, label, start, end inclusive); as of 2026-12-27; done items at actual dates
+    ("Build", "Environment, demand per fab, training months (done)", "2026-12-07", "2026-12-19"),
     ("Build", "Teacher logging code and checks (done)", "2026-12-20", "2026-12-20"),
-    ("Build", "Planner, learner and evaluation code with checks (done)", "2026-12-21", "2026-12-21"),
-    ("Build", "Dial B code, alongside training", "2026-12-25", "2027-01-03"),
-    ("Build", "Dial B in both simulators; CP-SAT generalised", "2027-01-11", "2027-01-17"),
+    ("Build", "Planner, learner and evaluation code (done)", "2026-12-21", "2026-12-21"),
+    ("Build", "The faster simulator and its checks (done)", "2026-12-26", "2026-12-27"),
     ("Agent", "Baselines on the 855 test months (GPU, done)", "2026-12-19", "2026-12-19"),
     ("Agent", "Teacher logging, 3,120 months (GPU, done)", "2026-12-20", "2026-12-20"),
     ("Agent", "Sampled-futures planner on T1; imitation (GPU, done)", "2026-12-21", "2026-12-21"),
-    ("Agent", "PPO, 3 seeds (GPU; cut off by a fault Dec 21 and Dec 26; on hold)", "2026-12-21", "2026-12-26"),
-    ("Agent", "PPO, 3 seeds, once the machine is stable (ends by Jan 3)", "2026-12-28", "2027-01-03"),
-    ("Agent", "Evaluation on the test months", "2027-01-04", "2027-01-07"),
-    ("Agent", "Agent on A1 and A2", "2027-01-08", "2027-01-14"),
-    ("Agent", "Agent at B2, B4; 5 seeds; combined disruptions", "2027-01-18", "2027-01-24"),
+    ("Agent", "PPO: seed 0 cut off twice by a machine fault", "2026-12-21", "2026-12-26"),
+    ("Agent", "PPO, 3 seeds (GPU, running)", "2026-12-26", "2026-12-27"),
+    ("Agent", "Evaluation on the test months, gate G1", "2026-12-28", "2027-01-07"),
+    ("Agent", "The runs the chosen main line needs", "2027-01-08", "2027-01-24"),
     ("Runs alone", "LP bounds, CP-SAT sample (Mac, done)", "2026-12-19", "2026-12-21"),
-    ("Runs alone", "CP-SAT at B1 and B2 (overnight)", "2027-01-11", "2027-01-17"),
     ("Paper", "Deck and draft, generated from the logged runs", "2027-01-25", "2027-02-05"),
 ]
-PLAN_MILESTONES = [("G1", "2027-01-07"), ("G2", "2027-01-14"), ("G3", "2027-01-17"), ("Dry run", "2027-02-05")]
+PLAN_MILESTONES = [("G1, then the main line", "2027-01-07"), ("Dry run", "2027-02-05")]
 
 
 def fig_gantt(d) -> str:
@@ -900,7 +909,7 @@ def fig_gantt(d) -> str:
     nrows = len(PLAN_TASKS) + len(lanes)
     H = top + nrows * rowh + 30
     s = [svg_open(W, H, "Schedule from December 7 to February 5: build, agent, runs that must run alone, and the "
-                        "paper, with gates G1 to G3")]
+                        "paper, with gate G1")]
     yb = top + nrows * rowh
     hol0, hol1 = P("2026-12-24"), P("2027-01-02")
     s.append(f'<rect x="{X(hol0):.1f}" y="{top - 6}" width="{X(hol1) - X(hol0):.1f}" height="{yb - top + 6}" '
@@ -936,8 +945,9 @@ def fig_gantt(d) -> str:
     tbl = html_table(["Lane", "Work", "From", "To"], [[a, b, P(c).strftime("%b %d"), P(e).strftime("%b %d")]
                                                        for a, b, c, e in PLAN_TASKS])
     return figure("".join(s), "The eight weeks to the presentation. Runs that time a method or solve with CP-SAT must "
-                  "run alone on the laptop, so they go overnight in the weeks training is not running. If a gate "
-                  "slips, the dates after it move; its thresholds do not.", tbl, wide=True)
+                  "run alone on the laptop. What runs after gate G1 depends on the main line chosen then; dial A and dial B had "
+                  "dates here before and get new ones after that decision. If a gate slips, the dates after it move; its "
+                  "thresholds do not.", tbl, wide=True)
 
 
 def months_html(d) -> str:
@@ -1056,6 +1066,38 @@ gain is zero by construction.</p>
 <div class="scroll">{html_table(["Prediction", "Measured", "Verdict"], prow)}</div>{reading}"""
 
 
+def where_it_stands() -> str:
+    """The study's state in one paragraph, for the top of the page (numbers from the runs)."""
+    from tensorfab.minifab import progress as PG
+    from tensorfab.minifab.baselines_report import analyze
+    a = analyze(ER.BASELINES_RUN, ER.LP_BOUNDS_RUN)
+    wins = sum(v["T_beats_F"] for v in a["by_set"].values())
+    gain = sum(v["gain_T"] * v["n"] for v in a["by_set"].values()) / a["n"]
+    return f"""
+<p class="callout"><strong>Where the study stands ({PG.AS_OF}).</strong> The figures above are from November, with every order known
+in advance and no breakdowns. Since December the question is how to run the fab when machines fail and orders change. Choosing the
+dispatching rule again at every shift and after every event beats the best fixed rule in {wins} of {a['n']} test months, by
+${gain:,.0f} a month on average (section 9). An agent that should make that choice at once is in training; its verdict is due by
+about January 7. A faster simulator, written on 2026-12-26, has already overturned one assumption of the plan (section 9,
+correction).</p>"""
+
+
+def correction_html() -> str:
+    """What the faster simulator changed about the plan's claim (numbers from its logged benchmark, if on this machine)."""
+    from tensorfab.minifab import progress as PG
+    x = PG.fast()
+    m = (f"It scores all 768 rules for one fab with a full month ahead in {_fmt_t(x['A0_s'])} and all {x['A2_n']:,} choices of "
+         f"level A2 in {_fmt_t(x['A2_s'])}; one evaluation of the agent's network takes {x['agent_s'] * 1e3:.1f} ms (run <code>{x['run']}</code>, "
+         "the laptop's GPU)." if x else "It scores even the largest set of choices here in well under a shift.")
+    return f"""
+<p class="callout"><strong>Correction, 2026-12-27.</strong> The second half of that claim does not hold on this fab.
+A faster version of the simulator, checked to give the same results, was written on 2026-12-26. {m} So with more choices on
+the Mini-Fab, checking every one of them does <em>not</em> become too slow, and the part of the paper built on that (dial A,
+below) is in question. Whether it holds on a much bigger fab, where every simulation costs more, is open. What the paper will
+lead with is decided after the first gate, about January 7. The sections below keep the plan as it was written, with a note
+wherever this changes it.</p>"""
+
+
 def progress_html() -> str:
     """Where the training stands: every step, done or to do (tensorfab/minifab/progress.py, the same list as the
     summary and master documents' charts)."""
@@ -1168,8 +1210,9 @@ def training_html(d) -> str:
  with the policy inside the compiled simulation loop, a decision at every shift and after every event, paid the exact
  profit each decision earns; checked on the validation months as it goes; three training seeds. The first run of
  seed 0 was cut off by a fault on the GPU machine (its Linux kernel stopped), and so was its restart on
- 2026-12-26; neither is a result. Training now saves its state every round and can resume;
- it restarts once the machine is shown to be stable.</li>
+ 2026-12-26; neither is a result. Training now saves its state every round and can resume. It started again on
+ 2026-12-26: two seeds have ended, the third is running (2026-12-27, afternoon). Their results appear here once their run files
+ are in; nothing about them is claimed before that.</li>
  <li><strong>Evaluation.</strong> Once, on the test months: T1 decides gate G1; T2 to T4 show other loads, a new shape
  and loads outside training. The evaluation code is built and checked.</li>
 </ol>
@@ -1240,8 +1283,12 @@ implant breakdowns, a decision every shift; runs <code>{R['env_gpu']}</code>, <c
 <code>{R['mac_env']}</code>). Decisions late in the month simulate less of it, so they are quicker than early ones.</p>
 <p>Training is where the GPU wins; one decision over 768 choices is too few fabs for it to pull far ahead, and small
 one-off jobs stay on the Mac. The agent's own environment (observations and decisions at every shift and breakdown)
-runs far below the ceiling above, and its speed varies between runs; the next gain comes from software, moving the
-whole agent loop onto the GPU, before any bigger card.</p>"""
+runs far below the ceiling above, and its speed varies between runs.</p>
+<p><strong>Since then (2026-12-26 and 27).</strong> The next gain did come from software, not from a bigger card. The same fab was
+written again in C, for a GPU thread to run one whole fab to its own next decision instead of all fabs stepping together. It gives
+the same results as the two older simulators in every check and is far faster on the same jobs; most of that gain is the way
+the program is written, not the chip. The comparison above is therefore one of machines running the <em>older</em> program,
+and says nothing about how they compare with the new one: the RTX 4080 has not run it yet.</p>"""
 
 
 def agent_section(d) -> str:
@@ -1273,6 +1320,9 @@ def agent_section(d) -> str:
     ]
     card_html = "".join(f'<div class="card"><h3>{E(x)}</h3><p>{E(y)}</p></div>' for x, y in cards)
     measured, comp = "", ""
+    from tensorfab.minifab import progress as PG
+    fast = PG.fast()
+    fast_txt = f" ({_fmt_t(fast['A0_s'])} with the faster simulator)" if fast else ""
     if a:
         e, K = a["e"], a["K"]
         measured = f"""
@@ -1285,7 +1335,7 @@ simulator. Their question: is there room for an agent, and what must it be check
  <li><strong>Re-scoring every rule each shift</strong> (enumeration, {a['c_dec']:.1f} s a decision here) captures a
  median {a['c_share']:.2f} of the room that hindsight switching finds under machine failures.</li>
  <li><strong>On known demand it captures only a median {a['d_share']:.2f}</strong>: it scores each rule as if kept to
- month-end, so it cannot value a switch planned for later. A learned policy can.</li>
+ month-end, so it cannot value a switch planned for later. A learned policy could.</li>
  <li><strong>Anticipating failures pays.</strong> Scoring each rule over {K} sampled failure futures adds a mean
  {100 * e['mean']:.2f}% of the LP bound (median {100 * e['median']:.2f}%), better on {a['e_wins']} of {a['e_n']}
  scenarios, at {e['dec_s']:.1f} s a decision. An agent trained on random failures can learn the same anticipation
@@ -1294,12 +1344,12 @@ simulator. Their question: is there room for an agent, and what must it be check
 {fig_ladder(d)}
 <p><strong>What this means for the claim.</strong> On the Mini-Fab, enumeration takes seconds, well within a
 {d['shift_h']:.0f}-hour shift, so here it is the answer key rather than the rival: it confirms whether the agent decides
-well. The agent's case is reacting at once where enumeration and CP-SAT cannot recompute in time, which the two
-scalability dials test.</p>"""
+well. The agent's case is reacting at once where enumeration and CP-SAT cannot recompute in time. More choices on this
+fab no longer get enumeration there (correction above); a bigger fab may.</p>"""
         comp = html_table(["Method", "What it knows", "Time to decide", "Role"], [
             ["Best fixed rule", "the demand pattern", "none at run time", "the simple practice"],
             ["Enumeration (rolling re-selection)", "the current state; assumes nothing else breaks",
-             f"{a['c_dec']:.1f} s a decision here", "the answer key on the Mini-Fab"],
+             f"{a['c_dec']:.1f} s a decision here" + fast_txt, "the answer key on the Mini-Fab"],
             ["Enumeration over sampled futures", f"the current state and the failure odds ({K} sampled futures)",
              f"{e['dec_s']:.1f} s a decision here", "the profit bar for gate G1"],
             ["Rolling CP-SAT", "the current state at each event", f"up to {cp_min:.0f} min per re-solve, charged",
@@ -1339,12 +1389,14 @@ scalability dials test.</p>"""
         ["B8 (stretch)", "16 / 16 / 8", "×8"]])
     gates = html_table(["Gate", "When", "Passes if", "If it fails"], [
         ["G1, proof of concept", "about Jan 7 (planned Jan 3)", "on held-out patterns with fresh disruptions the agent beats the fixed "
-         "rule; reaches at least 80% of the sampled-future gain under machine failures; keeps regret per decision "
-         "under a set bar; decides in under 50 ms; holds over 3 training seeds",
+         "rule; reaches at least 80% of the sampled-future gain under machine failures; its regret per decision is below "
+         "that of keeping the rule in force; decides in under 50 ms; every one of 3 training seeds passes (bars set "
+         "2026-12-21, before training)",
          "a measurement paper without the agent (the ladder of methods and the release-plan result)"],
-        ["G2, dial A", "after G1, dates set then", "at A2 the agent keeps a set share of enumeration's gain while enumeration's "
-         f"reaction time passes CP-SAT's {cp_min:.0f} minutes", "report the crossover only if one exists"],
-        ["G3, dial B build", "about Jan 17", "the 2× fab is exact against the reference simulator and the generalised "
+        ["G2, dial A", "in question (2026-12-27)", "at A2 the agent keeps a set share of enumeration's gain while enumeration's "
+         f"reaction time passes CP-SAT's {cp_min:.0f} minutes", "with the faster simulator there is no such crossover on this "
+         "fab, so this gate cannot be met as written"],
+        ["G3, dial B build", "not started; to be re-dated after G1", "the 2× fab is exact against the reference simulator and the generalised "
          "CP-SAT model passes its checks", "the paper is parts 1 and 2; dial B is future work"]])
     them = html_table(["", "Jang et al. 2024", "This study"], [
         ["Factory", "Intel packaging and test, 115–159 machines, confidential data",
@@ -1364,12 +1416,13 @@ scalability dials test.</p>"""
 <section id="agent"><h2><span class="num">9</span>The reactive agent: plan for the journal paper</h2>
 <p class="eyebrow">Direction set 2026-11-30 · framing set 2026-12-06 · environment built 2026-12-09 · demand per fab,
 training and test months and the GPU machine 2026-12-19 · baselines, teacher scores and a CP-SAT sample measured
-2026-12-19 to 21 · planner and imitation 2026-12-21; agent in training</p>
-<p>The claim: <strong>an agent trained offline in the exact tensorised fab reacts to every change in the factory at
+2026-12-19 to 21 · planner and imitation 2026-12-21 · a faster simulator 2026-12-26 · agent in training</p>
+<p>The claim as planned on 2026-12-06: <strong>an agent trained offline in the exact tensorised fab reacts to every change in the factory at
 once</strong>, because the work of weighing the options was done in training. Enumeration (scoring every rule in the
 simulator) and CP-SAT have to recompute after every change. On the Mini-Fab, where both can be run, they are the
 answer key that confirms the agent decides well. As the choices and the fab grow, they can no longer react in time,
 and the agent still can. Training is paid once, offline.</p>
+{correction_html()}
 {progress_html()}
 {measured}
 <h3>The paper in three parts</h3>
@@ -1391,9 +1444,10 @@ and the agent still can. Training is paid once, offline.</p>
 <h3>Settings</h3>
 <div class="scroll">{settings}</div>
 <div class="card-row">
- <div class="card"><span class="tag">Dial A · first</span><h3>More choices, same fab</h3><div class="scroll">{dial_a}</div>
- <p>Enumeration's time grows with the number of choices; CP-SAT's does not change, since it does not pick rules.</p></div>
- <div class="card"><span class="tag">Dial B · second</span><h3>A bigger fab</h3><div class="scroll">{dial_b}</div>
+ <div class="card"><span class="tag">Dial A · in question</span><h3>More choices, same fab</h3><div class="scroll">{dial_a}</div>
+ <p>Enumeration's time grows with the number of choices; CP-SAT's does not change, since it does not pick rules. In question
+ since 2026-12-27: with the faster simulator even A2's choices are scored in under a second.</p></div>
+ <div class="card"><span class="tag">Dial B · not started</span><h3>A bigger fab</h3><div class="scroll">{dial_b}</div>
  <p>The copies share tool groups and one stream of orders. Separate copies would let every method solve each copy
  alone, and nothing would get harder.</p></div>
 </div>
@@ -1780,7 +1834,7 @@ def fig_timeline(index) -> str:
                  f'<text x="890" y="{y + 9}" class="t-xs t-r t-mut">{E(stt[:28])}</text>')
     s.append("</svg>")
     return figure("".join(s), "Each experiment's date, question and status, oldest first. Green: done. Red: stopped by "
-                  "its own pre-registered check. Grey: superseded or corrected. Details in the table below.", wide=True)
+                  "its own pre-registered check. Grey: superseded, corrected or still running. Details in the table below.", wide=True)
 
 
 def fig_ro_curves(ro, run) -> str:
@@ -1861,7 +1915,9 @@ def readiness(d) -> str:
         ("Robustness: other opening states, PM on", "missing", "the release-plan result is at W = 14 with PM off"),
         ("A fair exact-solver comparison on the new formulation", "missing", "CP-SAT has not been given the release-plan "
                                                                              "model or the new methods' plans as a start"),
-        ("The stochastic study (Phase 3)", "missing", "breakdowns and disturbances, where reacting methods should win"),
+        ("The stochastic study (Phase 3)", "partial", "breakdowns and order changes on 855 test months: fixed rule, hindsight "
+                                                      "rule, teacher and sampled-futures planner measured; the agent's three "
+                                                      "seeds are in training, not yet judged (section 9)"),
     ]
     chip = {"have": "have", "partial": "partial", "missing": "missing"}
     body = "".join(f'<tr><td>{E(a)}</td><td><span class="status st-{b}">{chip[b]}</span></td><td>{E(c)}</td></tr>'
@@ -2298,8 +2354,8 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
          "journal"],
         ["5", "Write the workshop or conference paper", "claim, method, certified-bound results, failure diagnosis, "
          "corrections", "1–2 weeks", "workshop / conference; the fallback if the agent misses gate G1"],
-        ["6", "Phase 3: the reactive agent (section 9)", "first measurements done (2026-12-06); then the environment, "
-         "the agent, dial A and dial B, with gates G1 to G3", "eight weeks", "journal"]]
+        ["6", "Phase 3: the reactive agent (section 9)", "measurements, environment, baselines and the learner are done; "
+         "the agent is in training; gate G1 by about Jan 7, then the main line is chosen", "to early February", "journal"]]
     next_tbl = html_table(["#", "Step", "What", "Compute or effort (estimate)", "Needed for"], nxt)
 
     gloss = [("Lot", "A batch of wafers that moves through the line together; the unit everything is counted in."),
@@ -2328,14 +2384,14 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
                            "moved. The bar to beat is always guessing the more common direction."),
              ("Pre-registration", "Predictions, probabilities and stop rules written down before a run."),
              ("Agent", "A small neural network that, at every shift and after every disruption, maps the fab's state "
-                       "and the demand signal to a decision: here, the rule to run (planned, section 9)."),
+                       "and the demand signal to a decision: here, the rule to run (in training, section 9)."),
              ("Enumeration", "Scoring every option in the simulator from the current state and taking the best; here "
                              "all 768 rules, redone every shift (also called rolling re-selection)."),
              ("Hindsight switching", "The best rule for each shift, searched after the fact with the realised future "
                                      "known. A yardstick under disruptions; an attainable plan when demand is known and "
                                      "nothing breaks."),
              ("Scalability dial", "A setting that grows the problem in one direction: dial A the choices per decision, "
-                                  "dial B the fab itself."),
+                                  "dial B the fab itself (section 9; dial A is in question since 2026-12-27)."),
              ("PPO", "Proximal policy optimisation: a standard way to improve an agent by trial and error, in small, "
                      "safe steps."),
              ("Rolling re-optimisation", "Re-solving the schedule from the current state whenever something changes; "
@@ -2361,14 +2417,15 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&'
             'family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">\n'
             f"<style>{CSS}</style>\n")
+    now_html = where_it_stands()
     body = f"""
 <main>
 <header style="display:grid;gap:14px">
   <div class="eyebrow">Research record · generated {today} from logged runs</div>
   <h1>Can a differentiable simulator schedule a wafer fab?</h1>
   <p class="lede">The whole study in one place: the Mini-Fab problem, how the line is set up, what we planned to show,
-  the methods, every experiment and test, the results, what we learned, the newest result, and the plan for the
-  journal paper: a reactive scheduling agent, its first measurements and its schedule.</p>
+  the methods, every experiment and test, the results, what we learned, and the plan for the journal paper: a reactive
+  scheduling agent, what it has to beat, how its training is going, and what has changed since the plan was written.</p>
   <nav class="rail" aria-label="Sections">
     <a href="#glance">At a glance</a><a href="#problem">1 · The problem</a><a href="#methods">2 · Methods</a>
     <a href="#plan">3 · Plan &amp; paper</a><a href="#experiments">4 · Experiments</a><a href="#results">5 · Results</a>
@@ -2380,9 +2437,10 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
 
 <section id="glance"><h2>At a glance</h2><div class="facts">{fact_html}</div>
 <p class="callout">The original gradient was good at deciding <em>when to build</em> and poor at <em>moment-to-moment
-sequencing</em>, because it planned a fixed timetable. The newest method lets a dispatching rule do the sequencing and
+sequencing</em>, because it planned a fixed timetable. The later method lets a dispatching rule do the sequencing and
 gives the gradient only the release plan (section 7), and it works best exactly where the original did: patterns that
-need stock built ahead.</p></section>
+need stock built ahead.</p>
+{now_html}</section>
 
 <section id="problem"><h2><span class="num">1</span>The problem: Intel's Mini-Fab</h2>
 <h3>A wafer fab in miniature</h3>
@@ -2466,7 +2524,7 @@ and deliberately planted bugs, which every suite must catch.</p>
  <div class="card"><span class="tag">Phase 2 · active</span><h3>A recognised benchmark</h3><p>Move from our own
  4-machine line to Mini-Fab: exact reference simulator, tensor port, differentiable version, all verified, compared
  against rules, CP-SAT and an LP bound. Built; the demand campaign, its follow-ups and the release-plan work are done.</p></div>
- <div class="card"><span class="tag">Phase 3 · plan set</span><h3>Where learning should win</h3><p>Random breakdowns
+ <div class="card"><span class="tag">Phase 3 · active</span><h3>Where learning should win</h3><p>Random breakdowns
  and order changes, where a fixed schedule cannot cope and a reacting method might. The plan: a reactive scheduling
  agent trained on the tensorised fab, checked against enumeration and CP-SAT, then scaled (section 9).</p></div>
 </div>
@@ -2482,7 +2540,7 @@ evaluation against a certified bound, a diagnosed failure (a gradient-planned ti
 a fix that works where it should (let a rule dispatch and optimise the release plan). What it lacks is firmness: the
 release-plan result rests on one seed and one opening state, and CP-SAT has not been given the same, smaller
 formulation. <strong>For a journal, not yet.</strong> That needs Phase 1's statistics across everything, robustness
-(preventive maintenance on, other opening states) and Phase 3, now planned in section 9. A main-track machine-learning venue is not
+(preventive maintenance on, other opening states) and Phase 3, under way in section 9. A main-track machine-learning venue is not
 a fit (no new estimator, no theory), as the plan already says.</p>
 <h3>What the paper would claim</h3>
 <div class="card-row">
@@ -2551,13 +2609,14 @@ not. It also showed the rule's own release timing leaves room.</p>
 
 <section id="open"><h2><span class="num">10</span>Open decisions</h2>
 <ul>
- <li><strong>The paper's headline claim</strong>: the journal claim is set in section 9. For the fallback paper
- (section 3): option 3 if the release-plan result holds up across seeds and opening states, otherwise option 1 with
- option 2 as its second half.</li>
+ <li><strong>The paper's headline claim</strong> is open again. The claim set on 2026-12-06 (section 9) rests partly on checking
+ every rule being too slow, which is not true of this fab with the faster simulator. It is decided after gate G1, about January 7.
+ For the fallback paper (section 3): option 3 if the release-plan result holds up across seeds and opening states, otherwise
+ option 1 with option 2 as its second half.</li>
  <li><strong>Venue and deadline</strong>: a journal-worthy presentation by early February 2027 and the 2027 INFORMS
  talk; the journal itself is still to choose.</li>
- <li><strong>Phase 3's framing and schedule are set</strong> (section 9). Still open: the thresholds of gates G1 to
- G3, and how many sampled futures the enumeration bar for G1 uses.</li>
+ <li><strong>Gate G1's bars are set</strong> (2026-12-21, before training; section 9), against the planner with 32 sampled futures.
+ Open: whether dial A stays in the paper at all, and when a bigger fab (dial B) is built.</li>
 </ul>
 </section>
 
@@ -2583,7 +2642,11 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     d = gather()
-    Path(args.out).write_text(build(d))
+    page = build(d)
+    leaked = [r[2] for r in ER.other_repository()["index"] if E(r[2]) in page or E(r[4]) in page]
+    if leaked:                                    # the page is public; the other repository's cards are not
+        raise SystemExit(f"not written: private cards on the public page: {leaked}")
+    Path(args.out).write_text(page)
     print(f"wrote {args.out}")
     return 0
 

@@ -488,7 +488,7 @@ For example, priority for the whole fab is one head with 2 options; per tool gro
 {table(['Head (setting)', 'For', 'Options', 'Count'], hr)}
 
 {p['heads']} heads · outputs {p['sum_expr']} = {p['outputs']} · combinations {p['prod_expr']} =
-{p['combinations']:,}. Fixed: {'; '.join(p['fixed'])}.""")
+{p['combinations']:,}. Fixed: {'; '.join(p['fixed']) or 'nothing'}.""")
     out["levels"] = f"""## The choice levels
 
 Six levels are ready to use. Each is the base rule plus the heads listed; any of them can be changed, or a new one

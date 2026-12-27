@@ -17,7 +17,9 @@ import json
 import sys
 from typing import Any, Callable, Dict, List, Optional, Union
 
-AS_OF = "2026-12-26"
+AS_OF = "2026-12-27"
+
+FAST_BENCH_RUN = "20261227-081528_bench"
 
 # status: done | active (in progress) | next | todo;  kind: step | decision | gate
 GROUPS = ("Foundations", "Training, to gate G1", "After G1")
@@ -31,6 +33,24 @@ def _er():
 def _m(run: Optional[str]) -> Dict[str, Any]:
     from tensorfab.minifab.demand_writeup import metrics
     return (metrics(run) if run else None) or {}
+
+
+def fast() -> Dict[str, Any]:
+    """The faster simulator's logged benchmark (another repository, next to this one): what one decision costs there.
+    Empty where that repository is not on the machine."""
+    from tensorfab.logbook import RUNS_DIR
+    f = RUNS_DIR.resolve().parents[2] / "minifab_metal" / "runs" / FAST_BENCH_RUN / "metrics.json"
+    if not f.exists():
+        return {}
+    b = json.loads(f.read_text())["results"]["B4"]
+    return {"run": FAST_BENCH_RUN, "A0_s": b["A0_768_ms"] / 1e3, "A2_s": b["A2_all_s"], "A2_n": b["A2_rules"],
+            "agent_s": b["agent_ms"] / 1e3}
+
+
+def r_fast() -> str:
+    x = fast()
+    return ("the same fab in C, the same results in every check" +
+            (f"; scoring all {x['A2_n']:,} A2 choices takes {x['A2_s']:.1f} s on the Mac's GPU" if x else ""))
 
 
 def r_env() -> str:
@@ -155,6 +175,7 @@ STEPS: List[Dict[str, Any]] = [
     {"group": 0, "name": "GPU machine (RTX 4080)", "when": "Dec 19", "status": "done", "kind": "step", "detail": r_gpu},
     {"group": 0, "name": "Training and test months", "when": "Dec 19", "status": "done", "kind": "step",
      "detail": r_months},
+    {"group": 0, "name": "A faster simulator", "when": "Dec 26–27", "status": "done", "kind": "step", "detail": r_fast},
     # ---- training, to G1
     {"group": 1, "name": "Stage 1 · Baselines", "when": "Dec 19–20", "status": "done", "kind": "step",
      "detail": r_baselines},
@@ -169,15 +190,17 @@ STEPS: List[Dict[str, Any]] = [
      "detail": r_learner},
     {"group": 1, "name": "Your decisions: G1 bars, training plan", "when": "Dec 21", "status": "done",
      "kind": "decision", "detail": "G1 registered (regret below keeping the rule; every seed must pass); training plan approved"},
-    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "on hold", "status": "next", "kind": "step",
-     "detail": "seed 0 cut off twice by a CPU fault on the PC (Dec 21, Dec 26); training on hold"},
-    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "by Jan 7", "status": "todo", "kind": "gate",
-     "detail": "beats F; 80% of the sampled-futures gain; regret under the bar; under 50 ms; 3 seeds"},
+    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 26–27", "status": "active", "kind": "step",
+     "detail": "two seeds have ended on the PC, the third is running; results follow once their run files are in"},
+    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "by Jan 7", "status": "next", "kind": "gate",
+     "detail": "beats F; 80% of the sampled-futures gain; regret below keeping the rule; under 50 ms; all 3 seeds"},
     # ---- after G1
-    {"group": 2, "name": "Part 2 · Dial A: per-machine choices", "when": "after G1", "status": "todo", "kind": "gate",
-     "detail": "the agent at A1 and A2, where enumeration becomes slow; gate G2"},
-    {"group": 2, "name": "Part 3 · Dial B: a bigger fab", "when": "to about Jan 17", "status": "todo", "kind": "gate",
-     "detail": "coupled copies at 2× and 4× the Mini-Fab; gate G3"},
+    {"group": 2, "name": "Your decision: the main line of the paper", "when": "about Jan 7", "status": "todo",
+     "kind": "decision", "detail": "taken once gate G1's verdict is in"},
+    {"group": 2, "name": "Part 2 · Dial A: more choices", "when": "in question", "status": "todo", "kind": "gate",
+     "detail": "checking every choice is no longer slow on this fab, so the reason for this part is gone"},
+    {"group": 2, "name": "Part 3 · Dial B: a bigger fab", "when": "after Jan 7", "status": "todo", "kind": "gate",
+     "detail": "where simulating is expensive again; not started; gate G3 to be re-dated"},
     {"group": 2, "name": "Deck and draft", "when": "by Feb 5", "status": "todo", "kind": "step",
      "detail": "generated from the logged runs"},
 ]

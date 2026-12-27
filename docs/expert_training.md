@@ -5,6 +5,9 @@ the standard PPO training in `scripts_1p/train_ppo.py`. It covers what the
 system does, how the pieces fit together, how to use it, and how to extend it
 to multi-product systems.
 
+> **Note, 2026-12-27.** This describes the SimpleFab pipeline of spring 2026, which still works as written. The Mini-Fab agent also starts by copying an expert, in different code
+> (`tensorfab/minifab/imitation.py`) and from a different expert: a method that re-chooses one of 768 rules at every decision, not a solver.
+
 ## Why we built this
 
 Vanilla PPO trained from scratch regressed at high utilization (92%

@@ -1,5 +1,8 @@
 # SimpleFab RL Project
 
+**Two parts.** The active work is the **Mini-Fab track** (section below, since November 2026). The sections before it describe the older **SimpleFab** line, whose
+results are final; its "Next Steps" were overtaken by the move to the Mini-Fab.
+
 ## Overview
 RL agent for scheduling a single-product, 4-machine serial production line (semiconductor fab).
 Uses Masked PPO (sb3-contrib) to learn production scheduling that maximizes profit under inventory, WIP, and backorder costs.
@@ -50,7 +53,7 @@ python -m tensorboard.main --logdir ./tb_fab_1p --reload_interval 2
 3. Progressive WIP costs prevent WIP parking behavior but need careful nudge tuning
 4. Nudge=-5.0 works for high-util, nudge=-3.5 was too weak at 89% causing under-production
 
-## Next Steps (Planned)
+## Next Steps (planned in spring 2026; 1 and 2 were done, 3 did not come true: see docs/why_bc_isnt_optimal.md)
 1. **LP/MIP optimal solution**: Formulate the scheduling problem as MIP using OR-Tools, solve for provably optimal schedules
 2. **Behavioral Cloning from MIP**: Use optimal trajectories as BC pretraining, then fine-tune with PPO (--pretrained pipeline exists)
 3. This is expected to close the remaining 7-13% gap to theoretical maximum
@@ -89,8 +92,13 @@ demand patterns); its fixed timetable over-switches litho and breaks when timing
 their gates (phases SG, SP). Phase RQ (a rule dispatches, the gradient plans releases per shift) is built and
 verified; after a mis-designed first check, the fair re-test passed for the differentiable rule's slope, and the
 optimisation test (phase RO, `release_opt.py`) found the release-plan gradient and an exact local search complementary:
-together they beat 30 minutes of CP-SAT from the rule on most patterns in a few minutes (one seed so far). Current numbers are always in the register, never here. Illustrated overview:
-https://claude.ai/artifact/3iXmCSnX59od4KhdanDX3T (private to its owner until shared).
+together they beat 30 minutes of CP-SAT from the rule on most patterns in a few minutes (one seed so far). That was November, with every order known and nothing breaking down.
+
+**Since December (as of 2026-12-27)** the question is how to run the fab when machines fail and orders change. Re-choosing the rule at every shift and event ("the teacher") beats the best
+fixed rule in most of the 855 test months. An agent learned from that teacher by imitation; PPO's three registered seeds run on the PC, gate G1 (bars fixed 2026-12-21) is judged by
+about 2027-01-07. The plan's "dial A" (more choices make enumeration too slow) no longer holds on this fab: the optimised simulator scores all of A2 in about half a second.
+Current numbers are always in the register, never here. Illustrated overview (public: anyone with the link):
+https://claude.ai/artifact/3iXmCSnX59od4KhdanDX3T
 
 ```bash
 python -m tensorfab.minifab.gates                          # every verification suite, logged
@@ -113,7 +121,7 @@ shape families; single spike held out; fixed validation/test sets. Gates: `pytho
 **Yardsticks for the agent (2026-12-19 to 21):** `baselines.py` (stage 1: F, hindsight rule, teacher on every test
 month; gates `verify_baselines`), `lp_bounds.py`, `teacher_log.py` (stage 4: the teacher's score for every choice at
 every decision; shards stay on the PC; gates `verify_teacher_log` TL1-TL10), `cpsat_sample.py` (stage 3, run alone).
-`progress.py` holds the one step list behind the progress chart in the study page and both training documents.
+`progress.py` holds the one step list behind the progress charts; the private documents add steps from the other repository.
 **Stage 2 and the learner (2026-12-21):** `sampled_planner.py` (stage 2, gates `verify_planner` P1-P7); `agent_net.py`
 (network, A0 masks, Adam by hand), `loop_env.py` (policy inside the compiled tick loop, exact rewards), `imitation.py`,
 `ppo.py`; gates `verify_learner` L1-L8 (also times the in-loop rollout); `evaluate.py` (stage 7: agents on the test
@@ -124,7 +132,8 @@ CP-SAT, LP and timing runs alone; never hand-type numbers into deliverables.
 
 ## The optimised simulator is in another repository (2026-12-27)
 `/Users/mab/Documents/minifab_metal` on the Mac (not on GitHub yet) holds a third, much faster version of the Mini-Fab simulator: one C
-source for the Mac's GPU, CPU threads and NVIDIA (never run there yet). It also holds copies of `minifab/`, `tensorfab/minifab/` and every
+source for the Mac's GPU, CPU threads and NVIDIA (never run there yet). **It is private, this repository is public:** nothing from it but the fact that it exists, its
+equality with the other two and its scoring times goes in here or on the study page (`explainer.py` refuses to write the page if a private card gets in). It also holds copies of `minifab/`, `tensorfab/minifab/` and every
 Mini-Fab run, so it works without this repository. Its `docs/TWO_REPOS.md` says how the two differ.
 - Until the PC's registered training and its evaluation are committed, `minifab/` and `tensorfab/` are changed **here**. After such a
   change, run there: `python -m tools.copies pull`, then `python -m checks.in_sync` (compares all three simulators, about 5 minutes).

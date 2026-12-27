@@ -1,4 +1,17 @@
-# SimpleFab
+# SimpleFab and the Mini-Fab
+
+Research code on scheduling small semiconductor lines: exact simulators, dispatching rules, a constraint solver, gradients through the
+simulator, and a learning agent. The work happened in two parts.
+
+| Part | When | What | Start with |
+|---|---|---|---|
+| **SimpleFab** | March to October 2026 | our own line of four machines in a row: PPO, copying a solver, certified bounds, a batched and differentiable simulator in JAX | the rest of this page, [tensorfab/README.md](tensorfab/README.md), [docs/](docs/) |
+| **Mini-Fab** | since November 2026 | Intel's published benchmark: five machines, six steps, every lot visits each group of machines twice. Folders `minifab/` (plain Python, the referee) and `tensorfab/minifab/` (JAX, the agent and its training) | [CLAUDE.md](CLAUDE.md), section "Mini-Fab track", and the illustrated [study page](https://claude.ai/artifact/3iXmCSnX59od4KhdanDX3T) |
+
+Every logged run is in `tensorfab/runs/`, indexed in [tensorfab/EXPERIMENTS.md](tensorfab/EXPERIMENTS.md). [HANDOFF.md](HANDOFF.md) is the
+channel between the two machines the work runs on. A faster version of the Mini-Fab simulator lives in a separate repository that is not public.
+
+# SimpleFab, the first line
 
 A small discrete-time semiconductor fab toy model (4-machine line, 2 products) with:
 - deterministic scenario generation (`make_common_config`)
