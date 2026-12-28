@@ -131,7 +131,7 @@ Working rules: pre-register predictions and stop rules before a run; log every r
 CP-SAT, LP and timing runs alone; never hand-type numbers into deliverables.
 
 ## The optimised simulator is in another repository (2026-12-27)
-`/Users/mab/Documents/minifab_metal` on the Mac (not on GitHub yet) holds a third, much faster version of the Mini-Fab simulator: one C
+`/Users/mab/Documents/minifab_metal` on the Mac (on GitHub since the same day, private) holds a third, much faster version of the Mini-Fab simulator: one C
 source for the Mac's GPU, CPU threads and NVIDIA (never run there yet). **It is private, this repository is public:** nothing from it but the fact that it exists, its
 equality with the other two and its scoring times goes in here or on the study page (`explainer.py` refuses to write the page if a private card gets in). It also holds copies of `minifab/`, `tensorfab/minifab/` and every
 Mini-Fab run, so it works without this repository. Its `docs/TWO_REPOS.md` says how the two differ.
