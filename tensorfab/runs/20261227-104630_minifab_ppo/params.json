@@ -1,0 +1,18 @@
+{
+  "init": "tensorfab/runs/20261221-163338_minifab_imitation/agent_tau10.npz",
+  "seed": 2,
+  "B": 4096,
+  "rounds": 1000,
+  "value_rounds": 5,
+  "val_every": 10,
+  "lr": 0.0001,
+  "ecoef": 0.001,
+  "epochs": 4,
+  "minibatch": 4096,
+  "deadline": "2027-01-03T08:00",
+  "hours": 20.0,
+  "smoke": false,
+  "prereg": "plan \u00a73.5.21",
+  "save_every": 1,
+  "resume": ""
+}

@@ -310,3 +310,7 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261221-123314_minifab_evaluate_gate` | minifab_evaluate_gate | evaluation checks: 4/4 | 900 | cpu | f3c32c4+dirty |
 | `20261226-193512_minifab_learner_gate` | minifab_learner_gate | learner: 8/8 gates; in-loop rollout 1.54 M fab-ticks/s at B=4096 | 234 | gpu | bfa5711 |
 | `20261226-205116_minifab_resume_gate` | minifab_resume_gate | PPO save and resume: 6/6 gates | 67 | cpu | 71bf774+dirty |
+| `20261226-205638_minifab_resume_gate` | minifab_resume_gate | PPO save and resume: 6/6 gates | 457 | gpu | fe7c61f |
+| `20261226-210407_minifab_ppo` | minifab_ppo | PPO seed 0: complete; validation $12,506 -> best $12,559 (round 860) | 25527 | gpu | fe7c61f+dirty |
+| `20261227-035810_minifab_ppo` | minifab_ppo | PPO seed 1: complete; validation $12,506 -> best $12,523 (round 20) | 25298 | gpu | fe7c61f+dirty |
+| `20261227-104630_minifab_ppo` | minifab_ppo | PPO seed 2: complete; validation $12,506 -> best $12,506 (round 0) | 25561 | gpu | fe7c61f+dirty |

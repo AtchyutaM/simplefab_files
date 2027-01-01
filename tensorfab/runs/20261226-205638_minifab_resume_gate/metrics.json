@@ -1,0 +1,38 @@
+{
+  "gates": [
+    {
+      "gate": "R1 killed after round 6, resumed from round 4: ends as the uninterrupted run",
+      "pass": true,
+      "detail": "largest difference 1.1e-03; Adam differs; random streams identical (GPU: reported only)"
+    },
+    {
+      "gate": "R2 the first redone round (5) has the same training profit and decisions",
+      "pass": true,
+      "detail": "[(9172.6885, 496), (9172.6885, 496)]"
+    },
+    {
+      "gate": "R3 newest save cut short: resumed from the one before (round 0)",
+      "pass": true,
+      "detail": "largest difference 9.0e-03"
+    },
+    {
+      "gate": "R4 saving changes nothing in the training",
+      "pass": true,
+      "detail": "largest difference 9.0e-03"
+    },
+    {
+      "gate": "R5 a finished run and a folder without a state are refused",
+      "pass": true,
+      "detail": "exit codes 2, 1"
+    },
+    {
+      "gate": "R6 a resume with a wrong random stream does not match",
+      "pass": true,
+      "detail": "round 5 training profit $11,468 against $9,173"
+    }
+  ],
+  "passed": 6,
+  "total": 6,
+  "all_ok": true,
+  "state_bytes": 5081528
+}

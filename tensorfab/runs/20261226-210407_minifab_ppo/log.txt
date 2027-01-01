@@ -1,0 +1,1007 @@
+=== run 20261226-210407_minifab_ppo ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"init": "tensorfab/runs/20261221-163338_minifab_imitation/agent_tau10.npz", "seed": 0, "B": 4096, "rounds": 1000, "value_rounds": 5, "val_every": 10, "lr": 0.0001, "ecoef": 0.001, "epochs": 4, "minibatch": 4096, "deadline": "2027-01-03T08:00", "hours": 20.0, "smoke": false, "prereg": "plan \u00a73.5.21", "save_every": 1, "resume": ""}
+  start: tensorfab/runs/20261221-163338_minifab_imitation/agent_tau10.npz ({'tau': 10.0, 'epoch': 16, 'log_run': '20261220-113017_minifab_teacher_log'})
+  round 0: validation mean $12,506.47 (greedy)
+  round 1: train $12,918; kl 0.0209 clipped 0.19 entropy 4.24; 0.19+30.2+10.97 s
+  round 2: train $12,802; kl 0.0059 clipped 0.07 entropy 4.36; 0.18+22.36+7.68 s
+  round 3: train $12,799; kl 0.0041 clipped 0.04 entropy 4.40; 0.18+22.61+8.27 s
+  round 4: train $12,823; kl 0.0022 clipped 0.02 entropy 4.45; 0.18+22.51+1.93 s
+  round 5: train $12,511; kl 0.0016 clipped 0.01 entropy 4.46; 0.18+22.2+1.87 s
+  round 6: train $12,612; kl 0.0107 clipped 0.14 entropy 4.47; 0.19+22.19+5.1 s
+  round 7: train $12,774; kl 0.0069 clipped 0.08 entropy 4.48; 0.19+22.13+1.9 s
+  round 8: train $12,706; kl 0.0053 clipped 0.06 entropy 4.50; 0.18+22.32+5.37 s
+  round 9: train $12,863; kl 0.0053 clipped 0.06 entropy 4.51; 0.25+22.5+5.73 s
+  round 10: train $12,899, validation $12,447.93; kl 0.0051 clipped 0.05 entropy 4.48; 0.18+22.15+5.87 s
+  round 11: train $12,975; kl 0.0049 clipped 0.05 entropy 4.50; 0.18+22.23+1.8 s
+  round 12: train $13,046; kl 0.0053 clipped 0.05 entropy 4.49; 0.18+22.41+1.89 s
+  round 13: train $12,964; kl 0.0048 clipped 0.05 entropy 4.48; 0.27+22.3+7.9 s
+  round 14: train $12,890; kl 0.0046 clipped 0.05 entropy 4.46; 0.18+22.32+1.82 s
+  round 15: train $12,803; kl 0.0047 clipped 0.05 entropy 4.46; 0.18+22.22+5.6 s
+  round 16: train $12,879; kl 0.0044 clipped 0.05 entropy 4.43; 0.17+22.2+5.64 s
+  round 17: train $12,920; kl 0.0045 clipped 0.05 entropy 4.45; 0.27+22.27+6.23 s
+  round 18: train $12,969; kl 0.0046 clipped 0.05 entropy 4.43; 0.19+22.33+5.38 s
+  round 19: train $13,045; kl 0.0044 clipped 0.05 entropy 4.39; 0.18+22.28+1.76 s
+  round 20: train $12,948, validation $12,458.05; kl 0.0048 clipped 0.05 entropy 4.39; 0.18+22.3+7.45 s
+  round 21: train $12,904; kl 0.0043 clipped 0.04 entropy 4.40; 0.3+22.18+1.72 s
+  round 22: train $12,998; kl 0.0050 clipped 0.05 entropy 4.39; 0.17+22.25+5.66 s
+  round 23: train $12,831; kl 0.0046 clipped 0.05 entropy 4.40; 0.17+22.42+1.84 s
+  round 24: train $12,958; kl 0.0049 clipped 0.04 entropy 4.38; 0.18+22.19+4.71 s
+  round 25: train $12,806; kl 0.0042 clipped 0.05 entropy 4.38; 0.19+22.2+1.89 s
+  round 26: train $12,829; kl 0.0045 clipped 0.05 entropy 4.36; 0.17+22.22+1.79 s
+  round 27: train $12,922; kl 0.0047 clipped 0.05 entropy 4.35; 0.27+22.27+1.77 s
+  round 28: train $12,839; kl 0.0046 clipped 0.05 entropy 4.36; 0.18+22.46+5.1 s
+  round 29: train $12,781; kl 0.0049 clipped 0.05 entropy 4.35; 0.19+22.4+1.79 s
+  round 30: train $12,819, validation $12,394.37; kl 0.0045 clipped 0.04 entropy 4.34; 0.19+22.25+1.84 s
+  round 31: train $12,818; kl 0.0043 clipped 0.04 entropy 4.31; 0.17+22.18+1.83 s
+  round 32: train $12,978; kl 0.0047 clipped 0.04 entropy 4.30; 0.19+22.31+5.04 s
+  round 33: train $12,758; kl 0.0042 clipped 0.04 entropy 4.29; 0.17+22.13+6.67 s
+  round 34: train $12,834; kl 0.0047 clipped 0.05 entropy 4.30; 0.21+22.48+1.88 s
+  round 35: train $12,857; kl 0.0047 clipped 0.05 entropy 4.24; 0.19+22.33+1.91 s
+  round 36: train $13,031; kl 0.0046 clipped 0.04 entropy 4.24; 0.19+22.28+7.94 s
+  round 37: train $12,767; kl 0.0043 clipped 0.04 entropy 4.21; 0.19+22.65+1.77 s
+  round 38: train $12,880; kl 0.0047 clipped 0.04 entropy 4.19; 0.19+22.39+7.15 s
+  round 39: train $12,786; kl 0.0047 clipped 0.04 entropy 4.18; 0.19+22.66+1.88 s
+  round 40: train $12,823, validation $12,350.38; kl 0.0046 clipped 0.04 entropy 4.14; 0.31+22.29+1.76 s
+  round 41: train $12,915; kl 0.0045 clipped 0.04 entropy 4.13; 0.19+22.38+9.16 s
+  round 42: train $12,831; kl 0.0042 clipped 0.04 entropy 4.13; 0.17+22.4+1.78 s
+  round 43: train $12,747; kl 0.0045 clipped 0.05 entropy 4.12; 0.19+22.42+1.82 s
+  round 44: train $12,884; kl 0.0044 clipped 0.04 entropy 4.10; 0.19+22.45+1.85 s
+  round 45: train $12,948; kl 0.0046 clipped 0.05 entropy 4.08; 0.2+22.44+1.8 s
+  round 46: train $12,772; kl 0.0044 clipped 0.04 entropy 4.08; 0.2+22.32+1.7 s
+  round 47: train $12,829; kl 0.0046 clipped 0.05 entropy 4.08; 0.17+22.18+5.96 s
+  round 48: train $12,720; kl 0.0048 clipped 0.05 entropy 4.08; 0.29+22.28+1.77 s
+  round 49: train $12,778; kl 0.0049 clipped 0.05 entropy 4.05; 0.17+22.23+5.63 s
+  round 50: train $12,825, validation $12,299.43; kl 0.0048 clipped 0.04 entropy 4.06; 0.17+22.4+1.79 s
+  round 51: train $12,878; kl 0.0044 clipped 0.04 entropy 4.03; 0.17+22.08+1.88 s
+  round 52: train $12,856; kl 0.0043 clipped 0.05 entropy 4.01; 0.17+22.31+2.25 s
+  round 53: train $12,809; kl 0.0046 clipped 0.05 entropy 4.02; 0.17+22.04+5.36 s
+  round 54: train $12,966; kl 0.0044 clipped 0.04 entropy 3.99; 0.17+21.64+6.32 s
+  round 55: train $13,010; kl 0.0043 clipped 0.04 entropy 3.99; 0.17+22.0+5.17 s
+  round 56: train $12,878; kl 0.0045 clipped 0.05 entropy 4.01; 0.17+21.84+1.75 s
+  round 57: train $12,907; kl 0.0045 clipped 0.05 entropy 3.97; 0.18+21.72+5.32 s
+  round 58: train $12,905; kl 0.0045 clipped 0.05 entropy 3.99; 0.18+21.65+5.17 s
+  round 59: train $12,785; kl 0.0045 clipped 0.05 entropy 3.98; 0.17+21.91+1.77 s
+  round 60: train $12,967, validation $12,379.32; kl 0.0044 clipped 0.05 entropy 3.95; 0.18+21.71+1.77 s
+  round 61: train $12,734; kl 0.0047 clipped 0.05 entropy 3.94; 0.17+21.67+1.82 s
+  round 62: train $13,021; kl 0.0047 clipped 0.05 entropy 3.90; 0.31+21.75+1.82 s
+  round 63: train $13,043; kl 0.0043 clipped 0.05 entropy 3.90; 0.18+21.7+5.86 s
+  round 64: train $12,996; kl 0.0046 clipped 0.05 entropy 3.88; 0.17+21.8+1.98 s
+  round 65: train $12,983; kl 0.0048 clipped 0.05 entropy 3.87; 0.17+21.94+4.69 s
+  round 66: train $12,919; kl 0.0046 clipped 0.05 entropy 3.85; 0.17+21.82+2.2 s
+  round 67: train $13,013; kl 0.0045 clipped 0.04 entropy 3.83; 0.18+21.68+4.99 s
+  round 68: train $13,046; kl 0.0044 clipped 0.05 entropy 3.84; 0.17+21.74+2.22 s
+  round 69: train $12,974; kl 0.0046 clipped 0.05 entropy 3.82; 0.18+21.74+2.22 s
+  round 70: train $12,918, validation $12,354.38; kl 0.0044 clipped 0.04 entropy 3.78; 0.33+21.78+4.59 s
+  round 71: train $13,026; kl 0.0045 clipped 0.05 entropy 3.77; 0.16+21.68+1.95 s
+  round 72: train $13,054; kl 0.0047 clipped 0.05 entropy 3.77; 0.18+21.75+4.71 s
+  round 73: train $12,970; kl 0.0045 clipped 0.05 entropy 3.76; 0.17+21.74+4.47 s
+  round 74: train $12,967; kl 0.0048 clipped 0.05 entropy 3.75; 0.18+21.72+1.91 s
+  round 75: train $13,014; kl 0.0045 clipped 0.05 entropy 3.74; 0.17+21.88+5.27 s
+  round 76: train $12,854; kl 0.0044 clipped 0.05 entropy 3.73; 0.18+22.0+1.67 s
+  round 77: train $12,887; kl 0.0046 clipped 0.05 entropy 3.73; 0.32+21.58+1.76 s
+  round 78: train $13,131; kl 0.0046 clipped 0.05 entropy 3.70; 0.17+22.24+1.9 s
+  round 79: train $12,924; kl 0.0045 clipped 0.05 entropy 3.70; 0.18+22.23+1.9 s
+  round 80: train $13,081, validation $12,415.90; kl 0.0045 clipped 0.05 entropy 3.67; 0.17+22.2+1.92 s
+  round 81: train $13,016; kl 0.0047 clipped 0.05 entropy 3.67; 0.17+22.04+4.57 s
+  round 82: train $12,955; kl 0.0045 clipped 0.05 entropy 3.64; 0.17+22.32+2.08 s
+  round 83: train $12,923; kl 0.0044 clipped 0.05 entropy 3.63; 0.17+22.03+4.8 s
+  round 84: train $12,971; kl 0.0046 clipped 0.05 entropy 3.61; 0.18+22.09+1.99 s
+  round 85: train $13,044; kl 0.0046 clipped 0.05 entropy 3.59; 0.18+22.24+2.01 s
+  round 86: train $13,013; kl 0.0046 clipped 0.05 entropy 3.57; 0.17+22.06+5.36 s
+  round 87: train $12,889; kl 0.0048 clipped 0.05 entropy 3.55; 0.17+22.18+1.86 s
+  round 88: train $13,017; kl 0.0046 clipped 0.05 entropy 3.54; 0.17+22.11+4.28 s
+  round 89: train $12,975; kl 0.0049 clipped 0.05 entropy 3.52; 0.17+22.14+4.12 s
+  round 90: train $13,046, validation $12,412.70; kl 0.0046 clipped 0.05 entropy 3.50; 0.17+22.33+1.74 s
+  round 91: train $12,911; kl 0.0045 clipped 0.05 entropy 3.52; 0.18+21.92+1.8 s
+  round 92: train $12,913; kl 0.0044 clipped 0.05 entropy 3.49; 0.19+22.12+5.93 s
+  round 93: train $13,093; kl 0.0047 clipped 0.05 entropy 3.49; 0.18+22.2+1.92 s
+  round 94: train $13,044; kl 0.0050 clipped 0.05 entropy 3.49; 0.17+22.27+5.21 s
+  round 95: train $13,043; kl 0.0048 clipped 0.05 entropy 3.49; 0.35+22.52+2.16 s
+  round 96: train $13,052; kl 0.0045 clipped 0.05 entropy 3.49; 0.17+22.13+6.84 s
+  round 97: train $13,024; kl 0.0047 clipped 0.05 entropy 3.47; 0.17+22.44+2.09 s
+  round 98: train $12,918; kl 0.0046 clipped 0.05 entropy 3.46; 0.17+22.11+4.37 s
+  round 99: train $13,092; kl 0.0048 clipped 0.05 entropy 3.45; 0.17+22.6+6.62 s
+  round 100: train $12,965, validation $12,424.44; kl 0.0047 clipped 0.05 entropy 3.44; 0.17+22.33+4.3 s
+  round 101: train $12,937; kl 0.0047 clipped 0.05 entropy 3.43; 0.17+22.06+1.77 s
+  round 102: train $13,053; kl 0.0047 clipped 0.05 entropy 3.43; 0.17+22.19+4.88 s
+  round 103: train $13,010; kl 0.0044 clipped 0.05 entropy 3.42; 0.17+22.18+4.9 s
+  round 104: train $13,069; kl 0.0044 clipped 0.05 entropy 3.41; 0.17+22.43+1.69 s
+  round 105: train $12,994; kl 0.0047 clipped 0.05 entropy 3.42; 0.17+22.13+1.69 s
+  round 106: train $13,008; kl 0.0045 clipped 0.05 entropy 3.39; 0.17+22.38+4.29 s
+  round 107: train $12,938; kl 0.0045 clipped 0.05 entropy 3.38; 0.17+22.35+4.56 s
+  round 108: train $13,016; kl 0.0047 clipped 0.05 entropy 3.38; 0.17+22.82+2.16 s
+  round 109: train $13,128; kl 0.0048 clipped 0.05 entropy 3.36; 0.17+22.38+4.68 s
+  round 110: train $12,892, validation $12,388.27; kl 0.0043 clipped 0.05 entropy 3.36; 0.17+22.13+2.12 s
+  round 111: train $13,094; kl 0.0046 clipped 0.05 entropy 3.36; 0.17+22.03+4.62 s
+  round 112: train $13,082; kl 0.0047 clipped 0.05 entropy 3.34; 0.17+22.19+4.8 s
+  round 113: train $13,112; kl 0.0051 clipped 0.05 entropy 3.33; 0.38+22.59+6.72 s
+  round 114: train $13,097; kl 0.0045 clipped 0.05 entropy 3.32; 0.17+22.3+5.34 s
+  round 115: train $13,150; kl 0.0047 clipped 0.05 entropy 3.32; 0.17+22.25+1.78 s
+  round 116: train $13,094; kl 0.0045 clipped 0.05 entropy 3.31; 0.17+22.09+1.77 s
+  round 117: train $13,084; kl 0.0046 clipped 0.05 entropy 3.30; 0.17+22.19+1.81 s
+  round 118: train $13,078; kl 0.0044 clipped 0.05 entropy 3.29; 0.17+22.22+1.72 s
+  round 119: train $13,101; kl 0.0047 clipped 0.05 entropy 3.29; 0.17+22.16+1.71 s
+  round 120: train $12,893, validation $12,447.81; kl 0.0048 clipped 0.05 entropy 3.29; 0.17+22.28+1.78 s
+  round 121: train $12,958; kl 0.0046 clipped 0.05 entropy 3.28; 0.17+22.09+4.47 s
+  round 122: train $12,941; kl 0.0046 clipped 0.05 entropy 3.26; 0.18+22.76+2.24 s
+  round 123: train $13,028; kl 0.0047 clipped 0.04 entropy 3.27; 0.17+22.62+2.13 s
+  round 124: train $12,980; kl 0.0047 clipped 0.05 entropy 3.26; 0.17+22.21+2.11 s
+  round 125: train $13,108; kl 0.0043 clipped 0.05 entropy 3.25; 0.4+22.31+4.75 s
+  round 126: train $13,039; kl 0.0045 clipped 0.05 entropy 3.24; 0.17+22.37+2.13 s
+  round 127: train $12,971; kl 0.0047 clipped 0.05 entropy 3.25; 0.17+22.54+2.01 s
+  round 128: train $13,166; kl 0.0049 clipped 0.05 entropy 3.24; 0.18+22.43+1.76 s
+  round 129: train $13,028; kl 0.0050 clipped 0.05 entropy 3.25; 0.17+22.13+1.75 s
+  round 130: train $12,950, validation $12,420.72; kl 0.0046 clipped 0.05 entropy 3.21; 0.17+22.2+1.81 s
+  round 131: train $13,093; kl 0.0044 clipped 0.05 entropy 3.20; 0.17+21.97+4.7 s
+  round 132: train $13,100; kl 0.0048 clipped 0.05 entropy 3.20; 0.17+22.38+4.81 s
+  round 133: train $13,204; kl 0.0045 clipped 0.05 entropy 3.19; 0.17+22.28+1.78 s
+  round 134: train $13,077; kl 0.0045 clipped 0.05 entropy 3.20; 0.17+22.28+1.82 s
+  round 135: train $12,889; kl 0.0047 clipped 0.05 entropy 3.18; 0.17+22.2+5.74 s
+  round 136: train $13,208; kl 0.0041 clipped 0.05 entropy 3.16; 0.18+22.41+1.78 s
+  round 137: train $13,117; kl 0.0042 clipped 0.05 entropy 3.15; 0.42+22.16+1.78 s
+  round 138: train $12,957; kl 0.0044 clipped 0.05 entropy 3.17; 0.16+22.22+1.75 s
+  round 139: train $13,014; kl 0.0048 clipped 0.05 entropy 3.17; 0.17+22.2+4.4 s
+  round 140: train $13,095, validation $12,362.83; kl 0.0047 clipped 0.05 entropy 3.17; 0.17+22.21+4.42 s
+  round 141: train $13,182; kl 0.0048 clipped 0.05 entropy 3.13; 0.17+22.14+5.11 s
+  round 142: train $13,023; kl 0.0045 clipped 0.05 entropy 3.11; 0.17+22.27+1.71 s
+  round 143: train $13,156; kl 0.0044 clipped 0.05 entropy 3.10; 0.17+22.14+4.21 s
+  round 144: train $13,099; kl 0.0045 clipped 0.05 entropy 3.09; 0.18+22.21+1.64 s
+  round 145: train $12,994; kl 0.0048 clipped 0.05 entropy 3.08; 0.17+22.18+1.69 s
+  round 146: train $13,081; kl 0.0047 clipped 0.05 entropy 3.06; 0.18+22.28+1.74 s
+  round 147: train $13,089; kl 0.0043 clipped 0.05 entropy 3.06; 0.17+22.33+1.71 s
+  round 148: train $12,955; kl 0.0045 clipped 0.05 entropy 3.04; 0.17+22.31+1.67 s
+  round 149: train $13,043; kl 0.0044 clipped 0.05 entropy 3.04; 0.17+22.3+1.71 s
+  round 150: train $12,967, validation $12,417.66; kl 0.0044 clipped 0.05 entropy 3.04; 0.43+22.39+1.93 s
+  round 151: train $12,917; kl 0.0048 clipped 0.05 entropy 3.03; 0.18+22.45+6.46 s
+  round 152: train $13,065; kl 0.0045 clipped 0.05 entropy 3.02; 0.17+22.78+2.2 s
+  round 153: train $12,899; kl 0.0045 clipped 0.05 entropy 3.00; 0.17+22.29+2.39 s
+  round 154: train $13,211; kl 0.0047 clipped 0.05 entropy 3.00; 0.17+22.3+2.12 s
+  round 155: train $13,247; kl 0.0045 clipped 0.05 entropy 3.01; 0.17+22.2+1.99 s
+  round 156: train $12,847; kl 0.0043 clipped 0.05 entropy 3.01; 0.17+22.51+5.67 s
+  round 157: train $13,098; kl 0.0046 clipped 0.05 entropy 2.99; 0.17+22.38+4.55 s
+  round 158: train $13,173; kl 0.0045 clipped 0.05 entropy 2.98; 0.18+22.14+1.76 s
+  round 159: train $13,073; kl 0.0046 clipped 0.05 entropy 2.98; 0.17+22.18+4.65 s
+  round 160: train $13,107, validation $12,451.35; kl 0.0043 clipped 0.05 entropy 2.97; 0.18+22.49+1.77 s
+  round 161: train $13,025; kl 0.0045 clipped 0.05 entropy 2.96; 0.17+22.25+1.7 s
+  round 162: train $13,036; kl 0.0044 clipped 0.05 entropy 2.94; 0.17+22.37+1.78 s
+  round 163: train $13,068; kl 0.0047 clipped 0.05 entropy 2.94; 0.48+22.32+5.25 s
+  round 164: train $12,981; kl 0.0045 clipped 0.05 entropy 2.92; 0.17+22.37+1.85 s
+  round 165: train $13,047; kl 0.0047 clipped 0.05 entropy 2.92; 0.18+22.33+5.62 s
+  round 166: train $13,101; kl 0.0045 clipped 0.05 entropy 2.91; 0.17+22.43+2.01 s
+  round 167: train $13,103; kl 0.0047 clipped 0.05 entropy 2.91; 0.18+21.8+2.05 s
+  round 168: train $13,091; kl 0.0046 clipped 0.05 entropy 2.90; 0.18+22.05+2.08 s
+  round 169: train $13,064; kl 0.0044 clipped 0.05 entropy 2.88; 0.17+21.88+2.02 s
+  round 170: train $13,057, validation $12,445.66; kl 0.0048 clipped 0.05 entropy 2.87; 0.17+21.76+5.13 s
+  round 171: train $13,060; kl 0.0047 clipped 0.05 entropy 2.88; 0.18+21.89+1.69 s
+  round 172: train $13,157; kl 0.0045 clipped 0.05 entropy 2.87; 0.18+21.84+4.3 s
+  round 173: train $13,096; kl 0.0048 clipped 0.05 entropy 2.87; 0.18+21.81+4.47 s
+  round 174: train $13,157; kl 0.0046 clipped 0.05 entropy 2.85; 0.17+22.02+1.77 s
+  round 175: train $13,174; kl 0.0049 clipped 0.05 entropy 2.84; 0.17+22.24+1.68 s
+  round 176: train $13,084; kl 0.0047 clipped 0.05 entropy 2.82; 0.17+22.15+4.18 s
+  round 177: train $13,043; kl 0.0046 clipped 0.05 entropy 2.80; 0.17+21.77+4.73 s
+  round 178: train $13,221; kl 0.0045 clipped 0.05 entropy 2.80; 0.17+21.89+4.66 s
+  round 179: train $13,007; kl 0.0044 clipped 0.05 entropy 2.80; 0.17+21.74+1.99 s
+  round 180: train $13,143, validation $12,441.54; kl 0.0043 clipped 0.04 entropy 2.79; 0.17+21.88+1.9 s
+  round 181: train $13,083; kl 0.0045 clipped 0.05 entropy 2.79; 0.17+21.65+5.11 s
+  round 182: train $13,106; kl 0.0046 clipped 0.05 entropy 2.77; 0.17+21.88+5.55 s
+  round 183: train $13,003; kl 0.0041 clipped 0.05 entropy 2.78; 0.17+21.94+2.12 s
+  round 184: train $13,029; kl 0.0044 clipped 0.05 entropy 2.78; 0.17+21.82+5.08 s
+  round 185: train $13,153; kl 0.0047 clipped 0.05 entropy 2.76; 0.17+22.0+1.72 s
+  round 186: train $13,076; kl 0.0044 clipped 0.05 entropy 2.75; 0.18+21.81+1.94 s
+  round 187: train $13,112; kl 0.0046 clipped 0.05 entropy 2.73; 0.17+21.79+1.96 s
+  round 188: train $13,088; kl 0.0049 clipped 0.05 entropy 2.73; 0.49+21.88+5.58 s
+  round 189: train $13,061; kl 0.0046 clipped 0.05 entropy 2.72; 0.17+22.03+2.17 s
+  round 190: train $13,099, validation $12,463.50; kl 0.0049 clipped 0.05 entropy 2.70; 0.17+22.04+4.25 s
+  round 191: train $13,142; kl 0.0047 clipped 0.05 entropy 2.69; 0.17+21.81+1.8 s
+  round 192: train $13,077; kl 0.0042 clipped 0.04 entropy 2.67; 0.17+21.87+1.8 s
+  round 193: train $13,060; kl 0.0047 clipped 0.05 entropy 2.67; 0.17+21.79+5.28 s
+  round 194: train $12,909; kl 0.0045 clipped 0.05 entropy 2.68; 0.17+21.9+2.14 s
+  round 195: train $13,167; kl 0.0045 clipped 0.05 entropy 2.67; 0.18+21.89+4.73 s
+  round 196: train $13,071; kl 0.0049 clipped 0.05 entropy 2.68; 0.17+21.81+2.24 s
+  round 197: train $12,997; kl 0.0046 clipped 0.05 entropy 2.67; 0.18+21.74+2.04 s
+  round 198: train $13,137; kl 0.0044 clipped 0.05 entropy 2.65; 0.17+21.86+4.82 s
+  round 199: train $13,072; kl 0.0043 clipped 0.05 entropy 2.63; 0.17+22.01+1.72 s
+  round 200: train $12,989, validation $12,453.45; kl 0.0046 clipped 0.05 entropy 2.63; 0.17+21.96+2.0 s
+  round 201: train $12,954; kl 0.0045 clipped 0.05 entropy 2.62; 0.52+21.57+4.46 s
+  round 202: train $12,968; kl 0.0046 clipped 0.05 entropy 2.63; 0.17+21.84+1.95 s
+  round 203: train $13,070; kl 0.0044 clipped 0.05 entropy 2.62; 0.17+21.84+1.8 s
+  round 204: train $13,011; kl 0.0045 clipped 0.05 entropy 2.60; 0.18+21.89+1.79 s
+  round 205: train $13,079; kl 0.0046 clipped 0.05 entropy 2.61; 0.19+21.9+1.83 s
+  round 206: train $13,028; kl 0.0041 clipped 0.04 entropy 2.60; 0.18+21.74+1.59 s
+  round 207: train $13,075; kl 0.0046 clipped 0.05 entropy 2.59; 0.19+21.77+5.32 s
+  round 208: train $13,086; kl 0.0047 clipped 0.05 entropy 2.57; 0.17+21.87+1.79 s
+  round 209: train $12,949; kl 0.0047 clipped 0.05 entropy 2.59; 0.17+21.85+5.09 s
+  round 210: train $13,030, validation $12,453.49; kl 0.0046 clipped 0.05 entropy 2.59; 0.17+21.88+2.31 s
+  round 211: train $13,223; kl 0.0045 clipped 0.05 entropy 2.60; 0.18+21.63+4.6 s
+  round 212: train $13,150; kl 0.0047 clipped 0.05 entropy 2.57; 0.17+21.83+2.11 s
+  round 213: train $13,061; kl 0.0048 clipped 0.05 entropy 2.56; 0.17+21.78+2.1 s
+  round 214: train $13,053; kl 0.0047 clipped 0.04 entropy 2.54; 0.18+21.91+1.94 s
+  round 215: train $13,119; kl 0.0047 clipped 0.05 entropy 2.54; 0.17+21.81+4.54 s
+  round 216: train $13,177; kl 0.0044 clipped 0.05 entropy 2.52; 0.5+21.79+1.9 s
+  round 217: train $13,119; kl 0.0047 clipped 0.05 entropy 2.54; 0.18+21.82+4.66 s
+  round 218: train $13,172; kl 0.0046 clipped 0.05 entropy 2.54; 0.17+21.89+1.8 s
+  round 219: train $13,236; kl 0.0048 clipped 0.05 entropy 2.52; 0.17+22.02+1.77 s
+  round 220: train $13,041, validation $12,462.34; kl 0.0045 clipped 0.05 entropy 2.51; 0.18+21.95+1.84 s
+  round 221: train $13,092; kl 0.0044 clipped 0.05 entropy 2.52; 0.19+21.67+1.84 s
+  round 222: train $12,991; kl 0.0047 clipped 0.05 entropy 2.50; 0.18+22.04+1.83 s
+  round 223: train $13,105; kl 0.0048 clipped 0.05 entropy 2.48; 0.17+21.83+2.06 s
+  round 224: train $13,243; kl 0.0044 clipped 0.05 entropy 2.48; 0.18+21.91+4.58 s
+  round 225: train $13,097; kl 0.0044 clipped 0.05 entropy 2.49; 0.17+21.74+4.87 s
+  round 226: train $13,176; kl 0.0043 clipped 0.05 entropy 2.48; 0.17+21.77+2.08 s
+  round 227: train $12,964; kl 0.0045 clipped 0.05 entropy 2.49; 0.17+21.82+2.13 s
+  round 228: train $13,006; kl 0.0043 clipped 0.05 entropy 2.47; 0.18+21.91+1.83 s
+  round 229: train $13,316; kl 0.0046 clipped 0.05 entropy 2.46; 0.19+21.91+4.89 s
+  round 230: train $13,022, validation $12,441.89; kl 0.0044 clipped 0.05 entropy 2.46; 0.17+21.79+1.82 s
+  round 231: train $13,192; kl 0.0043 clipped 0.05 entropy 2.45; 0.17+21.64+1.92 s
+  round 232: train $13,182; kl 0.0047 clipped 0.05 entropy 2.44; 0.17+22.11+1.84 s
+  round 233: train $13,138; kl 0.0043 clipped 0.05 entropy 2.43; 0.19+21.74+1.77 s
+  round 234: train $13,232; kl 0.0045 clipped 0.05 entropy 2.43; 0.18+21.9+1.76 s
+  round 235: train $13,073; kl 0.0042 clipped 0.05 entropy 2.42; 0.17+21.82+1.75 s
+  round 236: train $13,000; kl 0.0042 clipped 0.05 entropy 2.43; 0.17+21.85+1.76 s
+  round 237: train $13,313; kl 0.0044 clipped 0.05 entropy 2.41; 0.17+21.81+1.68 s
+  round 238: train $13,207; kl 0.0043 clipped 0.05 entropy 2.41; 0.18+21.73+4.82 s
+  round 239: train $13,169; kl 0.0049 clipped 0.05 entropy 2.40; 0.17+22.08+2.21 s
+  round 240: train $13,070, validation $12,472.67; kl 0.0045 clipped 0.05 entropy 2.40; 0.17+21.8+2.03 s
+  round 241: train $13,306; kl 0.0044 clipped 0.05 entropy 2.40; 0.17+21.62+4.74 s
+  round 242: train $13,146; kl 0.0043 clipped 0.04 entropy 2.39; 0.17+21.7+2.09 s
+  round 243: train $13,070; kl 0.0044 clipped 0.05 entropy 2.41; 0.17+21.83+4.55 s
+  round 244: train $12,986; kl 0.0047 clipped 0.05 entropy 2.39; 0.17+21.99+4.48 s
+  round 245: train $12,973; kl 0.0048 clipped 0.05 entropy 2.39; 0.17+21.72+4.66 s
+  round 246: train $13,253; kl 0.0047 clipped 0.05 entropy 2.39; 0.17+21.86+4.91 s
+  round 247: train $12,994; kl 0.0044 clipped 0.05 entropy 2.39; 0.54+22.0+1.84 s
+  round 248: train $13,010; kl 0.0048 clipped 0.05 entropy 2.39; 0.17+21.94+1.74 s
+  round 249: train $13,094; kl 0.0047 clipped 0.05 entropy 2.38; 0.17+22.02+5.05 s
+  round 250: train $12,978, validation $12,473.18; kl 0.0045 clipped 0.05 entropy 2.37; 0.17+21.79+1.91 s
+  round 251: train $13,116; kl 0.0041 clipped 0.05 entropy 2.36; 0.17+21.7+5.72 s
+  round 252: train $13,196; kl 0.0042 clipped 0.04 entropy 2.38; 0.17+21.86+4.59 s
+  round 253: train $13,017; kl 0.0043 clipped 0.05 entropy 2.37; 0.17+21.88+5.09 s
+  round 254: train $13,184; kl 0.0044 clipped 0.05 entropy 2.36; 0.17+21.89+2.12 s
+  round 255: train $13,005; kl 0.0045 clipped 0.05 entropy 2.36; 0.17+21.79+2.03 s
+  round 256: train $13,029; kl 0.0044 clipped 0.05 entropy 2.36; 0.17+21.81+2.06 s
+  round 257: train $13,042; kl 0.0042 clipped 0.05 entropy 2.36; 0.18+21.8+2.05 s
+  round 258: train $13,186; kl 0.0044 clipped 0.05 entropy 2.35; 0.17+21.94+1.73 s
+  round 259: train $13,177; kl 0.0046 clipped 0.05 entropy 2.36; 0.17+21.82+4.46 s
+  round 260: train $13,075, validation $12,446.92; kl 0.0045 clipped 0.05 entropy 2.34; 0.19+21.7+1.98 s
+  round 261: train $13,230; kl 0.0047 clipped 0.05 entropy 2.33; 0.18+21.69+1.82 s
+  round 262: train $13,143; kl 0.0042 clipped 0.05 entropy 2.32; 0.18+21.77+1.78 s
+  round 263: train $13,005; kl 0.0041 clipped 0.05 entropy 2.33; 0.17+22.37+4.39 s
+  round 264: train $13,239; kl 0.0042 clipped 0.05 entropy 2.32; 0.17+21.79+1.75 s
+  round 265: train $13,170; kl 0.0044 clipped 0.05 entropy 2.31; 0.18+21.8+1.75 s
+  round 266: train $13,051; kl 0.0044 clipped 0.05 entropy 2.31; 0.17+21.87+5.83 s
+  round 267: train $13,009; kl 0.0043 clipped 0.05 entropy 2.29; 0.17+21.92+1.92 s
+  round 268: train $13,078; kl 0.0046 clipped 0.05 entropy 2.30; 0.18+21.85+4.67 s
+  round 269: train $12,952; kl 0.0045 clipped 0.05 entropy 2.30; 0.17+21.81+5.02 s
+  round 270: train $13,076, validation $12,469.03; kl 0.0046 clipped 0.05 entropy 2.29; 0.17+21.76+4.83 s
+  round 271: train $13,035; kl 0.0046 clipped 0.05 entropy 2.29; 0.2+21.63+2.12 s
+  round 272: train $12,951; kl 0.0045 clipped 0.05 entropy 2.28; 0.18+21.82+1.96 s
+  round 273: train $13,047; kl 0.0042 clipped 0.05 entropy 2.28; 0.17+21.91+5.54 s
+  round 274: train $13,232; kl 0.0043 clipped 0.05 entropy 2.26; 0.17+21.83+1.82 s
+  round 275: train $13,043; kl 0.0044 clipped 0.05 entropy 2.26; 0.17+21.82+1.86 s
+  round 276: train $13,118; kl 0.0041 clipped 0.04 entropy 2.26; 0.18+21.75+4.51 s
+  round 277: train $12,985; kl 0.0046 clipped 0.05 entropy 2.25; 0.17+21.93+1.83 s
+  round 278: train $13,104; kl 0.0045 clipped 0.05 entropy 2.25; 0.18+21.91+1.72 s
+  round 279: train $13,100; kl 0.0045 clipped 0.05 entropy 2.25; 0.61+21.73+1.76 s
+  round 280: train $13,119, validation $12,451.30; kl 0.0048 clipped 0.05 entropy 2.24; 0.17+21.79+1.83 s
+  round 281: train $13,098; kl 0.0045 clipped 0.05 entropy 2.24; 0.18+21.62+4.56 s
+  round 282: train $13,121; kl 0.0045 clipped 0.05 entropy 2.23; 0.17+22.02+2.05 s
+  round 283: train $13,126; kl 0.0044 clipped 0.05 entropy 2.23; 0.18+21.84+4.74 s
+  round 284: train $13,186; kl 0.0043 clipped 0.05 entropy 2.22; 0.17+21.8+2.05 s
+  round 285: train $13,160; kl 0.0045 clipped 0.05 entropy 2.22; 0.17+21.82+5.05 s
+  round 286: train $13,115; kl 0.0047 clipped 0.04 entropy 2.22; 0.17+21.61+2.29 s
+  round 287: train $13,090; kl 0.0043 clipped 0.05 entropy 2.22; 0.17+22.09+4.51 s
+  round 288: train $12,968; kl 0.0045 clipped 0.05 entropy 2.22; 0.17+22.02+1.93 s
+  round 289: train $13,090; kl 0.0045 clipped 0.05 entropy 2.22; 0.18+21.73+4.47 s
+  round 290: train $13,065, validation $12,465.37; kl 0.0044 clipped 0.05 entropy 2.21; 0.17+21.78+5.41 s
+  round 291: train $13,085; kl 0.0045 clipped 0.04 entropy 2.20; 0.17+21.62+4.33 s
+  round 292: train $13,099; kl 0.0047 clipped 0.05 entropy 2.22; 0.17+22.19+1.9 s
+  round 293: train $13,136; kl 0.0045 clipped 0.05 entropy 2.21; 0.17+21.88+1.74 s
+  round 294: train $13,047; kl 0.0044 clipped 0.04 entropy 2.19; 0.17+21.72+1.83 s
+  round 295: train $13,134; kl 0.0045 clipped 0.05 entropy 2.18; 0.62+21.78+1.87 s
+  round 296: train $13,101; kl 0.0044 clipped 0.04 entropy 2.18; 0.17+21.83+1.86 s
+  round 297: train $13,096; kl 0.0044 clipped 0.05 entropy 2.18; 0.19+21.9+1.88 s
+  round 298: train $13,243; kl 0.0044 clipped 0.05 entropy 2.18; 0.17+21.84+6.2 s
+  round 299: train $13,125; kl 0.0047 clipped 0.05 entropy 2.18; 0.17+21.98+2.52 s
+  round 300: train $13,143, validation $12,479.25; kl 0.0044 clipped 0.05 entropy 2.17; 0.17+21.8+2.02 s
+  round 301: train $13,190; kl 0.0045 clipped 0.05 entropy 2.16; 0.17+21.68+2.01 s
+  round 302: train $12,969; kl 0.0042 clipped 0.05 entropy 2.17; 0.18+22.08+5.27 s
+  round 303: train $13,146; kl 0.0042 clipped 0.05 entropy 2.16; 0.17+21.79+4.76 s
+  round 304: train $13,116; kl 0.0047 clipped 0.05 entropy 2.16; 0.18+21.88+1.92 s
+  round 305: train $12,919; kl 0.0045 clipped 0.05 entropy 2.16; 0.18+21.74+1.87 s
+  round 306: train $13,096; kl 0.0046 clipped 0.05 entropy 2.15; 0.17+21.79+1.76 s
+  round 307: train $13,078; kl 0.0042 clipped 0.04 entropy 2.15; 0.17+21.98+1.9 s
+  round 308: train $13,105; kl 0.0042 clipped 0.05 entropy 2.15; 0.18+21.72+1.7 s
+  round 309: train $13,064; kl 0.0045 clipped 0.05 entropy 2.15; 0.19+21.81+1.71 s
+  round 310: train $13,025, validation $12,481.28; kl 0.0048 clipped 0.05 entropy 2.16; 0.17+21.85+1.86 s
+  round 311: train $13,005; kl 0.0048 clipped 0.05 entropy 2.15; 0.18+21.74+5.21 s
+  round 312: train $13,107; kl 0.0045 clipped 0.05 entropy 2.14; 0.17+21.91+4.69 s
+  round 313: train $13,099; kl 0.0045 clipped 0.05 entropy 2.14; 0.17+22.28+2.01 s
+  round 314: train $13,142; kl 0.0047 clipped 0.05 entropy 2.16; 0.17+21.87+5.22 s
+  round 315: train $13,173; kl 0.0047 clipped 0.05 entropy 2.16; 0.17+21.78+2.16 s
+  round 316: train $13,022; kl 0.0047 clipped 0.05 entropy 2.16; 0.17+21.88+1.85 s
+  round 317: train $13,073; kl 0.0047 clipped 0.05 entropy 2.16; 0.21+21.96+1.93 s
+  round 318: train $13,071; kl 0.0042 clipped 0.05 entropy 2.16; 0.17+21.73+1.96 s
+  round 319: train $13,040; kl 0.0048 clipped 0.05 entropy 2.16; 0.18+21.86+5.17 s
+  round 320: train $13,142, validation $12,470.79; kl 0.0041 clipped 0.05 entropy 2.15; 0.17+21.74+1.79 s
+  round 321: train $12,996; kl 0.0045 clipped 0.05 entropy 2.16; 0.17+21.78+1.79 s
+  round 322: train $12,916; kl 0.0045 clipped 0.05 entropy 2.16; 0.17+22.0+4.63 s
+  round 323: train $13,127; kl 0.0047 clipped 0.05 entropy 2.16; 0.17+21.26+6.89 s
+  round 324: train $13,045; kl 0.0042 clipped 0.05 entropy 2.16; 0.17+21.3+1.71 s
+  round 325: train $13,149; kl 0.0045 clipped 0.05 entropy 2.17; 0.17+21.06+1.7 s
+  round 326: train $13,153; kl 0.0044 clipped 0.05 entropy 2.16; 0.18+21.08+4.67 s
+  round 327: train $13,098; kl 0.0045 clipped 0.05 entropy 2.15; 0.18+21.12+1.88 s
+  round 328: train $13,245; kl 0.0043 clipped 0.05 entropy 2.15; 0.16+21.13+2.35 s
+  round 329: train $13,097; kl 0.0044 clipped 0.05 entropy 2.15; 0.17+21.08+6.08 s
+  round 330: train $13,121, validation $12,463.98; kl 0.0047 clipped 0.05 entropy 2.15; 0.18+21.16+4.56 s
+  round 331: train $13,162; kl 0.0043 clipped 0.05 entropy 2.16; 0.17+21.15+7.08 s
+  round 332: train $12,943; kl 0.0043 clipped 0.05 entropy 2.15; 0.17+21.27+1.84 s
+  round 333: train $13,009; kl 0.0045 clipped 0.05 entropy 2.15; 0.17+21.03+2.04 s
+  round 334: train $13,013; kl 0.0047 clipped 0.05 entropy 2.14; 0.17+21.16+5.49 s
+  round 335: train $13,162; kl 0.0044 clipped 0.05 entropy 2.14; 0.17+21.23+5.56 s
+  round 336: train $13,123; kl 0.0047 clipped 0.05 entropy 2.14; 0.18+21.25+1.86 s
+  round 337: train $13,027; kl 0.0045 clipped 0.05 entropy 2.14; 0.18+21.04+6.2 s
+  round 338: train $13,075; kl 0.0045 clipped 0.05 entropy 2.15; 0.17+21.38+1.72 s
+  round 339: train $13,078; kl 0.0043 clipped 0.05 entropy 2.15; 0.17+21.09+1.95 s
+  round 340: train $13,019, validation $12,477.49; kl 0.0044 clipped 0.05 entropy 2.15; 0.17+21.03+1.79 s
+  round 341: train $13,009; kl 0.0045 clipped 0.05 entropy 2.14; 0.17+21.01+1.88 s
+  round 342: train $13,306; kl 0.0045 clipped 0.05 entropy 2.11; 0.18+21.06+2.01 s
+  round 343: train $13,106; kl 0.0046 clipped 0.05 entropy 2.13; 0.17+21.06+2.07 s
+  round 344: train $12,970; kl 0.0046 clipped 0.05 entropy 2.11; 0.17+21.16+7.08 s
+  round 345: train $12,955; kl 0.0044 clipped 0.05 entropy 2.10; 0.17+21.33+2.27 s
+  round 346: train $13,075; kl 0.0046 clipped 0.05 entropy 2.09; 0.18+21.21+6.92 s
+  round 347: train $13,033; kl 0.0043 clipped 0.05 entropy 2.09; 0.17+21.29+1.91 s
+  round 348: train $13,156; kl 0.0049 clipped 0.05 entropy 2.10; 0.17+21.01+6.43 s
+  round 349: train $13,123; kl 0.0050 clipped 0.05 entropy 2.10; 0.17+21.18+7.3 s
+  round 350: train $13,084, validation $12,470.03; kl 0.0044 clipped 0.05 entropy 2.10; 0.64+21.41+1.87 s
+  round 351: train $13,216; kl 0.0045 clipped 0.05 entropy 2.10; 0.18+21.12+1.84 s
+  round 352: train $13,239; kl 0.0045 clipped 0.05 entropy 2.10; 0.17+21.02+1.76 s
+  round 353: train $13,178; kl 0.0045 clipped 0.05 entropy 2.10; 0.18+21.09+1.82 s
+  round 354: train $13,247; kl 0.0046 clipped 0.05 entropy 2.10; 0.17+21.1+1.82 s
+  round 355: train $13,098; kl 0.0048 clipped 0.05 entropy 2.09; 0.18+21.08+2.16 s
+  round 356: train $13,036; kl 0.0047 clipped 0.05 entropy 2.09; 0.18+21.06+4.79 s
+  round 357: train $13,072; kl 0.0047 clipped 0.05 entropy 2.09; 0.17+20.97+6.1 s
+  round 358: train $12,986; kl 0.0047 clipped 0.05 entropy 2.09; 0.17+21.16+2.21 s
+  round 359: train $13,041; kl 0.0045 clipped 0.05 entropy 2.09; 0.17+21.14+2.3 s
+  round 360: train $13,135, validation $12,467.29; kl 0.0048 clipped 0.05 entropy 2.09; 0.18+21.06+7.41 s
+  round 361: train $13,166; kl 0.0047 clipped 0.05 entropy 2.09; 0.17+21.05+2.01 s
+  round 362: train $13,119; kl 0.0049 clipped 0.05 entropy 2.09; 0.17+21.06+2.05 s
+  round 363: train $13,073; kl 0.0047 clipped 0.05 entropy 2.08; 0.18+21.09+5.56 s
+  round 364: train $13,121; kl 0.0045 clipped 0.05 entropy 2.07; 0.19+21.3+1.96 s
+  round 365: train $13,126; kl 0.0047 clipped 0.05 entropy 2.08; 0.17+21.08+6.2 s
+  round 366: train $13,211; kl 0.0043 clipped 0.05 entropy 2.09; 0.17+21.39+1.95 s
+  round 367: train $13,017; kl 0.0045 clipped 0.05 entropy 2.08; 0.18+21.29+1.92 s
+  round 368: train $13,193; kl 0.0046 clipped 0.05 entropy 2.07; 0.18+21.3+1.89 s
+  round 369: train $13,178; kl 0.0046 clipped 0.05 entropy 2.07; 0.18+21.09+6.47 s
+  round 370: train $13,294, validation $12,476.15; kl 0.0046 clipped 0.05 entropy 2.06; 0.69+21.41+5.95 s
+  round 371: train $13,068; kl 0.0046 clipped 0.05 entropy 2.07; 0.17+20.98+6.68 s
+  round 372: train $13,169; kl 0.0046 clipped 0.05 entropy 2.07; 0.17+21.32+2.6 s
+  round 373: train $13,064; kl 0.0048 clipped 0.05 entropy 2.07; 0.19+21.14+2.26 s
+  round 374: train $13,095; kl 0.0046 clipped 0.05 entropy 2.06; 0.18+21.3+6.06 s
+  round 375: train $13,081; kl 0.0044 clipped 0.05 entropy 2.06; 0.17+21.46+2.26 s
+  round 376: train $13,088; kl 0.0046 clipped 0.05 entropy 2.04; 0.18+21.06+4.78 s
+  round 377: train $13,018; kl 0.0048 clipped 0.05 entropy 2.04; 0.18+21.23+2.09 s
+  round 378: train $13,032; kl 0.0046 clipped 0.05 entropy 2.03; 0.18+21.11+6.08 s
+  round 379: train $13,150; kl 0.0046 clipped 0.05 entropy 2.04; 0.17+21.21+6.49 s
+  round 380: train $13,164, validation $12,460.88; kl 0.0048 clipped 0.05 entropy 2.03; 0.17+21.43+5.31 s
+  round 381: train $13,231; kl 0.0047 clipped 0.05 entropy 2.03; 0.17+20.96+5.36 s
+  round 382: train $13,104; kl 0.0045 clipped 0.05 entropy 2.03; 0.22+21.36+1.94 s
+  round 383: train $13,063; kl 0.0047 clipped 0.05 entropy 2.05; 0.18+21.02+2.03 s
+  round 384: train $13,216; kl 0.0043 clipped 0.05 entropy 2.01; 0.17+21.17+2.28 s
+  round 385: train $13,222; kl 0.0045 clipped 0.04 entropy 2.02; 0.17+21.22+6.8 s
+  round 386: train $13,223; kl 0.0045 clipped 0.05 entropy 2.02; 0.18+21.36+6.95 s
+  round 387: train $13,054; kl 0.0044 clipped 0.05 entropy 2.03; 0.18+21.2+2.3 s
+  round 388: train $13,151; kl 0.0047 clipped 0.05 entropy 2.02; 0.69+21.13+2.3 s
+  round 389: train $13,043; kl 0.0049 clipped 0.05 entropy 2.03; 0.19+21.27+6.59 s
+  round 390: train $13,079, validation $12,475.96; kl 0.0046 clipped 0.05 entropy 2.03; 0.17+21.48+2.28 s
+  round 391: train $13,244; kl 0.0044 clipped 0.05 entropy 2.02; 0.18+20.9+2.1 s
+  round 392: train $13,170; kl 0.0044 clipped 0.05 entropy 2.03; 0.17+21.13+2.1 s
+  round 393: train $13,067; kl 0.0044 clipped 0.05 entropy 2.01; 0.18+21.0+1.94 s
+  round 394: train $13,092; kl 0.0045 clipped 0.05 entropy 2.01; 0.18+21.16+1.91 s
+  round 395: train $13,012; kl 0.0050 clipped 0.05 entropy 2.02; 0.19+21.19+2.01 s
+  round 396: train $13,121; kl 0.0048 clipped 0.05 entropy 2.02; 0.17+21.08+2.03 s
+  round 397: train $12,977; kl 0.0047 clipped 0.05 entropy 2.01; 0.17+21.31+5.64 s
+  round 398: train $13,192; kl 0.0044 clipped 0.05 entropy 2.01; 0.18+21.27+2.03 s
+  round 399: train $13,121; kl 0.0047 clipped 0.05 entropy 1.99; 0.17+21.16+2.16 s
+  round 400: train $13,096, validation $12,489.70; kl 0.0044 clipped 0.05 entropy 1.98; 0.17+21.13+5.49 s
+  round 401: train $13,105; kl 0.0044 clipped 0.05 entropy 2.00; 0.18+20.89+2.42 s
+  round 402: train $13,034; kl 0.0047 clipped 0.05 entropy 1.98; 0.17+21.09+2.71 s
+  round 403: train $13,135; kl 0.0046 clipped 0.05 entropy 1.98; 0.18+21.31+6.29 s
+  round 404: train $13,236; kl 0.0046 clipped 0.05 entropy 1.99; 0.18+21.37+2.19 s
+  round 405: train $13,038; kl 0.0044 clipped 0.05 entropy 2.00; 0.17+21.17+5.2 s
+  round 406: train $13,117; kl 0.0048 clipped 0.05 entropy 1.99; 0.18+21.16+6.96 s
+  round 407: train $13,307; kl 0.0044 clipped 0.05 entropy 2.00; 0.17+21.54+1.94 s
+  round 408: train $13,199; kl 0.0048 clipped 0.05 entropy 1.99; 0.18+21.12+2.02 s
+  round 409: train $13,017; kl 0.0047 clipped 0.05 entropy 2.00; 0.72+21.38+5.82 s
+  round 410: train $13,123, validation $12,472.48; kl 0.0046 clipped 0.05 entropy 1.98; 0.17+21.44+1.93 s
+  round 411: train $13,026; kl 0.0047 clipped 0.05 entropy 1.98; 0.18+20.93+2.16 s
+  round 412: train $13,256; kl 0.0049 clipped 0.05 entropy 1.98; 0.18+21.31+2.02 s
+  round 413: train $13,120; kl 0.0046 clipped 0.05 entropy 2.00; 0.18+21.13+1.99 s
+  round 414: train $13,096; kl 0.0049 clipped 0.05 entropy 1.98; 0.18+21.08+6.98 s
+  round 415: train $13,088; kl 0.0049 clipped 0.05 entropy 1.98; 0.17+21.27+5.75 s
+  round 416: train $13,168; kl 0.0048 clipped 0.05 entropy 1.97; 0.17+21.33+2.42 s
+  round 417: train $13,181; kl 0.0045 clipped 0.05 entropy 1.97; 0.18+21.08+2.63 s
+  round 418: train $13,094; kl 0.0048 clipped 0.05 entropy 1.97; 0.18+21.21+6.97 s
+  round 419: train $13,107; kl 0.0046 clipped 0.05 entropy 1.97; 0.18+21.31+2.33 s
+  round 420: train $13,191, validation $12,484.01; kl 0.0047 clipped 0.05 entropy 1.98; 0.18+21.08+6.59 s
+  round 421: train $13,058; kl 0.0045 clipped 0.05 entropy 1.97; 0.17+20.96+5.3 s
+  round 422: train $13,218; kl 0.0049 clipped 0.05 entropy 1.97; 0.17+21.29+1.94 s
+  round 423: train $13,111; kl 0.0048 clipped 0.05 entropy 1.95; 0.17+21.25+7.6 s
+  round 424: train $13,052; kl 0.0044 clipped 0.05 entropy 1.96; 0.18+21.46+1.92 s
+  round 425: train $13,148; kl 0.0046 clipped 0.05 entropy 1.95; 0.17+21.13+4.71 s
+  round 426: train $12,994; kl 0.0048 clipped 0.05 entropy 1.96; 0.18+21.35+6.36 s
+  round 427: train $13,063; kl 0.0047 clipped 0.05 entropy 1.95; 0.17+21.42+2.01 s
+  round 428: train $13,101; kl 0.0046 clipped 0.05 entropy 1.95; 0.17+21.16+2.18 s
+  round 429: train $13,176; kl 0.0048 clipped 0.05 entropy 1.97; 0.18+21.2+6.58 s
+  round 430: train $13,059, validation $12,489.46; kl 0.0049 clipped 0.05 entropy 1.95; 0.74+21.36+2.31 s
+  round 431: train $13,067; kl 0.0049 clipped 0.05 entropy 1.96; 0.17+20.99+2.61 s
+  round 432: train $13,100; kl 0.0046 clipped 0.05 entropy 1.95; 0.18+21.21+6.85 s
+  round 433: train $13,033; kl 0.0046 clipped 0.05 entropy 1.94; 0.17+21.54+2.12 s
+  round 434: train $13,068; kl 0.0045 clipped 0.05 entropy 1.93; 0.17+21.19+2.15 s
+  round 435: train $12,964; kl 0.0048 clipped 0.05 entropy 1.93; 0.17+20.99+2.06 s
+  round 436: train $13,093; kl 0.0048 clipped 0.05 entropy 1.93; 0.18+21.17+1.92 s
+  round 437: train $13,164; kl 0.0045 clipped 0.05 entropy 1.91; 0.19+21.05+2.09 s
+  round 438: train $13,130; kl 0.0047 clipped 0.05 entropy 1.91; 0.17+21.25+1.92 s
+  round 439: train $13,142; kl 0.0045 clipped 0.05 entropy 1.92; 0.18+21.2+1.96 s
+  round 440: train $13,197, validation $12,491.86; kl 0.0045 clipped 0.05 entropy 1.92; 0.18+21.12+2.02 s
+  round 441: train $13,099; kl 0.0047 clipped 0.05 entropy 1.91; 0.18+20.97+1.98 s
+  round 442: train $13,124; kl 0.0044 clipped 0.05 entropy 1.90; 0.18+21.05+2.07 s
+  round 443: train $13,095; kl 0.0046 clipped 0.05 entropy 1.90; 0.17+21.22+5.92 s
+  round 444: train $13,036; kl 0.0048 clipped 0.05 entropy 1.89; 0.19+21.56+6.61 s
+  round 445: train $13,134; kl 0.0047 clipped 0.05 entropy 1.91; 0.17+21.32+6.58 s
+  round 446: train $13,150; kl 0.0047 clipped 0.05 entropy 1.89; 0.18+21.65+2.74 s
+  round 447: train $13,080; kl 0.0045 clipped 0.05 entropy 1.89; 0.18+21.17+6.59 s
+  round 448: train $13,113; kl 0.0045 clipped 0.05 entropy 1.89; 0.17+21.55+2.16 s
+  round 449: train $13,199; kl 0.0049 clipped 0.05 entropy 1.90; 0.18+21.13+2.03 s
+  round 450: train $13,155, validation $12,495.48; kl 0.0047 clipped 0.05 entropy 1.89; 0.17+21.11+2.08 s
+  round 451: train $13,175; kl 0.0047 clipped 0.05 entropy 1.89; 0.18+20.98+2.02 s
+  round 452: train $13,202; kl 0.0045 clipped 0.05 entropy 1.89; 0.18+21.03+1.91 s
+  round 453: train $13,236; kl 0.0047 clipped 0.05 entropy 1.89; 0.19+21.3+1.88 s
+  round 454: train $12,999; kl 0.0051 clipped 0.05 entropy 1.90; 0.18+21.13+7.77 s
+  round 455: train $13,078; kl 0.0049 clipped 0.05 entropy 1.90; 0.17+21.4+5.07 s
+  round 456: train $13,091; kl 0.0047 clipped 0.05 entropy 1.89; 0.17+21.37+2.13 s
+  round 457: train $13,110; kl 0.0049 clipped 0.05 entropy 1.89; 0.17+21.21+6.6 s
+  round 458: train $13,203; kl 0.0047 clipped 0.05 entropy 1.90; 0.18+21.47+2.69 s
+  round 459: train $13,156; kl 0.0045 clipped 0.05 entropy 1.89; 0.18+21.2+6.23 s
+  round 460: train $13,164, validation $12,492.42; kl 0.0044 clipped 0.05 entropy 1.88; 0.18+21.37+5.03 s
+  round 461: train $13,128; kl 0.0047 clipped 0.05 entropy 1.88; 0.17+20.89+2.64 s
+  round 462: train $13,346; kl 0.0045 clipped 0.05 entropy 1.86; 0.18+21.35+6.8 s
+  round 463: train $13,142; kl 0.0048 clipped 0.05 entropy 1.88; 0.17+21.51+2.05 s
+  round 464: train $13,189; kl 0.0047 clipped 0.05 entropy 1.86; 0.17+21.13+2.17 s
+  round 465: train $13,081; kl 0.0048 clipped 0.05 entropy 1.87; 0.17+21.16+2.15 s
+  round 466: train $13,106; kl 0.0051 clipped 0.05 entropy 1.87; 0.17+21.08+2.21 s
+  round 467: train $13,127; kl 0.0048 clipped 0.05 entropy 1.87; 0.17+21.22+1.93 s
+  round 468: train $13,218; kl 0.0049 clipped 0.05 entropy 1.86; 0.18+21.24+6.62 s
+  round 469: train $13,092; kl 0.0048 clipped 0.05 entropy 1.86; 0.18+21.26+6.74 s
+  round 470: train $13,242, validation $12,511.79; kl 0.0050 clipped 0.05 entropy 1.87; 0.17+21.23+4.71 s
+  round 471: train $13,073; kl 0.0047 clipped 0.05 entropy 1.88; 0.17+20.92+2.09 s
+  round 472: train $13,010; kl 0.0050 clipped 0.05 entropy 1.87; 0.17+21.11+6.18 s
+  round 473: train $13,180; kl 0.0047 clipped 0.05 entropy 1.85; 0.17+21.42+2.55 s
+  round 474: train $13,018; kl 0.0049 clipped 0.05 entropy 1.85; 0.18+21.19+2.7 s
+  round 475: train $13,247; kl 0.0050 clipped 0.05 entropy 1.85; 0.18+21.32+2.37 s
+  round 476: train $13,211; kl 0.0049 clipped 0.05 entropy 1.84; 0.78+21.2+2.69 s
+  round 477: train $13,100; kl 0.0048 clipped 0.05 entropy 1.84; 0.17+21.46+5.13 s
+  round 478: train $13,148; kl 0.0049 clipped 0.05 entropy 1.84; 0.18+21.28+2.1 s
+  round 479: train $13,248; kl 0.0050 clipped 0.05 entropy 1.83; 0.17+21.15+2.16 s
+  round 480: train $13,064, validation $12,542.96; kl 0.0048 clipped 0.05 entropy 1.83; 0.19+21.13+7.43 s
+  round 481: train $13,273; kl 0.0049 clipped 0.05 entropy 1.81; 0.17+20.92+1.92 s
+  round 482: train $13,069; kl 0.0050 clipped 0.05 entropy 1.81; 0.18+21.25+2.39 s
+  round 483: train $13,273; kl 0.0048 clipped 0.05 entropy 1.81; 0.17+21.3+2.02 s
+  round 484: train $13,101; kl 0.0046 clipped 0.05 entropy 1.81; 0.17+21.05+2.0 s
+  round 485: train $12,999; kl 0.0046 clipped 0.05 entropy 1.80; 0.17+21.14+5.2 s
+  round 486: train $12,979; kl 0.0046 clipped 0.05 entropy 1.79; 0.18+21.24+2.22 s
+  round 487: train $13,239; kl 0.0046 clipped 0.05 entropy 1.79; 0.18+21.11+4.75 s
+  round 488: train $13,220; kl 0.0048 clipped 0.05 entropy 1.77; 0.17+21.07+2.77 s
+  round 489: train $13,177; kl 0.0049 clipped 0.05 entropy 1.77; 0.18+21.25+2.49 s
+  round 490: train $13,275, validation $12,531.07; kl 0.0047 clipped 0.05 entropy 1.78; 0.18+21.18+2.22 s
+  round 491: train $13,162; kl 0.0043 clipped 0.05 entropy 1.78; 0.18+20.97+2.26 s
+  round 492: train $13,038; kl 0.0049 clipped 0.05 entropy 1.78; 0.19+21.32+2.12 s
+  round 493: train $13,072; kl 0.0046 clipped 0.05 entropy 1.78; 0.17+21.12+2.05 s
+  round 494: train $13,169; kl 0.0049 clipped 0.05 entropy 1.77; 0.18+21.1+5.52 s
+  round 495: train $13,149; kl 0.0049 clipped 0.05 entropy 1.76; 0.18+21.41+5.08 s
+  round 496: train $13,179; kl 0.0047 clipped 0.05 entropy 1.75; 0.18+21.28+5.0 s
+  round 497: train $13,256; kl 0.0050 clipped 0.05 entropy 1.75; 0.17+21.41+1.92 s
+  round 498: train $13,066; kl 0.0045 clipped 0.05 entropy 1.76; 0.18+21.1+5.05 s
+  round 499: train $13,133; kl 0.0048 clipped 0.05 entropy 1.75; 0.18+21.36+4.88 s
+  round 500: train $13,133, validation $12,529.95; kl 0.0049 clipped 0.05 entropy 1.77; 0.18+21.23+7.37 s
+  round 501: train $13,100; kl 0.0050 clipped 0.05 entropy 1.76; 0.18+20.94+2.07 s
+  round 502: train $13,140; kl 0.0050 clipped 0.05 entropy 1.75; 0.17+21.15+5.38 s
+  round 503: train $13,084; kl 0.0047 clipped 0.05 entropy 1.77; 0.18+21.32+6.71 s
+  round 504: train $13,079; kl 0.0047 clipped 0.05 entropy 1.76; 0.17+21.24+4.82 s
+  round 505: train $13,065; kl 0.0049 clipped 0.05 entropy 1.77; 0.17+21.18+2.35 s
+  round 506: train $13,063; kl 0.0049 clipped 0.05 entropy 1.78; 0.18+21.2+4.99 s
+  round 507: train $13,069; kl 0.0047 clipped 0.05 entropy 1.78; 0.17+21.15+2.14 s
+  round 508: train $13,080; kl 0.0046 clipped 0.05 entropy 1.78; 0.17+21.14+2.12 s
+  round 509: train $13,159; kl 0.0049 clipped 0.05 entropy 1.77; 0.18+21.13+2.07 s
+  round 510: train $13,042, validation $12,508.23; kl 0.0045 clipped 0.05 entropy 1.79; 0.17+21.08+1.99 s
+  round 511: train $13,220; kl 0.0051 clipped 0.05 entropy 1.77; 0.17+21.04+1.97 s
+  round 512: train $13,081; kl 0.0049 clipped 0.05 entropy 1.78; 0.18+21.16+5.33 s
+  round 513: train $13,169; kl 0.0050 clipped 0.05 entropy 1.78; 0.17+21.23+6.53 s
+  round 514: train $13,168; kl 0.0048 clipped 0.05 entropy 1.79; 0.17+21.78+2.2 s
+  round 515: train $13,168; kl 0.0045 clipped 0.05 entropy 1.78; 0.18+21.15+2.05 s
+  round 516: train $13,251; kl 0.0051 clipped 0.05 entropy 1.79; 0.17+21.15+5.63 s
+  round 517: train $13,110; kl 0.0051 clipped 0.05 entropy 1.79; 0.18+21.45+5.35 s
+  round 518: train $13,091; kl 0.0047 clipped 0.05 entropy 1.79; 0.17+21.2+2.52 s
+  round 519: train $13,262; kl 0.0046 clipped 0.05 entropy 1.78; 0.17+21.34+2.32 s
+  round 520: train $13,008, validation $12,522.58; kl 0.0048 clipped 0.05 entropy 1.78; 0.18+21.11+2.27 s
+  round 521: train $13,070; kl 0.0048 clipped 0.05 entropy 1.78; 0.17+21.04+2.15 s
+  round 522: train $13,038; kl 0.0048 clipped 0.05 entropy 1.77; 0.17+21.25+7.4 s
+  round 523: train $13,213; kl 0.0047 clipped 0.05 entropy 1.76; 0.18+21.33+2.08 s
+  round 524: train $13,342; kl 0.0048 clipped 0.05 entropy 1.76; 0.18+21.16+7.37 s
+  round 525: train $13,185; kl 0.0048 clipped 0.05 entropy 1.77; 0.17+21.33+6.32 s
+  round 526: train $13,195; kl 0.0047 clipped 0.05 entropy 1.77; 0.18+21.53+7.41 s
+  round 527: train $13,079; kl 0.0049 clipped 0.05 entropy 1.78; 0.17+21.46+2.0 s
+  round 528: train $13,362; kl 0.0052 clipped 0.05 entropy 1.76; 0.17+21.35+1.96 s
+  round 529: train $13,116; kl 0.0046 clipped 0.05 entropy 1.77; 0.17+21.15+2.48 s
+  round 530: train $13,136, validation $12,534.55; kl 0.0048 clipped 0.05 entropy 1.78; 0.18+21.23+2.58 s
+  round 531: train $13,100; kl 0.0048 clipped 0.05 entropy 1.78; 0.19+20.97+2.3 s
+  round 532: train $13,068; kl 0.0048 clipped 0.05 entropy 1.77; 0.17+21.12+2.61 s
+  round 533: train $13,035; kl 0.0048 clipped 0.05 entropy 1.77; 0.19+21.26+6.67 s
+  round 534: train $13,075; kl 0.0050 clipped 0.05 entropy 1.78; 0.18+21.39+2.62 s
+  round 535: train $13,103; kl 0.0050 clipped 0.05 entropy 1.76; 0.17+21.38+2.25 s
+  round 536: train $13,064; kl 0.0046 clipped 0.05 entropy 1.76; 0.17+21.37+2.14 s
+  round 537: train $13,131; kl 0.0047 clipped 0.05 entropy 1.77; 0.18+21.2+6.71 s
+  round 538: train $13,120; kl 0.0046 clipped 0.05 entropy 1.77; 0.17+21.3+2.06 s
+  round 539: train $13,152; kl 0.0051 clipped 0.05 entropy 1.76; 0.18+21.25+7.14 s
+  round 540: train $13,160, validation $12,523.38; kl 0.0046 clipped 0.05 entropy 1.75; 0.18+21.4+1.98 s
+  round 541: train $13,081; kl 0.0046 clipped 0.05 entropy 1.77; 0.18+21.14+2.4 s
+  round 542: train $13,118; kl 0.0047 clipped 0.05 entropy 1.77; 0.18+21.26+2.05 s
+  round 543: train $13,096; kl 0.0051 clipped 0.05 entropy 1.77; 0.18+21.35+6.18 s
+  round 544: train $13,167; kl 0.0046 clipped 0.05 entropy 1.77; 0.17+21.43+1.88 s
+  round 545: train $13,241; kl 0.0053 clipped 0.05 entropy 1.77; 0.18+21.18+2.23 s
+  round 546: train $13,021; kl 0.0050 clipped 0.05 entropy 1.77; 0.18+21.2+5.65 s
+  round 547: train $13,213; kl 0.0048 clipped 0.05 entropy 1.78; 0.18+21.26+2.41 s
+  round 548: train $13,147; kl 0.0050 clipped 0.05 entropy 1.77; 0.18+21.15+2.69 s
+  round 549: train $13,151; kl 0.0050 clipped 0.05 entropy 1.76; 0.16+21.36+2.35 s
+  round 550: train $13,152, validation $12,514.52; kl 0.0051 clipped 0.05 entropy 1.76; 0.18+21.19+2.39 s
+  round 551: train $13,048; kl 0.0045 clipped 0.05 entropy 1.75; 0.19+21.11+2.1 s
+  round 552: train $13,188; kl 0.0048 clipped 0.05 entropy 1.74; 0.88+21.13+5.45 s
+  round 553: train $12,911; kl 0.0051 clipped 0.05 entropy 1.75; 0.18+21.46+1.94 s
+  round 554: train $13,131; kl 0.0047 clipped 0.05 entropy 1.73; 0.17+21.17+5.4 s
+  round 555: train $13,189; kl 0.0048 clipped 0.05 entropy 1.73; 0.18+21.37+5.72 s
+  round 556: train $13,165; kl 0.0051 clipped 0.05 entropy 1.73; 0.18+21.47+2.04 s
+  round 557: train $13,242; kl 0.0050 clipped 0.06 entropy 1.73; 0.18+21.13+4.99 s
+  round 558: train $13,070; kl 0.0049 clipped 0.05 entropy 1.73; 0.18+21.28+2.15 s
+  round 559: train $13,220; kl 0.0049 clipped 0.05 entropy 1.73; 0.19+21.24+6.0 s
+  round 560: train $13,125, validation $12,516.29; kl 0.0048 clipped 0.05 entropy 1.73; 0.17+21.52+2.11 s
+  round 561: train $13,109; kl 0.0050 clipped 0.05 entropy 1.74; 0.18+20.95+2.37 s
+  round 562: train $13,115; kl 0.0048 clipped 0.05 entropy 1.75; 0.19+21.2+2.46 s
+  round 563: train $13,166; kl 0.0048 clipped 0.05 entropy 1.74; 0.19+21.15+2.53 s
+  round 564: train $13,153; kl 0.0049 clipped 0.05 entropy 1.74; 0.19+21.2+2.33 s
+  round 565: train $13,064; kl 0.0045 clipped 0.05 entropy 1.74; 0.17+21.48+2.12 s
+  round 566: train $13,201; kl 0.0049 clipped 0.05 entropy 1.72; 0.19+21.3+2.09 s
+  round 567: train $13,138; kl 0.0049 clipped 0.05 entropy 1.71; 0.19+21.08+2.17 s
+  round 568: train $13,165; kl 0.0049 clipped 0.05 entropy 1.71; 0.19+21.13+5.07 s
+  round 569: train $13,123; kl 0.0046 clipped 0.05 entropy 1.72; 0.17+21.37+1.98 s
+  round 570: train $12,983, validation $12,510.42; kl 0.0047 clipped 0.05 entropy 1.72; 0.17+21.34+1.94 s
+  round 571: train $13,167; kl 0.0048 clipped 0.05 entropy 1.72; 0.19+21.16+6.67 s
+  round 572: train $13,150; kl 0.0049 clipped 0.05 entropy 1.73; 0.18+21.5+6.57 s
+  round 573: train $13,195; kl 0.0052 clipped 0.05 entropy 1.71; 0.17+21.52+6.64 s
+  round 574: train $13,122; kl 0.0050 clipped 0.05 entropy 1.72; 0.18+21.43+6.75 s
+  round 575: train $13,083; kl 0.0047 clipped 0.05 entropy 1.73; 0.18+21.41+2.66 s
+  round 576: train $13,047; kl 0.0051 clipped 0.05 entropy 1.72; 0.18+21.27+6.25 s
+  round 577: train $13,045; kl 0.0049 clipped 0.05 entropy 1.71; 0.88+21.46+2.37 s
+  round 578: train $13,106; kl 0.0051 clipped 0.05 entropy 1.71; 0.18+21.08+2.54 s
+  round 579: train $13,072; kl 0.0049 clipped 0.05 entropy 1.71; 0.19+21.55+2.19 s
+  round 580: train $13,159, validation $12,512.67; kl 0.0050 clipped 0.05 entropy 1.70; 0.19+21.27+6.73 s
+  round 581: train $13,046; kl 0.0045 clipped 0.05 entropy 1.71; 0.18+20.95+2.17 s
+  round 582: train $12,943; kl 0.0051 clipped 0.05 entropy 1.71; 0.19+21.32+6.19 s
+  round 583: train $13,148; kl 0.0048 clipped 0.05 entropy 1.71; 0.17+21.26+5.84 s
+  round 584: train $13,003; kl 0.0049 clipped 0.05 entropy 1.71; 0.17+21.45+2.21 s
+  round 585: train $13,022; kl 0.0047 clipped 0.05 entropy 1.71; 0.18+21.29+2.02 s
+  round 586: train $13,251; kl 0.0050 clipped 0.05 entropy 1.70; 0.19+21.17+7.56 s
+  round 587: train $13,101; kl 0.0047 clipped 0.05 entropy 1.70; 0.18+21.41+6.02 s
+  round 588: train $13,243; kl 0.0049 clipped 0.05 entropy 1.71; 0.18+21.29+6.95 s
+  round 589: train $13,236; kl 0.0055 clipped 0.05 entropy 1.70; 0.19+21.56+6.66 s
+  round 590: train $13,044, validation $12,507.90; kl 0.0048 clipped 0.05 entropy 1.69; 0.17+21.33+2.3 s
+  round 591: train $13,103; kl 0.0049 clipped 0.05 entropy 1.71; 0.18+20.98+2.81 s
+  round 592: train $13,018; kl 0.0049 clipped 0.05 entropy 1.71; 0.19+21.29+2.45 s
+  round 593: train $13,183; kl 0.0049 clipped 0.05 entropy 1.72; 0.18+21.17+6.55 s
+  round 594: train $13,096; kl 0.0049 clipped 0.05 entropy 1.72; 0.18+21.53+2.33 s
+  round 595: train $13,110; kl 0.0054 clipped 0.06 entropy 1.72; 0.18+21.36+6.32 s
+  round 596: train $13,174; kl 0.0047 clipped 0.05 entropy 1.71; 0.17+21.45+4.68 s
+  round 597: train $13,192; kl 0.0048 clipped 0.05 entropy 1.71; 0.17+21.29+2.1 s
+  round 598: train $13,238; kl 0.0051 clipped 0.05 entropy 1.69; 0.18+21.43+1.91 s
+  round 599: train $13,101; kl 0.0049 clipped 0.05 entropy 1.71; 0.19+21.22+6.5 s
+  round 600: train $13,122, validation $12,494.25; kl 0.0052 clipped 0.05 entropy 1.72; 0.18+21.33+2.06 s
+  round 601: train $13,169; kl 0.0050 clipped 0.05 entropy 1.71; 0.18+21.08+6.94 s
+  round 602: train $13,015; kl 0.0050 clipped 0.05 entropy 1.71; 0.17+22.18+2.31 s
+  round 603: train $13,371; kl 0.0047 clipped 0.05 entropy 1.70; 0.18+21.19+7.36 s
+  round 604: train $13,064; kl 0.0049 clipped 0.05 entropy 1.70; 0.18+21.33+2.72 s
+  round 605: train $12,885; kl 0.0048 clipped 0.05 entropy 1.70; 0.18+21.29+2.46 s
+  round 606: train $12,988; kl 0.0048 clipped 0.05 entropy 1.72; 0.18+21.34+6.48 s
+  round 607: train $13,208; kl 0.0053 clipped 0.05 entropy 1.72; 0.17+21.31+2.23 s
+  round 608: train $13,183; kl 0.0049 clipped 0.05 entropy 1.72; 0.18+21.35+2.11 s
+  round 609: train $13,235; kl 0.0048 clipped 0.05 entropy 1.72; 0.17+21.14+2.01 s
+  round 610: train $13,145, validation $12,521.16; kl 0.0050 clipped 0.05 entropy 1.72; 0.18+21.25+6.94 s
+  round 611: train $13,185; kl 0.0051 clipped 0.05 entropy 1.72; 0.18+21.01+2.14 s
+  round 612: train $13,077; kl 0.0048 clipped 0.05 entropy 1.72; 0.18+21.14+1.98 s
+  round 613: train $13,296; kl 0.0053 clipped 0.06 entropy 1.71; 0.18+21.32+4.47 s
+  round 614: train $13,235; kl 0.0048 clipped 0.05 entropy 1.72; 0.18+21.12+4.95 s
+  round 615: train $13,089; kl 0.0049 clipped 0.05 entropy 1.70; 0.17+21.39+1.98 s
+  round 616: train $13,139; kl 0.0049 clipped 0.05 entropy 1.70; 0.18+21.21+2.15 s
+  round 617: train $13,163; kl 0.0048 clipped 0.05 entropy 1.70; 0.18+21.35+2.66 s
+  round 618: train $13,050; kl 0.0051 clipped 0.05 entropy 1.69; 0.18+21.5+2.26 s
+  round 619: train $13,120; kl 0.0049 clipped 0.05 entropy 1.68; 0.17+21.18+2.62 s
+  round 620: train $13,209, validation $12,505.11; kl 0.0050 clipped 0.05 entropy 1.67; 0.2+21.35+2.46 s
+  round 621: train $13,209; kl 0.0050 clipped 0.05 entropy 1.67; 0.18+21.05+2.9 s
+  round 622: train $13,108; kl 0.0052 clipped 0.05 entropy 1.66; 0.19+21.35+2.29 s
+  round 623: train $13,226; kl 0.0047 clipped 0.05 entropy 1.66; 0.18+21.51+2.09 s
+  round 624: train $13,045; kl 0.0049 clipped 0.05 entropy 1.67; 0.17+21.14+2.33 s
+  round 625: train $13,082; kl 0.0047 clipped 0.05 entropy 1.67; 0.19+21.34+2.05 s
+  round 626: train $13,056; kl 0.0049 clipped 0.06 entropy 1.66; 0.18+21.29+4.86 s
+  round 627: train $13,172; kl 0.0051 clipped 0.05 entropy 1.65; 0.17+21.23+5.66 s
+  round 628: train $13,135; kl 0.0047 clipped 0.05 entropy 1.66; 0.17+21.53+6.51 s
+  round 629: train $13,042; kl 0.0049 clipped 0.05 entropy 1.65; 0.17+21.33+5.65 s
+  round 630: train $13,174, validation $12,472.59; kl 0.0053 clipped 0.05 entropy 1.65; 0.18+21.41+4.85 s
+  round 631: train $13,034; kl 0.0050 clipped 0.05 entropy 1.66; 0.98+21.02+2.11 s
+  round 632: train $13,008; kl 0.0046 clipped 0.05 entropy 1.65; 0.19+21.25+5.3 s
+  round 633: train $13,099; kl 0.0046 clipped 0.05 entropy 1.63; 0.18+21.38+2.44 s
+  round 634: train $13,308; kl 0.0048 clipped 0.05 entropy 1.62; 0.18+21.16+2.7 s
+  round 635: train $13,039; kl 0.0048 clipped 0.05 entropy 1.63; 0.23+21.43+4.93 s
+  round 636: train $13,086; kl 0.0051 clipped 0.05 entropy 1.63; 0.17+21.37+5.65 s
+  round 637: train $13,126; kl 0.0047 clipped 0.05 entropy 1.62; 0.18+21.33+2.25 s
+  round 638: train $13,166; kl 0.0048 clipped 0.05 entropy 1.63; 0.18+21.16+2.02 s
+  round 639: train $13,113; kl 0.0049 clipped 0.05 entropy 1.62; 0.18+21.34+7.37 s
+  round 640: train $13,043, validation $12,495.21; kl 0.0051 clipped 0.05 entropy 1.62; 0.19+21.58+6.89 s
+  round 641: train $13,087; kl 0.0049 clipped 0.05 entropy 1.62; 0.17+21.12+1.88 s
+  round 642: train $13,100; kl 0.0048 clipped 0.05 entropy 1.62; 0.17+21.43+1.97 s
+  round 643: train $13,113; kl 0.0051 clipped 0.05 entropy 1.63; 0.18+21.25+2.11 s
+  round 644: train $13,072; kl 0.0050 clipped 0.05 entropy 1.62; 0.19+21.43+1.94 s
+  round 645: train $13,092; kl 0.0052 clipped 0.05 entropy 1.61; 0.18+21.21+2.04 s
+  round 646: train $13,119; kl 0.0049 clipped 0.05 entropy 1.60; 0.17+21.16+2.24 s
+  round 647: train $13,157; kl 0.0048 clipped 0.05 entropy 1.60; 0.17+21.26+2.47 s
+  round 648: train $13,147; kl 0.0050 clipped 0.05 entropy 1.60; 0.18+21.21+2.73 s
+  round 649: train $13,251; kl 0.0053 clipped 0.05 entropy 1.60; 0.19+21.34+7.53 s
+  round 650: train $13,136, validation $12,482.61; kl 0.0051 clipped 0.05 entropy 1.59; 0.18+21.55+5.4 s
+  round 651: train $13,105; kl 0.0050 clipped 0.05 entropy 1.59; 0.17+21.07+6.98 s
+  round 652: train $13,004; kl 0.0046 clipped 0.05 entropy 1.59; 0.17+21.52+2.25 s
+  round 653: train $13,172; kl 0.0050 clipped 0.05 entropy 1.58; 0.18+20.99+6.45 s
+  round 654: train $13,148; kl 0.0050 clipped 0.05 entropy 1.58; 0.17+21.36+1.96 s
+  round 655: train $13,168; kl 0.0045 clipped 0.05 entropy 1.57; 0.19+21.18+2.3 s
+  round 656: train $13,074; kl 0.0050 clipped 0.05 entropy 1.58; 0.18+21.49+1.93 s
+  round 657: train $13,130; kl 0.0054 clipped 0.05 entropy 1.57; 0.19+21.5+2.03 s
+  round 658: train $13,073; kl 0.0049 clipped 0.05 entropy 1.58; 0.17+21.09+6.43 s
+  round 659: train $13,121; kl 0.0049 clipped 0.05 entropy 1.56; 0.18+21.65+1.99 s
+  round 660: train $13,100, validation $12,465.08; kl 0.0049 clipped 0.05 entropy 1.58; 0.19+21.33+2.16 s
+  round 661: train $13,253; kl 0.0050 clipped 0.05 entropy 1.58; 1.0+21.11+6.28 s
+  round 662: train $13,046; kl 0.0051 clipped 0.05 entropy 1.57; 0.18+21.52+2.4 s
+  round 663: train $13,117; kl 0.0051 clipped 0.05 entropy 1.56; 0.21+21.09+6.29 s
+  round 664: train $13,036; kl 0.0049 clipped 0.05 entropy 1.58; 0.17+21.44+5.51 s
+  round 665: train $13,161; kl 0.0049 clipped 0.05 entropy 1.56; 0.18+21.34+2.19 s
+  round 666: train $13,163; kl 0.0047 clipped 0.05 entropy 1.56; 0.18+21.33+2.2 s
+  round 667: train $13,206; kl 0.0050 clipped 0.05 entropy 1.56; 0.19+21.31+7.76 s
+  round 668: train $13,249; kl 0.0047 clipped 0.05 entropy 1.54; 0.19+21.56+1.94 s
+  round 669: train $13,140; kl 0.0049 clipped 0.05 entropy 1.55; 0.18+21.34+6.18 s
+  round 670: train $13,242, validation $12,516.57; kl 0.0048 clipped 0.05 entropy 1.56; 0.17+21.36+1.92 s
+  round 671: train $13,126; kl 0.0050 clipped 0.05 entropy 1.56; 0.18+21.14+2.03 s
+  round 672: train $13,071; kl 0.0049 clipped 0.05 entropy 1.56; 0.18+21.17+2.04 s
+  round 673: train $13,087; kl 0.0052 clipped 0.05 entropy 1.56; 0.18+21.18+1.93 s
+  round 674: train $13,102; kl 0.0049 clipped 0.05 entropy 1.55; 0.19+21.22+2.37 s
+  round 675: train $13,098; kl 0.0047 clipped 0.05 entropy 1.55; 0.18+21.26+2.1 s
+  round 676: train $13,064; kl 0.0049 clipped 0.05 entropy 1.55; 0.19+21.49+2.34 s
+  round 677: train $13,180; kl 0.0048 clipped 0.05 entropy 1.54; 0.19+21.19+2.8 s
+  round 678: train $13,067; kl 0.0049 clipped 0.05 entropy 1.54; 0.18+21.34+2.29 s
+  round 679: train $13,174; kl 0.0053 clipped 0.05 entropy 1.55; 0.17+21.17+6.19 s
+  round 680: train $13,211, validation $12,514.05; kl 0.0048 clipped 0.05 entropy 1.54; 0.17+21.29+7.06 s
+  round 681: train $13,119; kl 0.0050 clipped 0.05 entropy 1.53; 0.18+21.12+2.1 s
+  round 682: train $13,150; kl 0.0051 clipped 0.05 entropy 1.52; 0.18+21.16+2.07 s
+  round 683: train $13,220; kl 0.0049 clipped 0.05 entropy 1.53; 0.18+21.16+1.91 s
+  round 684: train $13,251; kl 0.0049 clipped 0.05 entropy 1.53; 0.18+21.17+5.08 s
+  round 685: train $13,065; kl 0.0049 clipped 0.05 entropy 1.51; 0.18+21.28+4.74 s
+  round 686: train $13,160; kl 0.0051 clipped 0.05 entropy 1.50; 0.18+21.4+1.9 s
+  round 687: train $13,029; kl 0.0051 clipped 0.05 entropy 1.51; 0.18+21.13+6.72 s
+  round 688: train $13,186; kl 0.0051 clipped 0.05 entropy 1.51; 0.18+21.5+1.96 s
+  round 689: train $13,135; kl 0.0047 clipped 0.05 entropy 1.51; 0.18+21.43+2.12 s
+  round 690: train $13,121, validation $12,522.57; kl 0.0053 clipped 0.05 entropy 1.50; 0.17+21.14+2.24 s
+  round 691: train $13,110; kl 0.0050 clipped 0.05 entropy 1.50; 1.01+21.04+2.32 s
+  round 692: train $13,171; kl 0.0050 clipped 0.05 entropy 1.49; 0.18+21.11+2.4 s
+  round 693: train $13,024; kl 0.0050 clipped 0.05 entropy 1.50; 0.19+21.06+2.35 s
+  round 694: train $12,999; kl 0.0047 clipped 0.05 entropy 1.50; 0.17+21.24+5.32 s
+  round 695: train $13,125; kl 0.0045 clipped 0.05 entropy 1.49; 0.17+21.17+2.16 s
+  round 696: train $13,159; kl 0.0051 clipped 0.06 entropy 1.49; 0.18+21.39+7.36 s
+  round 697: train $13,020; kl 0.0046 clipped 0.05 entropy 1.48; 0.18+21.38+2.02 s
+  round 698: train $13,008; kl 0.0045 clipped 0.05 entropy 1.49; 0.18+21.19+2.18 s
+  round 699: train $13,020; kl 0.0050 clipped 0.05 entropy 1.48; 0.19+21.12+1.97 s
+  round 700: train $13,285, validation $12,509.87; kl 0.0049 clipped 0.05 entropy 1.48; 0.17+21.61+1.98 s
+  round 701: train $13,134; kl 0.0046 clipped 0.05 entropy 1.47; 0.17+21.18+8.17 s
+  round 702: train $13,107; kl 0.0051 clipped 0.05 entropy 1.48; 0.18+21.36+7.19 s
+  round 703: train $13,268; kl 0.0048 clipped 0.05 entropy 1.48; 0.18+21.43+6.23 s
+  round 704: train $13,122; kl 0.0052 clipped 0.05 entropy 1.49; 0.19+21.34+2.09 s
+  round 705: train $13,251; kl 0.0049 clipped 0.05 entropy 1.49; 0.18+21.31+5.73 s
+  round 706: train $13,126; kl 0.0050 clipped 0.05 entropy 1.48; 0.18+21.34+5.36 s
+  round 707: train $13,135; kl 0.0049 clipped 0.05 entropy 1.49; 0.18+21.36+2.35 s
+  round 708: train $13,251; kl 0.0050 clipped 0.05 entropy 1.47; 0.17+21.31+2.14 s
+  round 709: train $13,164; kl 0.0050 clipped 0.05 entropy 1.50; 0.18+21.2+2.39 s
+  round 710: train $13,108, validation $12,529.32; kl 0.0051 clipped 0.05 entropy 1.49; 0.18+21.28+2.55 s
+  round 711: train $13,064; kl 0.0050 clipped 0.05 entropy 1.49; 0.18+21.07+2.2 s
+  round 712: train $13,113; kl 0.0049 clipped 0.05 entropy 1.47; 0.17+21.13+2.07 s
+  round 713: train $12,985; kl 0.0049 clipped 0.05 entropy 1.48; 0.17+21.23+1.94 s
+  round 714: train $13,038; kl 0.0050 clipped 0.05 entropy 1.47; 0.18+21.04+1.99 s
+  round 715: train $13,152; kl 0.0046 clipped 0.05 entropy 1.46; 0.18+21.18+2.35 s
+  round 716: train $13,143; kl 0.0049 clipped 0.05 entropy 1.46; 0.18+21.33+2.01 s
+  round 717: train $13,186; kl 0.0047 clipped 0.05 entropy 1.46; 0.17+21.2+2.21 s
+  round 718: train $13,162; kl 0.0049 clipped 0.05 entropy 1.47; 0.19+21.29+2.0 s
+  round 719: train $13,118; kl 0.0049 clipped 0.05 entropy 1.45; 0.17+21.07+2.07 s
+  round 720: train $13,125, validation $12,511.79; kl 0.0050 clipped 0.05 entropy 1.46; 0.18+21.3+6.2 s
+  round 721: train $13,033; kl 0.0049 clipped 0.05 entropy 1.46; 0.17+21.04+2.29 s
+  round 722: train $13,083; kl 0.0048 clipped 0.05 entropy 1.45; 0.19+21.15+2.69 s
+  round 723: train $13,007; kl 0.0046 clipped 0.05 entropy 1.46; 0.18+21.39+6.99 s
+  round 724: train $13,155; kl 0.0052 clipped 0.05 entropy 1.45; 1.05+21.39+2.27 s
+  round 725: train $13,154; kl 0.0047 clipped 0.05 entropy 1.45; 0.18+21.48+2.36 s
+  round 726: train $12,947; kl 0.0045 clipped 0.05 entropy 1.45; 0.18+21.23+2.07 s
+  round 727: train $13,179; kl 0.0047 clipped 0.05 entropy 1.45; 0.18+21.13+2.09 s
+  round 728: train $13,269; kl 0.0047 clipped 0.05 entropy 1.45; 0.18+21.12+2.17 s
+  round 729: train $13,201; kl 0.0050 clipped 0.05 entropy 1.46; 0.18+21.09+2.07 s
+  round 730: train $13,140, validation $12,496.64; kl 0.0049 clipped 0.05 entropy 1.46; 0.18+21.2+5.33 s
+  round 731: train $13,154; kl 0.0049 clipped 0.05 entropy 1.46; 0.17+21.07+2.0 s
+  round 732: train $13,152; kl 0.0049 clipped 0.05 entropy 1.44; 0.18+21.24+7.0 s
+  round 733: train $13,064; kl 0.0046 clipped 0.05 entropy 1.45; 0.18+21.37+2.05 s
+  round 734: train $13,112; kl 0.0048 clipped 0.05 entropy 1.43; 0.17+21.16+5.43 s
+  round 735: train $12,998; kl 0.0050 clipped 0.05 entropy 1.44; 0.18+21.39+6.05 s
+  round 736: train $13,158; kl 0.0051 clipped 0.05 entropy 1.43; 0.17+21.42+2.33 s
+  round 737: train $13,054; kl 0.0049 clipped 0.05 entropy 1.43; 0.18+21.14+2.3 s
+  round 738: train $13,183; kl 0.0049 clipped 0.05 entropy 1.44; 0.17+21.16+2.2 s
+  round 739: train $13,186; kl 0.0052 clipped 0.05 entropy 1.45; 0.17+21.26+5.37 s
+  round 740: train $13,131, validation $12,536.06; kl 0.0050 clipped 0.05 entropy 1.44; 0.17+21.54+2.07 s
+  round 741: train $13,165; kl 0.0049 clipped 0.05 entropy 1.44; 0.17+21.06+2.02 s
+  round 742: train $13,139; kl 0.0054 clipped 0.05 entropy 1.43; 0.18+21.14+2.04 s
+  round 743: train $12,981; kl 0.0046 clipped 0.05 entropy 1.44; 0.17+21.23+1.98 s
+  round 744: train $13,145; kl 0.0050 clipped 0.05 entropy 1.43; 0.18+21.2+1.95 s
+  round 745: train $13,127; kl 0.0050 clipped 0.05 entropy 1.44; 0.18+21.22+2.03 s
+  round 746: train $13,217; kl 0.0047 clipped 0.05 entropy 1.45; 0.17+21.23+6.18 s
+  round 747: train $13,106; kl 0.0048 clipped 0.05 entropy 1.46; 0.17+21.45+6.17 s
+  round 748: train $13,202; kl 0.0053 clipped 0.05 entropy 1.46; 0.18+21.39+2.05 s
+  round 749: train $13,186; kl 0.0050 clipped 0.05 entropy 1.45; 0.18+21.22+2.22 s
+  round 750: train $13,210, validation $12,513.76; kl 0.0046 clipped 0.05 entropy 1.45; 0.18+21.24+5.39 s
+  round 751: train $13,259; kl 0.0049 clipped 0.05 entropy 1.45; 0.18+21.0+2.39 s
+  round 752: train $13,093; kl 0.0050 clipped 0.05 entropy 1.46; 0.18+21.42+2.29 s
+  round 753: train $13,169; kl 0.0051 clipped 0.05 entropy 1.45; 0.17+21.23+2.27 s
+  round 754: train $13,155; kl 0.0048 clipped 0.05 entropy 1.45; 0.18+21.12+6.91 s
+  round 755: train $13,229; kl 0.0048 clipped 0.05 entropy 1.44; 0.18+21.77+2.25 s
+  round 756: train $13,136; kl 0.0049 clipped 0.05 entropy 1.44; 0.19+21.1+1.98 s
+  round 757: train $13,138; kl 0.0048 clipped 0.05 entropy 1.44; 0.18+21.42+2.08 s
+  round 758: train $13,144; kl 0.0053 clipped 0.05 entropy 1.45; 1.07+21.24+2.06 s
+  round 759: train $13,174; kl 0.0048 clipped 0.05 entropy 1.45; 0.18+21.32+2.05 s
+  round 760: train $13,262, validation $12,501.16; kl 0.0050 clipped 0.05 entropy 1.44; 0.19+21.38+1.99 s
+  round 761: train $13,067; kl 0.0048 clipped 0.05 entropy 1.43; 0.18+21.04+5.25 s
+  round 762: train $13,131; kl 0.0053 clipped 0.05 entropy 1.42; 0.17+21.4+1.96 s
+  round 763: train $13,106; kl 0.0053 clipped 0.05 entropy 1.44; 0.17+21.28+6.61 s
+  round 764: train $13,069; kl 0.0051 clipped 0.05 entropy 1.43; 0.2+21.31+5.1 s
+  round 765: train $13,185; kl 0.0049 clipped 0.05 entropy 1.42; 0.18+21.42+7.14 s
+  round 766: train $13,171; kl 0.0045 clipped 0.05 entropy 1.43; 0.19+21.43+5.33 s
+  round 767: train $13,227; kl 0.0051 clipped 0.05 entropy 1.43; 0.18+21.47+2.41 s
+  round 768: train $13,073; kl 0.0050 clipped 0.05 entropy 1.42; 0.18+21.18+2.27 s
+  round 769: train $13,116; kl 0.0053 clipped 0.05 entropy 1.42; 0.17+21.37+2.14 s
+  round 770: train $13,142, validation $12,501.86; kl 0.0048 clipped 0.05 entropy 1.42; 0.18+21.26+2.11 s
+  round 771: train $13,078; kl 0.0046 clipped 0.05 entropy 1.42; 0.18+20.93+2.15 s
+  round 772: train $13,217; kl 0.0049 clipped 0.05 entropy 1.42; 0.17+21.34+2.19 s
+  round 773: train $13,134; kl 0.0050 clipped 0.05 entropy 1.41; 0.18+21.16+5.08 s
+  round 774: train $13,058; kl 0.0051 clipped 0.05 entropy 1.41; 0.17+21.39+1.88 s
+  round 775: train $13,131; kl 0.0051 clipped 0.05 entropy 1.41; 0.19+21.42+6.81 s
+  round 776: train $13,210; kl 0.0052 clipped 0.05 entropy 1.40; 0.18+21.28+1.96 s
+  round 777: train $13,282; kl 0.0049 clipped 0.05 entropy 1.41; 0.18+21.28+6.65 s
+  round 778: train $13,001; kl 0.0050 clipped 0.05 entropy 1.41; 0.18+21.35+2.11 s
+  round 779: train $13,199; kl 0.0048 clipped 0.05 entropy 1.41; 0.18+21.23+2.16 s
+  round 780: train $13,321, validation $12,520.77; kl 0.0046 clipped 0.05 entropy 1.42; 0.17+21.38+2.41 s
+  round 781: train $13,240; kl 0.0048 clipped 0.05 entropy 1.40; 0.18+20.97+5.48 s
+  round 782: train $13,123; kl 0.0050 clipped 0.05 entropy 1.41; 0.18+21.4+5.25 s
+  round 783: train $13,201; kl 0.0051 clipped 0.05 entropy 1.40; 0.17+21.18+2.58 s
+  round 784: train $13,350; kl 0.0050 clipped 0.05 entropy 1.40; 0.19+21.42+6.49 s
+  round 785: train $13,202; kl 0.0050 clipped 0.05 entropy 1.40; 0.17+21.4+1.93 s
+  round 786: train $13,057; kl 0.0050 clipped 0.05 entropy 1.39; 0.18+21.09+6.47 s
+  round 787: train $13,049; kl 0.0048 clipped 0.05 entropy 1.40; 0.18+21.43+5.1 s
+  round 788: train $13,152; kl 0.0048 clipped 0.05 entropy 1.38; 0.18+21.25+8.1 s
+  round 789: train $13,187; kl 0.0048 clipped 0.05 entropy 1.40; 0.17+21.44+6.91 s
+  round 790: train $13,284, validation $12,498.98; kl 0.0047 clipped 0.05 entropy 1.38; 0.18+21.47+1.9 s
+  round 791: train $13,142; kl 0.0052 clipped 0.05 entropy 1.40; 0.18+21.09+6.96 s
+  round 792: train $13,188; kl 0.0050 clipped 0.05 entropy 1.39; 0.18+21.5+4.88 s
+  round 793: train $13,216; kl 0.0048 clipped 0.05 entropy 1.40; 0.17+21.43+4.93 s
+  round 794: train $13,161; kl 0.0051 clipped 0.05 entropy 1.39; 0.17+21.25+5.8 s
+  round 795: train $13,089; kl 0.0051 clipped 0.05 entropy 1.40; 0.18+21.57+2.7 s
+  round 796: train $13,184; kl 0.0047 clipped 0.05 entropy 1.40; 0.18+21.25+6.7 s
+  round 797: train $13,051; kl 0.0048 clipped 0.05 entropy 1.38; 0.18+21.37+2.79 s
+  round 798: train $13,081; kl 0.0046 clipped 0.05 entropy 1.39; 0.18+21.48+4.99 s
+  round 799: train $13,243; kl 0.0048 clipped 0.05 entropy 1.38; 0.17+21.17+2.12 s
+  round 800: train $13,172, validation $12,492.25; kl 0.0049 clipped 0.05 entropy 1.39; 0.17+21.17+2.21 s
+  round 801: train $13,102; kl 0.0052 clipped 0.05 entropy 1.39; 0.18+21.09+1.9 s
+  round 802: train $13,279; kl 0.0050 clipped 0.05 entropy 1.38; 0.18+21.24+1.99 s
+  round 803: train $13,364; kl 0.0053 clipped 0.05 entropy 1.39; 0.19+21.42+6.6 s
+  round 804: train $13,160; kl 0.0047 clipped 0.05 entropy 1.39; 0.18+21.25+1.86 s
+  round 805: train $13,254; kl 0.0048 clipped 0.05 entropy 1.39; 0.18+21.24+5.1 s
+  round 806: train $13,108; kl 0.0048 clipped 0.05 entropy 1.38; 0.17+21.71+2.04 s
+  round 807: train $13,250; kl 0.0047 clipped 0.05 entropy 1.37; 0.18+21.3+6.84 s
+  round 808: train $13,020; kl 0.0047 clipped 0.05 entropy 1.39; 0.18+21.46+2.15 s
+  round 809: train $13,239; kl 0.0046 clipped 0.05 entropy 1.39; 0.18+21.15+2.35 s
+  round 810: train $13,160, validation $12,506.79; kl 0.0051 clipped 0.05 entropy 1.40; 0.17+21.09+2.78 s
+  round 811: train $13,244; kl 0.0049 clipped 0.05 entropy 1.40; 0.18+21.03+6.67 s
+  round 812: train $13,353; kl 0.0051 clipped 0.05 entropy 1.40; 0.18+21.4+2.26 s
+  round 813: train $13,156; kl 0.0048 clipped 0.05 entropy 1.40; 0.18+21.37+5.99 s
+  round 814: train $13,272; kl 0.0047 clipped 0.05 entropy 1.39; 0.18+21.57+1.95 s
+  round 815: train $13,170; kl 0.0047 clipped 0.05 entropy 1.39; 0.19+21.23+1.95 s
+  round 816: train $13,086; kl 0.0050 clipped 0.05 entropy 1.40; 0.17+21.16+6.8 s
+  round 817: train $13,245; kl 0.0050 clipped 0.05 entropy 1.39; 0.23+21.46+1.93 s
+  round 818: train $13,102; kl 0.0048 clipped 0.05 entropy 1.40; 0.19+21.32+1.91 s
+  round 819: train $13,289; kl 0.0046 clipped 0.05 entropy 1.40; 0.18+21.11+1.92 s
+  round 820: train $13,155, validation $12,522.00; kl 0.0050 clipped 0.05 entropy 1.40; 0.18+22.31+1.85 s
+  round 821: train $13,157; kl 0.0049 clipped 0.05 entropy 1.40; 0.17+20.92+2.05 s
+  round 822: train $13,175; kl 0.0047 clipped 0.05 entropy 1.40; 0.17+21.2+2.2 s
+  round 823: train $13,055; kl 0.0048 clipped 0.05 entropy 1.41; 0.19+21.29+2.23 s
+  round 824: train $13,243; kl 0.0047 clipped 0.05 entropy 1.41; 0.17+21.17+6.61 s
+  round 825: train $13,178; kl 0.0050 clipped 0.05 entropy 1.40; 0.18+21.31+5.51 s
+  round 826: train $13,074; kl 0.0048 clipped 0.05 entropy 1.39; 0.18+21.23+2.28 s
+  round 827: train $13,080; kl 0.0051 clipped 0.05 entropy 1.40; 0.18+21.24+2.21 s
+  round 828: train $13,115; kl 0.0047 clipped 0.05 entropy 1.42; 0.21+21.43+2.14 s
+  round 829: train $13,237; kl 0.0047 clipped 0.05 entropy 1.41; 0.19+21.1+2.08 s
+  round 830: train $13,170, validation $12,532.38; kl 0.0049 clipped 0.05 entropy 1.42; 0.17+21.2+2.09 s
+  round 831: train $13,119; kl 0.0049 clipped 0.05 entropy 1.41; 0.18+20.92+5.14 s
+  round 832: train $13,022; kl 0.0050 clipped 0.05 entropy 1.41; 0.19+21.33+5.23 s
+  round 833: train $13,162; kl 0.0051 clipped 0.05 entropy 1.41; 0.18+21.49+1.93 s
+  round 834: train $13,166; kl 0.0048 clipped 0.05 entropy 1.41; 0.19+21.18+6.76 s
+  round 835: train $12,986; kl 0.0048 clipped 0.05 entropy 1.42; 0.17+21.41+6.21 s
+  round 836: train $13,063; kl 0.0048 clipped 0.05 entropy 1.41; 0.17+21.34+1.93 s
+  round 837: train $13,090; kl 0.0054 clipped 0.05 entropy 1.41; 0.19+21.23+2.27 s
+  round 838: train $13,130; kl 0.0045 clipped 0.05 entropy 1.41; 0.19+21.44+5.61 s
+  round 839: train $13,122; kl 0.0054 clipped 0.05 entropy 1.39; 0.18+21.31+5.58 s
+  round 840: train $12,992, validation $12,522.50; kl 0.0053 clipped 0.05 entropy 1.40; 0.18+21.43+2.27 s
+  round 841: train $13,195; kl 0.0050 clipped 0.05 entropy 1.39; 0.17+21.01+2.64 s
+  round 842: train $13,248; kl 0.0046 clipped 0.05 entropy 1.40; 0.17+21.53+2.17 s
+  round 843: train $13,122; kl 0.0052 clipped 0.05 entropy 1.39; 0.18+21.26+2.11 s
+  round 844: train $13,134; kl 0.0048 clipped 0.05 entropy 1.39; 0.19+21.27+7.22 s
+  round 845: train $13,265; kl 0.0049 clipped 0.05 entropy 1.39; 0.18+21.5+7.37 s
+  round 846: train $13,115; kl 0.0050 clipped 0.05 entropy 1.38; 0.19+21.24+4.91 s
+  round 847: train $13,104; kl 0.0049 clipped 0.05 entropy 1.38; 0.18+21.34+4.57 s
+  round 848: train $12,992; kl 0.0048 clipped 0.05 entropy 1.37; 0.17+21.17+1.96 s
+  round 849: train $13,202; kl 0.0048 clipped 0.05 entropy 1.37; 0.19+21.2+2.02 s
+  round 850: train $13,305, validation $12,543.03; kl 0.0049 clipped 0.05 entropy 1.37; 0.18+21.21+5.99 s
+  round 851: train $13,167; kl 0.0047 clipped 0.05 entropy 1.37; 0.17+21.05+2.66 s
+  round 852: train $13,133; kl 0.0049 clipped 0.05 entropy 1.37; 0.17+21.44+6.18 s
+  round 853: train $13,377; kl 0.0048 clipped 0.05 entropy 1.36; 0.18+21.29+2.35 s
+  round 854: train $13,244; kl 0.0049 clipped 0.05 entropy 1.35; 1.18+21.35+2.39 s
+  round 855: train $13,210; kl 0.0051 clipped 0.05 entropy 1.36; 0.18+21.15+6.8 s
+  round 856: train $13,078; kl 0.0048 clipped 0.05 entropy 1.35; 0.18+21.34+2.53 s
+  round 857: train $13,098; kl 0.0052 clipped 0.05 entropy 1.35; 0.18+21.41+7.92 s
+  round 858: train $13,212; kl 0.0046 clipped 0.05 entropy 1.35; 0.18+21.43+7.41 s
+  round 859: train $13,201; kl 0.0049 clipped 0.05 entropy 1.36; 0.18+21.51+1.94 s
+  round 860: train $13,147, validation $12,559.26; kl 0.0052 clipped 0.05 entropy 1.36; 0.18+21.24+1.97 s
+  round 861: train $13,152; kl 0.0050 clipped 0.05 entropy 1.37; 0.17+21.17+6.95 s
+  round 862: train $13,276; kl 0.0049 clipped 0.05 entropy 1.35; 0.18+21.44+6.57 s
+  round 863: train $13,192; kl 0.0047 clipped 0.05 entropy 1.34; 0.18+21.38+1.9 s
+  round 864: train $13,240; kl 0.0050 clipped 0.05 entropy 1.35; 0.17+21.17+4.87 s
+  round 865: train $13,255; kl 0.0047 clipped 0.05 entropy 1.35; 0.17+21.27+2.06 s
+  round 866: train $13,171; kl 0.0050 clipped 0.05 entropy 1.34; 0.19+21.19+2.19 s
+  round 867: train $13,233; kl 0.0048 clipped 0.05 entropy 1.34; 0.17+21.2+2.31 s
+  round 868: train $13,155; kl 0.0051 clipped 0.05 entropy 1.35; 0.17+21.26+6.89 s
+  round 869: train $13,149; kl 0.0048 clipped 0.05 entropy 1.35; 0.18+21.48+5.81 s
+  round 870: train $13,208, validation $12,525.12; kl 0.0050 clipped 0.05 entropy 1.35; 0.17+21.42+5.33 s
+  round 871: train $13,179; kl 0.0050 clipped 0.05 entropy 1.34; 0.17+21.18+5.52 s
+  round 872: train $13,109; kl 0.0049 clipped 0.05 entropy 1.34; 0.18+21.37+1.97 s
+  round 873: train $13,215; kl 0.0045 clipped 0.05 entropy 1.34; 0.19+21.19+7.26 s
+  round 874: train $13,224; kl 0.0048 clipped 0.05 entropy 1.34; 0.18+21.27+4.62 s
+  round 875: train $13,153; kl 0.0053 clipped 0.05 entropy 1.35; 0.18+21.41+6.22 s
+  round 876: train $13,104; kl 0.0051 clipped 0.05 entropy 1.32; 0.19+21.5+1.92 s
+  round 877: train $13,380; kl 0.0051 clipped 0.05 entropy 1.32; 0.19+21.32+4.96 s
+  round 878: train $13,136; kl 0.0049 clipped 0.05 entropy 1.31; 0.18+21.76+2.04 s
+  round 879: train $13,219; kl 0.0047 clipped 0.05 entropy 1.32; 0.19+21.29+1.98 s
+  round 880: train $13,201, validation $12,543.15; kl 0.0050 clipped 0.05 entropy 1.31; 0.17+21.24+7.49 s
+  round 881: train $13,216; kl 0.0051 clipped 0.05 entropy 1.30; 0.17+21.01+5.92 s
+  round 882: train $13,190; kl 0.0048 clipped 0.05 entropy 1.31; 0.18+21.46+6.92 s
+  round 883: train $13,186; kl 0.0048 clipped 0.05 entropy 1.32; 0.18+21.44+5.78 s
+  round 884: train $13,107; kl 0.0054 clipped 0.05 entropy 1.32; 0.18+21.48+2.21 s
+  round 885: train $13,166; kl 0.0047 clipped 0.05 entropy 1.32; 1.26+21.4+2.03 s
+  round 886: train $13,211; kl 0.0047 clipped 0.05 entropy 1.33; 0.19+21.22+2.03 s
+  round 887: train $13,110; kl 0.0049 clipped 0.05 entropy 1.33; 0.17+21.32+5.82 s
+  round 888: train $13,230; kl 0.0048 clipped 0.05 entropy 1.32; 0.18+21.35+4.92 s
+  round 889: train $13,136; kl 0.0049 clipped 0.05 entropy 1.33; 0.18+21.45+1.93 s
+  round 890: train $13,170, validation $12,525.19; kl 0.0053 clipped 0.05 entropy 1.32; 0.18+21.27+1.94 s
+  round 891: train $13,234; kl 0.0049 clipped 0.05 entropy 1.32; 0.19+21.05+5.17 s
+  round 892: train $13,176; kl 0.0050 clipped 0.05 entropy 1.33; 0.18+21.43+1.95 s
+  round 893: train $13,040; kl 0.0049 clipped 0.05 entropy 1.32; 0.18+21.27+4.96 s
+  round 894: train $13,044; kl 0.0049 clipped 0.05 entropy 1.33; 0.18+21.26+7.0 s
+  round 895: train $13,221; kl 0.0050 clipped 0.05 entropy 1.32; 0.18+21.41+7.28 s
+  round 896: train $13,180; kl 0.0053 clipped 0.05 entropy 1.32; 0.18+21.34+2.37 s
+  round 897: train $13,142; kl 0.0050 clipped 0.05 entropy 1.33; 0.18+21.21+2.66 s
+  round 898: train $13,107; kl 0.0049 clipped 0.05 entropy 1.34; 0.18+21.29+2.33 s
+  round 899: train $13,104; kl 0.0050 clipped 0.05 entropy 1.33; 0.17+21.32+6.55 s
+  round 900: train $13,195, validation $12,535.65; kl 0.0051 clipped 0.05 entropy 1.33; 0.17+21.43+5.26 s
+  round 901: train $13,162; kl 0.0047 clipped 0.05 entropy 1.33; 0.17+21.01+2.03 s
+  round 902: train $13,193; kl 0.0047 clipped 0.05 entropy 1.34; 0.19+21.41+7.03 s
+  round 903: train $13,135; kl 0.0052 clipped 0.05 entropy 1.35; 0.19+21.49+1.94 s
+  round 904: train $13,126; kl 0.0048 clipped 0.05 entropy 1.34; 0.19+21.28+1.99 s
+  round 905: train $13,175; kl 0.0048 clipped 0.05 entropy 1.34; 0.17+21.13+6.01 s
+  round 906: train $13,256; kl 0.0051 clipped 0.05 entropy 1.33; 0.18+21.51+2.01 s
+  round 907: train $13,216; kl 0.0054 clipped 0.05 entropy 1.34; 0.19+21.28+2.12 s
+  round 908: train $13,136; kl 0.0051 clipped 0.05 entropy 1.33; 0.19+21.36+2.27 s
+  round 909: train $13,184; kl 0.0053 clipped 0.05 entropy 1.34; 0.18+21.27+7.12 s
+  round 910: train $13,219, validation $12,520.58; kl 0.0053 clipped 0.05 entropy 1.33; 0.17+21.29+2.3 s
+  round 911: train $13,257; kl 0.0048 clipped 0.05 entropy 1.32; 0.18+21.07+2.8 s
+  round 912: train $13,013; kl 0.0050 clipped 0.05 entropy 1.33; 0.2+21.28+2.4 s
+  round 913: train $13,241; kl 0.0050 clipped 0.05 entropy 1.33; 0.19+21.23+2.31 s
+  round 914: train $13,305; kl 0.0050 clipped 0.05 entropy 1.33; 0.19+21.5+2.43 s
+  round 915: train $13,185; kl 0.0054 clipped 0.05 entropy 1.33; 0.17+21.27+2.26 s
+  round 916: train $13,288; kl 0.0050 clipped 0.05 entropy 1.33; 0.18+21.42+4.75 s
+  round 917: train $13,092; kl 0.0050 clipped 0.05 entropy 1.33; 0.18+21.39+1.9 s
+  round 918: train $13,122; kl 0.0053 clipped 0.05 entropy 1.33; 0.18+21.35+1.95 s
+  round 919: train $13,068; kl 0.0052 clipped 0.05 entropy 1.32; 0.19+21.53+4.61 s
+  round 920: train $13,026, validation $12,534.22; kl 0.0050 clipped 0.05 entropy 1.33; 0.17+21.32+1.92 s
+  round 921: train $13,061; kl 0.0049 clipped 0.05 entropy 1.33; 0.18+21.09+1.95 s
+  round 922: train $13,259; kl 0.0052 clipped 0.05 entropy 1.33; 0.19+21.28+2.15 s
+  round 923: train $13,208; kl 0.0050 clipped 0.05 entropy 1.33; 0.19+21.22+8.46 s
+  round 924: train $13,222; kl 0.0048 clipped 0.05 entropy 1.33; 0.18+21.46+2.4 s
+  round 925: train $13,151; kl 0.0052 clipped 0.05 entropy 1.33; 0.18+21.2+6.01 s
+  round 926: train $13,282; kl 0.0051 clipped 0.05 entropy 1.33; 0.17+21.38+2.7 s
+  round 927: train $13,182; kl 0.0049 clipped 0.05 entropy 1.34; 0.18+21.27+6.65 s
+  round 928: train $13,103; kl 0.0048 clipped 0.05 entropy 1.35; 0.19+21.58+2.66 s
+  round 929: train $13,194; kl 0.0051 clipped 0.05 entropy 1.34; 0.18+21.61+2.07 s
+  round 930: train $13,341, validation $12,514.91; kl 0.0054 clipped 0.06 entropy 1.35; 0.19+21.19+2.12 s
+  round 931: train $13,043; kl 0.0051 clipped 0.05 entropy 1.34; 0.17+21.11+2.13 s
+  round 932: train $13,272; kl 0.0049 clipped 0.05 entropy 1.35; 0.18+21.21+6.19 s
+  round 933: train $13,113; kl 0.0050 clipped 0.05 entropy 1.35; 0.18+21.35+5.04 s
+  round 934: train $13,183; kl 0.0053 clipped 0.05 entropy 1.36; 0.17+21.47+5.09 s
+  round 935: train $13,195; kl 0.0050 clipped 0.05 entropy 1.34; 0.17+21.43+1.88 s
+  round 936: train $12,976; kl 0.0053 clipped 0.06 entropy 1.35; 0.18+21.31+1.85 s
+  round 937: train $13,156; kl 0.0051 clipped 0.05 entropy 1.35; 0.17+21.16+2.03 s
+  round 938: train $13,235; kl 0.0055 clipped 0.06 entropy 1.35; 0.18+21.31+5.44 s
+  round 939: train $13,057; kl 0.0054 clipped 0.06 entropy 1.35; 0.18+21.45+2.4 s
+  round 940: train $13,214, validation $12,544.61; kl 0.0055 clipped 0.06 entropy 1.35; 0.17+21.24+7.05 s
+  round 941: train $13,140; kl 0.0054 clipped 0.05 entropy 1.34; 0.17+21.12+6.57 s
+  round 942: train $13,207; kl 0.0052 clipped 0.05 entropy 1.33; 0.18+21.3+2.23 s
+  round 943: train $13,291; kl 0.0055 clipped 0.05 entropy 1.34; 0.18+21.44+5.13 s
+  round 944: train $13,278; kl 0.0054 clipped 0.05 entropy 1.34; 0.18+21.47+2.03 s
+  round 945: train $13,154; kl 0.0053 clipped 0.05 entropy 1.34; 0.18+21.4+6.81 s
+  round 946: train $13,117; kl 0.0049 clipped 0.05 entropy 1.33; 0.18+21.38+1.96 s
+  round 947: train $13,280; kl 0.0051 clipped 0.05 entropy 1.33; 0.18+21.15+2.0 s
+  round 948: train $13,181; kl 0.0052 clipped 0.05 entropy 1.34; 0.18+21.57+1.92 s
+  round 949: train $13,057; kl 0.0054 clipped 0.05 entropy 1.33; 0.18+21.28+1.95 s
+  round 950: train $12,981, validation $12,547.83; kl 0.0049 clipped 0.05 entropy 1.32; 0.18+21.33+1.88 s
+  round 951: train $13,190; kl 0.0050 clipped 0.05 entropy 1.33; 0.18+21.08+5.18 s
+  round 952: train $13,135; kl 0.0053 clipped 0.06 entropy 1.33; 0.19+21.42+6.49 s
+  round 953: train $13,129; kl 0.0051 clipped 0.05 entropy 1.33; 0.18+21.54+4.93 s
+  round 954: train $13,277; kl 0.0053 clipped 0.05 entropy 1.33; 0.17+21.17+2.3 s
+  round 955: train $13,191; kl 0.0053 clipped 0.05 entropy 1.33; 0.18+21.22+2.39 s
+  round 956: train $13,205; kl 0.0054 clipped 0.05 entropy 1.32; 0.19+21.11+5.93 s
+  round 957: train $13,119; kl 0.0051 clipped 0.06 entropy 1.31; 0.17+21.57+6.32 s
+  round 958: train $13,150; kl 0.0052 clipped 0.05 entropy 1.31; 0.18+21.52+2.0 s
+  round 959: train $13,258; kl 0.0049 clipped 0.05 entropy 1.31; 0.18+21.21+2.01 s
+  round 960: train $13,038, validation $12,546.02; kl 0.0050 clipped 0.05 entropy 1.30; 0.17+21.26+2.08 s
+  round 961: train $13,050; kl 0.0049 clipped 0.05 entropy 1.30; 0.18+21.02+1.98 s
+  round 962: train $13,050; kl 0.0054 clipped 0.05 entropy 1.31; 0.18+21.17+5.25 s
+  round 963: train $13,295; kl 0.0052 clipped 0.05 entropy 1.31; 1.32+21.43+1.98 s
+  round 964: train $13,097; kl 0.0053 clipped 0.05 entropy 1.31; 0.19+21.18+1.96 s
+  round 965: train $13,073; kl 0.0053 clipped 0.05 entropy 1.31; 0.17+21.15+1.98 s
+  round 966: train $13,221; kl 0.0052 clipped 0.05 entropy 1.29; 0.18+21.19+2.08 s
+  round 967: train $13,122; kl 0.0050 clipped 0.05 entropy 1.29; 0.18+21.15+6.43 s
+  round 968: train $13,077; kl 0.0050 clipped 0.05 entropy 1.30; 0.18+21.41+2.37 s
+  round 969: train $13,277; kl 0.0055 clipped 0.05 entropy 1.30; 0.17+21.17+6.23 s
+  round 970: train $13,173, validation $12,535.89; kl 0.0050 clipped 0.05 entropy 1.28; 0.17+21.47+2.46 s
+  round 971: train $13,136; kl 0.0054 clipped 0.05 entropy 1.29; 0.18+21.03+7.4 s
+  round 972: train $13,233; kl 0.0049 clipped 0.05 entropy 1.29; 0.18+21.69+5.75 s
+  round 973: train $13,106; kl 0.0048 clipped 0.05 entropy 1.29; 0.19+21.44+2.13 s
+  round 974: train $12,999; kl 0.0049 clipped 0.05 entropy 1.28; 0.18+21.27+2.06 s
+  round 975: train $13,158; kl 0.0053 clipped 0.05 entropy 1.28; 0.18+21.15+6.96 s
+  round 976: train $13,100; kl 0.0049 clipped 0.05 entropy 1.29; 0.17+21.38+1.88 s
+  round 977: train $13,184; kl 0.0052 clipped 0.06 entropy 1.29; 0.19+21.35+2.05 s
+  round 978: train $13,189; kl 0.0055 clipped 0.05 entropy 1.29; 0.19+21.23+2.07 s
+  round 979: train $13,099; kl 0.0051 clipped 0.05 entropy 1.30; 0.19+21.23+2.05 s
+  round 980: train $13,106, validation $12,524.82; kl 0.0052 clipped 0.05 entropy 1.30; 0.18+21.23+2.12 s
+  round 981: train $13,147; kl 0.0050 clipped 0.05 entropy 1.28; 0.17+21.02+2.14 s
+  round 982: train $13,281; kl 0.0051 clipped 0.05 entropy 1.29; 0.18+21.3+2.68 s
+  round 983: train $13,146; kl 0.0055 clipped 0.05 entropy 1.29; 0.19+21.43+6.39 s
+  round 984: train $13,144; kl 0.0056 clipped 0.05 entropy 1.30; 0.18+21.39+2.3 s
+  round 985: train $13,199; kl 0.0050 clipped 0.05 entropy 1.29; 0.18+21.27+2.72 s
+  round 986: train $13,051; kl 0.0052 clipped 0.05 entropy 1.30; 0.17+21.37+2.35 s
+  round 987: train $13,137; kl 0.0051 clipped 0.05 entropy 1.28; 0.18+21.29+6.68 s
+  round 988: train $13,143; kl 0.0053 clipped 0.05 entropy 1.29; 0.18+21.47+2.04 s
+  round 989: train $13,157; kl 0.0055 clipped 0.05 entropy 1.29; 0.18+21.32+6.64 s
+  round 990: train $13,157, validation $12,520.73; kl 0.0050 clipped 0.05 entropy 1.30; 0.18+21.44+1.99 s
+  round 991: train $13,079; kl 0.0051 clipped 0.05 entropy 1.31; 0.18+21.42+5.33 s
+  round 992: train $13,048; kl 0.0052 clipped 0.05 entropy 1.29; 0.17+21.4+1.97 s
+  round 993: train $13,157; kl 0.0049 clipped 0.05 entropy 1.28; 0.18+21.3+1.99 s
+  round 994: train $13,092; kl 0.0052 clipped 0.05 entropy 1.29; 0.18+21.41+2.03 s
+  round 995: train $13,166; kl 0.0051 clipped 0.05 entropy 1.30; 0.18+21.21+2.09 s
+  round 996: train $13,349; kl 0.0049 clipped 0.05 entropy 1.28; 0.18+21.19+2.22 s
+  round 997: train $13,207; kl 0.0055 clipped 0.06 entropy 1.29; 0.17+21.3+2.34 s
+  round 998: train $13,114; kl 0.0053 clipped 0.05 entropy 1.29; 0.18+21.15+2.64 s
+  round 999: train $13,307; kl 0.0054 clipped 0.05 entropy 1.29; 0.2+21.3+6.68 s
+  round 1000: train $13,152, validation $12,533.25; kl 0.0052 clipped 0.05 entropy 1.29; 0.18+21.35+2.23 s
+>>> PPO seed 0: complete; validation $12,506 -> best $12,559 (round 860)
+=== done in 25527.3s ===

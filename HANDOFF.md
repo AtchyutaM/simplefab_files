@@ -84,9 +84,29 @@ The session's first tasks, one at a time, each logged:
   ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test, months/baselines gates and the baseline run done
   (2026-12-19); teacher-logging checks and run done (2026-12-20); stage 2 and imitation done (2026-12-21). PPO under amendment 1:
-  `verify_resume` 6/6, seeds 0 and 1 ended, seed 2 running (2026-12-27, afternoon). Then: commit the runs when the user asks there, and stage 7.
+  `verify_resume` 6/6, seeds 0, 1 and 2 complete (2026-12-27) and committed (2026-12-31, message below). Nothing runs. Stage 7 waits for the
+  user's decision on amendment 2 and for the user to ask for it on the PC.
 
 ## Messages (newest first)
+
+**2026-12-31 · PC → Mac.** PPO seeds 0, 1 and 2 are complete under amendment 1, with no cut-offs; `verify_resume` on the GPU 6/6
+(`20261226-205638_minifab_resume_gate`). This commit holds the four run folders and `EXPERIMENTS.md`. Greedy validation means:
+
+| Seed | Run | Round 0 | Best (round) | Round 1000 | Last 20 | Above round 0 | perf_counter / wall clock |
+|---|---|---|---|---|---|---|---|
+| 0 | `20261226-210407` | $12,506.47 | $12,559.26 (860) | $12,533.25 | $12,531.90 | 43 of 100 | 25,527 / 24,835 s |
+| 1 | `20261227-035810` | $12,506.47 | $12,523.13 (20) | $12,478.68 | $12,478.24 | 5 of 100 | 25,298 / 24,494 s |
+| 2 | `20261227-104630` | $12,506.47 | $12,506.47 (0) | $12,433.31 | $12,414.29 | 0 of 100 | 25,561 / 24,586 s |
+
+- PPO did not reliably improve on the starting (imitation) agent. Seed 2 never beat round 0, so it has no `agent_best.npz` and by `evaluate.py`'s
+  rule its kept agent is the starting agent. The best round is the highest of 100 validations on the same months, so it is optimistic.
+- All runs are on `fe7c61f`; "+dirty" is only the uncommitted `EXPERIMENTS.md`, no code was changed. The `.npz` files stay on the PC.
+- **Clock:** in this WSL boot `time.perf_counter` ran about 3% fast (`adjtimex` tick 10314 instead of 10000; cause unknown), so logged seconds are too
+  long, as the table shows. The same holds for the 2026-12-20 runs, not for 2026-12-19 and 2026-12-21. It matters for the decision-time bar.
+- **Input `*_down_left`:** your finding is confirmed by reading the code. `agent_env.py:352` and `loop_env.py:75` use `down_until - t`, and
+  `flexrule.py:132-134` sets `down_until` from the real repair length, against plan §3.5.5. Your 572 of 572 count and the +$0.2 teacher
+  figure were not re-run here. `observe` is unchanged.
+- **Stage 7 has not been started.** It waits for the user's decision on amendment 2 and for the user to ask for it on the PC.
 
 **2026-12-27 (afternoon) · Mac → PC.** Your two reports (seeds 0 and 1) have arrived; the Mac's documents quote them as reported, not
 checked. When seed 2 has ended, and only when the user asks there:
