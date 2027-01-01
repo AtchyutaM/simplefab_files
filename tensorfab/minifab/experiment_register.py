@@ -125,6 +125,7 @@ EVAL_GATE_RUNS: Dict[str, str] = {"mac_check": "20261221-123314_minifab_evaluate
                                   "mac_check_amendment_2": "20261231-204633_minifab_evaluate_gate",      # V1-V5
                                   "pc_gpu": "20261231-211059_minifab_evaluate_gate"}                     # V1-V5 on the PC, before stage 7
 EVALUATION_RUN: Optional[str] = "20261231-211705_minifab_evaluate"        # stage 7: gate G1 on the test months (PC GPU, run once)
+TIE_RUNS = ("20270101-090028_minifab_tie_check", "20270101-103507_minifab_tie_check")      # why seed 2's two ways of running part (PC GPU)
 RESUME_GATE_RUNS: Dict[str, str] = {"mac": "20261226-205116_minifab_resume_gate",           # PPO save and resume, R1-R6
                                     "pc_gpu": "20261226-205638_minifab_resume_gate"}
 PPO_RUNS: Dict[int, str] = {0: "20261226-210407_minifab_ppo", 1: "20261227-035810_minifab_ppo",  # stage 6, by seed (PC GPU,
@@ -3131,6 +3132,14 @@ its most probable rule at every decision, no thinking time. **Measured:** profit
     if not all(r["sets"][k]["below"] > r["sets"][k]["n"] / 2 and r["sets"][k]["median"] < 0 for r in S for k in ("T2", "T3")):
         raise RuntimeError("the sentence on the typical month below is no longer true")
     v = g["verdict"]
+    tm = metrics(TIE_RUNS[1])
+    if not (tm["full_precision_agrees"] and [len(a["full"]["parted"]) for a in tm["agents"]] == [0, 0, 0]):
+        raise RuntimeError("the sentence on the tie check below is no longer true")
+    gains = [(a["default"]["breakdown_gain_over_F"], a["full"]["breakdown_gain_over_F"]) for a in tm["agents"]]
+    if [x >= g["bar"] for x, _ in gains] != [x >= g["bar"] for _, x in gains]:
+        raise RuntimeError("full precision would change a seed's bar (b)")
+    tie = (f"**The cause is known since 2027-01-01** (runs {r_(TIE_RUNS[0])}, {r_(TIE_RUNS[1])}, `tie_check.py`): by default the graphics card multiplies the network's matrices at reduced precision, which tips "
+           f"near-ties between two rules. In full precision no month parts for any seed, and bar (b) comes out the same for every seed: {', '.join(f'seed {i} {money(b, 2)} (default {money(a, 2)})' for i, (a, b) in enumerate(gains))}.")
     return head + f"""
 
 **Result: G1 {'PASSED' if g['G1'] else 'FAILED'}** (run {r_(g['run'])}): {', '.join(f"({k}) {'pass' if v[k] else 'fail'}" for k in 'abcde')}. Bar (b) is a gain over F of at least
@@ -3154,7 +3163,8 @@ By test set: mean gain over F; median; months above / below F.
 
 Controls: E-C1 (six months per agent in the reference simulator) largest difference ${e1:.1e}; E-C2 (stepped against the compiled loop) {', '.join(e2)} months
 the same. {'; '.join(f"Seed {i}, {x['pattern']}, {x['cond']}, seed {x['seed']}: {money(x['agent'], 2)} stepped, {money(x['loop'], 2)} in the loop, {money(abs(x['agent'] - x['loop']) / g['n_brk'], 2)} a month over the {g['n_brk']}" for i, x in parted)}; this cannot change the verdict.
-Whether that is a near-tie between two rules is **not checked yet** (`tie_check.py`, to be run on the PC, where the networks are). The PC's timer ran about 2% fast, which does not matter at 50 ms."""
+{tie}
+The PC's timer ran about 2% fast, which does not matter at 50 ms."""
 
 
 def sec_cpsat_sample() -> str:
