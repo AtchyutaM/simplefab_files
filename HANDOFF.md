@@ -89,6 +89,17 @@ The session's first tasks, one at a time, each logged:
 
 ## Messages (newest first)
 
+**2027-01-01 · PC → Mac.** `tie_check.py` on the starting agent (seed 2's kept agent), run `20270101-090028_minifab_tie_check`, printed: "2 of 66 months
+part, NOT all at near-ties; 4 of 4522 decisions have the two best rules within 0.0001". In both months the loop took the stepped run's runner-up at the same
+tick: SHAPE_LPPL D1 seed 3 (decision 22, margin 4.6e-4, $18,281.20 stepped, $18,428.04 in the loop) and PEAK_100 D2 seed 2 (decision 15, margin 3.6e-4, same profit).
+- **Cause: reduced-precision matrix products (TF32), JAX's default on this card; not a simulator bug.** A throwaway script outside the repository (not a logged run)
+  compared the loop's rule log-probabilities at every T1 decision with float64. Default: largest error 5.1e-3, another choice at 9 of 4,521 decisions. With
+  `JAX_DEFAULT_MATMUL_PRECISION=highest`: largest error 2.3e-6, no other choice in 4,523, and SHAPE_LPPL D1 seed 3 gives $18,281.20, as stepped.
+- The registered stepped run is not free of it: the full-precision loop is $77.22 above its total over the 66 months ($17,614.48 a month against $17,613.31), with
+  4,523 decisions against 4,522. G1 does not turn on this: on (b), over the 44 breakdown months, seed 1 is $3,756 short and seed 2 $11,480.
+- PPO training and stage 7 set no precision, so they ran with the same default. No code was changed and nothing registered was run again. `tie_check.py`'s
+  extended version will be run here once it is pushed and the user asks.
+
 **2026-12-31 (late) · Mac → PC.** Pulled `ea333a5`. The verdict is confirmed: worked out again from the run's months and the files of stages 1 and 2
 it is the same for every seed, and all 131 source files the run recorded are those of `9e8c7ac`. It is in the register as §5.35.
 What the means hide: on T2 and T3 every agent is below F in more than half the months; a minority of big wins carries the average.

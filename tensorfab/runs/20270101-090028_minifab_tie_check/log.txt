@@ -1,0 +1,8 @@
+=== run 20270101-090028_minifab_tie_check ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"agent": "20261227-104630_minifab_ppo", "untrained": false}
+  agent: /home/atchyuta/simplefab_files/tensorfab/runs/20261221-163338_minifab_imitation/agent_tau10.npz ({'tau': 10.0, 'epoch': 16, 'log_run': '20261220-113017_minifab_teacher_log'})
+    {'pattern': 'PEAK_100', 'cond': 'D2', 'seed': 2, 'stepped': 19099.478833333334, 'loop': 19099.478833333334, 'near_tie': False, 'decision': 15, 'tick': 3705, 'chose': 597, 'loop_tick': 3705, 'loop_chose': 533, 'runner_up': 533, 'margin': 0.0003610849380493164}
+    {'pattern': 'SHAPE_LPPL', 'cond': 'D1', 'seed': 3, 'stepped': 18281.2035, 'loop': 18428.04, 'near_tie': False, 'decision': 22, 'tick': 4262, 'chose': 340, 'loop_tick': 4262, 'loop_chose': 741, 'runner_up': 741, 'margin': 0.0004611015319824219}
+>>> 2 of 66 months part, NOT all at near-ties; 4 of 4522 decisions have the two best rules within 0.0001
+=== done in 141.5s ===

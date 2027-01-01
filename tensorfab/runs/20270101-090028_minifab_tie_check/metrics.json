@@ -1,0 +1,39 @@
+{
+  "months": 66,
+  "decisions": 4522,
+  "decisions_closer_than": 0.0001,
+  "close_decisions": 4,
+  "parted": [
+    {
+      "pattern": "PEAK_100",
+      "cond": "D2",
+      "seed": 2,
+      "stepped": 19099.478833333334,
+      "loop": 19099.478833333334,
+      "near_tie": false,
+      "decision": 15,
+      "tick": 3705,
+      "chose": 597,
+      "loop_tick": 3705,
+      "loop_chose": 533,
+      "runner_up": 533,
+      "margin": 0.0003610849380493164
+    },
+    {
+      "pattern": "SHAPE_LPPL",
+      "cond": "D1",
+      "seed": 3,
+      "stepped": 18281.2035,
+      "loop": 18428.04,
+      "near_tie": false,
+      "decision": 22,
+      "tick": 4262,
+      "chose": 340,
+      "loop_tick": 4262,
+      "loop_chose": 741,
+      "runner_up": 741,
+      "margin": 0.0004611015319824219
+    }
+  ],
+  "all_near_ties": false
+}

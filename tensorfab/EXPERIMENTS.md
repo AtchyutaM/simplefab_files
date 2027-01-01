@@ -318,3 +318,4 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261231-211059_minifab_evaluate_gate` | minifab_evaluate_gate | evaluation checks: 5/5 | 372 | gpu | 9e8c7ac |
 | `20261231-211705_minifab_evaluate` | minifab_evaluate | G1: FAIL — (a) pass, (b) fail, (c) pass, (d) pass, (e) fail; (a)-(c) with the expected repair end: fail | 6056 | gpu | 9e8c7ac+dirty |
 | `20261231-230546_minifab_tie_check` | minifab_tie_check | 0 of 66 months part; 197 of 4450 decisions have the two best rules within 0.0001 | 13 | cpu | ea333a5+dirty |
+| `20270101-090028_minifab_tie_check` | minifab_tie_check | 2 of 66 months part, NOT all at near-ties; 4 of 4522 decisions have the two best rules within 0.0001 | 141 | gpu | 6cdaa0a |
