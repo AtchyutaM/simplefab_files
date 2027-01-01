@@ -1,0 +1,11 @@
+=== run 20261231-211059_minifab_evaluate_gate ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"agents": [], "planner_run": null, "sets": ["T1", "T2", "T3", "T4"], "ref_sample": 6, "check": true, "prereg": "publication_plan.md \u00a73.5.21"}
+  [PASS] V1 the teacher as a chooser == stage 1's teacher (2 T1 months); its regret <= $0.01  profit difference $0.0e+00; choices identical; largest regret $0.0000
+  [PASS] V2 an agent stepped == the same agent in the compiled loop (2 months)  largest difference $0.0e+00
+  [PASS] V3 an agent's month replays in the reference simulator  difference $1.1e-11
+  [PASS] V4 a chooser that always keeps the rule in force has regret equal to keeping's  largest difference $0.0e+00; mean keep $89.89
+  [PASS] V5 with the expected repair end, only the X_down_left inputs change, to the expected time left  50 machine-down inputs in 168 decisions, 45 decisions changed; largest error 0.0e+00 ticks
+  decision time (this machine, gpu): median 1.24 ms
+>>> evaluation checks: 5/5
+=== done in 372.2s ===

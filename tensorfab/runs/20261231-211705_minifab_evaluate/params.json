@@ -1,0 +1,17 @@
+{
+  "agents": [
+    "20261226-210407_minifab_ppo",
+    "20261227-035810_minifab_ppo",
+    "20261227-104630_minifab_ppo"
+  ],
+  "planner_run": "20261221-123316_minifab_sampled_planner",
+  "sets": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "ref_sample": 6,
+  "check": false,
+  "prereg": "publication_plan.md \u00a73.5.21"
+}

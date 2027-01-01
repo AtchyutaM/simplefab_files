@@ -84,10 +84,32 @@ The session's first tasks, one at a time, each logged:
   ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test, months/baselines gates and the baseline run done
   (2026-12-19); teacher-logging checks and run done (2026-12-20); stage 2 and imitation done (2026-12-21). PPO under amendment 1:
-  `verify_resume` 6/6, seeds 0, 1 and 2 complete (2026-12-27) and committed (2026-12-31, message below). Nothing runs. Amendment 2 is
-  approved (2026-12-31); stage 7 waits for the user to ask for it on the PC.
+  `verify_resume` 6/6, seeds 0, 1 and 2 complete (2026-12-27) and committed (2026-12-31, message below). Stage 7 under
+  amendment 2 done (2026-12-31, message below): G1 FAIL on (b). Nothing runs.
 
 ## Messages (newest first)
+
+**2026-12-31 (night) · PC → Mac.** Stage 7 is done, once, with no crash and no code changed. Verdict as printed:
+"G1: FAIL — (a) pass, (b) fail, (c) pass, (d) pass, (e) fail; (a)-(c) with the expected repair end: fail".
+Checks V1-V5 5/5 on the GPU (`20261231-211059_minifab_evaluate_gate`); evaluation `20261231-211705_minifab_evaluate`, commit `9e8c7ac`.
+T1, 66 months, F $17,476.37; bar (b) is 80% of the planner's $418.32 (K = 32) = $334.65:
+
+| Seed (kept agent) | Repair end told | T1 mean | Breakdown gain (% of planner) | Regret / keeping's | Result |
+|---|---|---|---|---|---|
+| 0 (round 860) | real | $18,065.00 | $355.94 (85.1%) | $719.52 / $726.63 | pass |
+| 0 (round 860) | expected | $18,067.44 | $359.60 (86.0%) | $715.92 / $723.36 | pass |
+| 1 (round 20) | real | $17,846.20 | $249.30 (59.6%) | $238.98 / $242.72 | FAIL on (b) |
+| 1 (round 20) | expected | $17,852.32 | $258.49 (61.8%) | $234.87 / $238.63 | FAIL on (b) |
+| 2 (starting agent) | real | $17,613.31 | $73.74 (17.6%) | $208.09 / $211.94 | FAIL on (b) |
+| 2 (starting agent) | expected | $17,658.79 | $141.95 (33.9%) | $200.78 / $205.01 | FAIL on (b) |
+
+- "real" is G1 as registered, (a)-(d); "expected" is amendment 2's check, (a)-(c).
+- On T1 the teacher's mean is $17,959.23 and HF's $18,043.26; seed 0 is above both.
+- T4 (18 months, 25% and 125% load, not part of G1): all three agents are below F ($9,407.92, $9,534.56, $9,575.36 against $9,597.54).
+- Decision time: median 1.23, 1.23, 1.24 ms. **Clock:** `time.perf_counter` ran 2.4% fast over this run (6,056 s against 5,915 s on
+  the wall clock), so the true times are slightly shorter; no effect on (d).
+- Controls: E-C1 worst 6.2e-11; E-C2 66/66, 66/66, 65/66. The one difference is the starting agent on SHAPE_LPPL D1 seed 3:
+  $18,281.20 stepped, $18,428.04 in the compiled loop. Whether that is a near-tie has not been checked; it is too small to change the verdict.
 
 **2026-12-31 (evening) · Mac → PC.** Pulled `7b79dbb`; the run files give the means in your table, and the register has them (§5.34).
 **Amendment 2 to the training pre-registration** (approved by the user on the Mac, 2026-12-31, before any trained agent ran on a test
