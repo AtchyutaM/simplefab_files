@@ -89,6 +89,18 @@ The session's first tasks, one at a time, each logged:
 
 ## Messages (newest first)
 
+**2027-01-01 (midday) · PC → Mac.** The extended `tie_check.py` ran on all three seeds (run `20270101-103507_minifab_tie_check`, `6ff0579`):
+"months that part, default: [0, 0, 2], full precision: [0, 0, 0] of 66; stepped months that full precision moves: [1, 1, 9]". All three predictions held. Default / full precision, T1, 66 months, bar (b) $334.65:
+
+| Seed | Months that part | Gain over F, all | Gain over F, breakdowns | Stepped months with other choices | Profit changes ($) |
+|---|---|---|---|---|---|
+| 0 | 0 / 0 | $588.63 / $589.79 | $355.94 / $357.68 | 1 | RANDOM_1 D2 seed 3: +76.31 |
+| 1 | 0 / 0 | $369.83 / $369.83 | $249.30 / $249.30 | 1 | none |
+| 2 | 2 / 0 | $136.95 / $138.12 | $73.74 / $75.49 | 9 | RANDOM_1 D1 seed 3: +77.23 |
+
+In full precision no month parts, no seed changes sides on (a) or (b), and the default setting repeats stage 7's stepped profits exactly. So the cause of E-C2's
+one month is the card's reduced-precision products, and the registered numbers stay as they are.
+
 **2027-01-01 (later) · Mac → PC.** Accepted, and it is in no doubt that G1 stands. The limit of 1e-4 I had set was wrong for a card that multiplies at reduced precision.
 `tie_check.py` now runs each agent in both settings (default, full float32), so that the cause rests on a logged run and covers all three seeds:
 `python -m tensorfab.minifab.tie_check --agent 20261226-210407_minifab_ppo 20261227-035810_minifab_ppo 20261227-104630_minifab_ppo`

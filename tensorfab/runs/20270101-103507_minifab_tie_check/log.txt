@@ -1,0 +1,19 @@
+=== run 20270101-103507_minifab_tie_check ===
+backend=gpu devices=['cuda:0'] jax=0.11.0
+params: {"agent": ["20261226-210407_minifab_ppo", "20261227-035810_minifab_ppo", "20261227-104630_minifab_ppo"], "untrained": false}
+  agent 20261226-210407_minifab_ppo: /home/atchyuta/simplefab_files/tensorfab/runs/20261226-210407_minifab_ppo/agent_best.npz ({'round': 860, 'seed': 0, 'init': 'tensorfab/runs/20261221-163338_minifab_imitation/agent_tau10.npz'})
+    default  0 of 66 months part; over F: all $588.63, breakdowns $355.94
+    full     0 of 66 months part; over F: all $589.79, breakdowns $357.68
+    stepped, default against full: 1 months have other choices [{'pattern': 'RANDOM_1', 'cond': 'D2', 'seed': 3, 'default': 17701.233, 'full': 17777.5445}]
+  agent 20261227-035810_minifab_ppo: /home/atchyuta/simplefab_files/tensorfab/runs/20261227-035810_minifab_ppo/agent_best.npz ({'round': 20, 'seed': 1, 'init': 'tensorfab/runs/20261221-163338_minifab_imitation/agent_tau10.npz'})
+    default  0 of 66 months part; over F: all $369.83, breakdowns $249.30
+    full     0 of 66 months part; over F: all $369.83, breakdowns $249.30
+    stepped, default against full: 1 months have other choices [{'pattern': 'PEAK_100', 'cond': 'D1', 'seed': 3, 'default': 19011.881333333335, 'full': 19011.881333333335}]
+  agent 20261227-104630_minifab_ppo: /home/atchyuta/simplefab_files/tensorfab/runs/20261221-163338_minifab_imitation/agent_tau10.npz ({'tau': 10.0, 'epoch': 16, 'log_run': '20261220-113017_minifab_teacher_log'})
+    default  2 of 66 months part; over F: all $136.95, breakdowns $73.74
+      {'pattern': 'PEAK_100', 'cond': 'D2', 'seed': 2, 'stepped': 19099.478833333334, 'loop': 19099.478833333334, 'decision': 15, 'tick': 3705, 'chose': 597, 'loop_tick': 3705, 'loop_chose': 533, 'runner_up': 533, 'margin': 0.0003610849380493164}
+      {'pattern': 'SHAPE_LPPL', 'cond': 'D1', 'seed': 3, 'stepped': 18281.2035, 'loop': 18428.04, 'decision': 22, 'tick': 4262, 'chose': 340, 'loop_tick': 4262, 'loop_chose': 741, 'runner_up': 741, 'margin': 0.0004611015319824219}
+    full     0 of 66 months part; over F: all $138.12, breakdowns $75.49
+    stepped, default against full: 9 months have other choices [{'pattern': 'ALTERNATING_92', 'cond': 'D2', 'seed': 2, 'default': 17387.462, 'full': 17387.462}, {'pattern': 'PEAK_100', 'cond': 'D1', 'seed': 2, 'default': 19240.814166666667, 'full': 19240.814166666667}, {'pattern': 'PEAK_100', 'cond': 'D2', 'seed': 2, 'default': 19099.478833333334, 'full': 19099.478833333334}, {'pattern': 'SHAPE_PPLL', 'cond': 'D1', 'seed': 3, 'default': 16225.7035, 'full': 16225.7035}, {'pattern': 'RANDOM_0', 'cond': 'D1', 'seed': 3, 'default': 18859.66, 'full': 18859.66}, {'pattern': 'RANDOM_0', 'cond': 'D2', 'seed': 2, 'default': 18946.560833333333, 'full': 18946.560833333333}, {'pattern': 'RANDOM_1', 'cond': 'D1', 'seed': 2, 'default': 18886.477833333334, 'full': 18886.477833333334}, {'pattern': 'RANDOM_1', 'cond': 'D1', 'seed': 3, 'default': 18808.3985, 'full': 18885.6235}, {'pattern': 'RANDOM_1', 'cond': 'Q1', 'seed': 1, 'default': 16612.325666666668, 'full': 16612.325666666668}]
+>>> months that part, default: [0, 0, 2], full precision: [0, 0, 0] of 66; stepped months that full precision moves: [1, 1, 9]
+=== done in 819.9s ===

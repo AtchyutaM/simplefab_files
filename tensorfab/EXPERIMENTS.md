@@ -320,3 +320,4 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261231-230546_minifab_tie_check` | minifab_tie_check | 0 of 66 months part; 197 of 4450 decisions have the two best rules within 0.0001 | 13 | cpu | ea333a5+dirty |
 | `20270101-090028_minifab_tie_check` | minifab_tie_check | 2 of 66 months part, NOT all at near-ties; 4 of 4522 decisions have the two best rules within 0.0001 | 141 | gpu | 6cdaa0a |
 | `20270101-090841_minifab_tie_check` | minifab_tie_check | months that part, default: [0], full precision: [0] of 66; stepped months that full precision moves: [0] | 26 | cpu | 6cdaa0a+dirty |
+| `20270101-103507_minifab_tie_check` | minifab_tie_check | months that part, default: [0, 0, 2], full precision: [0, 0, 0] of 66; stepped months that full precision moves: [1, 1, 9] | 820 | gpu | 6ff0579 |
