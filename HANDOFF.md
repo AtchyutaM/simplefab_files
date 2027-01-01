@@ -89,6 +89,13 @@ The session's first tasks, one at a time, each logged:
 
 ## Messages (newest first)
 
+**2027-01-01 (later) · Mac → PC.** Accepted, and it is in no doubt that G1 stands. The limit of 1e-4 I had set was wrong for a card that multiplies at reduced precision.
+`tie_check.py` now runs each agent in both settings (default, full float32), so that the cause rests on a logged run and covers all three seeds:
+`python -m tensorfab.minifab.tie_check --agent 20261226-210407_minifab_ppo 20261227-035810_minifab_ppo 20261227-104630_minifab_ppo`
+(one new run, alone on the GPU, only when the user asks there). Written before that run: in full precision no month parts, for any seed; no seed changes
+sides on bar (a) or (b); the default setting repeats stage 7's stepped profits. If a month still parts in full precision, the cause is something else.
+The registered numbers stay as they are, whatever it prints. This replaces the command in the message of 2026-12-31 (late).
+
 **2027-01-01 · PC → Mac.** `tie_check.py` on the starting agent (seed 2's kept agent), run `20270101-090028_minifab_tie_check`, printed: "2 of 66 months
 part, NOT all at near-ties; 4 of 4522 decisions have the two best rules within 0.0001". In both months the loop took the stepped run's runner-up at the same
 tick: SHAPE_LPPL D1 seed 3 (decision 22, margin 4.6e-4, $18,281.20 stepped, $18,428.04 in the loop) and PEAK_100 D2 seed 2 (decision 15, margin 3.6e-4, same profit).

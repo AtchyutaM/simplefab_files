@@ -140,6 +140,7 @@ BASELINES_GATE_RUN: Optional[str] = "20261219-170908_minifab_baselines_gate"    
 MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
+    "20270101-090841_minifab_tie_check": "the same test after the check got its full-precision setting; not a result",
     "20261231-230546_minifab_tie_check": "the near-tie check's own test on the Mac, with an untrained network; not a result",
     "20261226-193903_minifab_ppo": "PPO seed 0, second attempt (its one allowed restart), cut off at round 32 of 1,000 by a "
                                    "second WSL kernel panic on the PC (fatal machine check, same status word, 2026-12-26 "

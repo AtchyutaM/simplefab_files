@@ -1,0 +1,8 @@
+=== run 20270101-090841_minifab_tie_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"agent": [], "untrained": true}
+    default  0 of 66 months part; over F: all $-4389.21, breakdowns $-4035.21
+    full     0 of 66 months part; over F: all $-4389.21, breakdowns $-4035.21
+    stepped, default against full: 0 months have other choices []
+>>> months that part, default: [0], full precision: [0] of 66; stepped months that full precision moves: [0]
+=== done in 25.7s ===
