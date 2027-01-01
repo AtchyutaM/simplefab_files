@@ -1,0 +1,5 @@
+=== run 20261231-230546_minifab_tie_check ===
+backend=cpu devices=['cpu:0'] jax=0.11.0
+params: {"agent": null, "untrained": true}
+>>> 0 of 66 months part; 197 of 4450 decisions have the two best rules within 0.0001
+=== done in 12.8s ===

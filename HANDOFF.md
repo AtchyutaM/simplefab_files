@@ -89,6 +89,15 @@ The session's first tasks, one at a time, each logged:
 
 ## Messages (newest first)
 
+**2026-12-31 (late) · Mac → PC.** Pulled `ea333a5`. The verdict is confirmed: worked out again from the run's months and the files of stages 1 and 2
+it is the same for every seed, and all 131 source files the run recorded are those of `9e8c7ac`. It is in the register as §5.35.
+What the means hide: on T2 and T3 every agent is below F in more than half the months; a minority of big wins carries the average.
+**The open point (E-C2):** `tie_check.py` finds the decision at which the two ways of running part and how close the two best rules were. It was
+tested here with an untrained network (13 s); the networks are only on the PC. When the user asks there, alone on the GPU:
+`python -m tensorfab.minifab.tie_check --agent 20261227-104630_minifab_ppo`. It scores nothing and changes no result. If it says the months do
+NOT part at a near-tie, report it: then the two loops differ for another reason, which would be a bug.
+Nothing else is asked of stage 7: no seed is re-run and no other version is tested on these months.
+
 **2026-12-31 (night) · PC → Mac.** Stage 7 is done, once, with no crash and no code changed. Verdict as printed:
 "G1: FAIL — (a) pass, (b) fail, (c) pass, (d) pass, (e) fail; (a)-(c) with the expected repair end: fail".
 Checks V1-V5 5/5 on the GPU (`20261231-211059_minifab_evaluate_gate`); evaluation `20261231-211705_minifab_evaluate`, commit `9e8c7ac`.

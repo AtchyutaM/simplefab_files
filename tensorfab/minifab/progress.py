@@ -17,7 +17,7 @@ import json
 import sys
 from typing import Any, Callable, Dict, List, Optional, Union
 
-AS_OF = "2026-12-27"
+AS_OF = "2026-12-31"
 
 FAST_BENCH_RUN = "20261227-081528_bench"
 
@@ -165,6 +165,16 @@ def r_learner() -> str:
     return "network, in-loop rollout, imitation, PPO built" + (f"; {chk}" if chk else "") + "; design approved"
 
 
+def r_g1() -> str:
+    g = _er().g1_result()
+    if g is None:
+        return "not run"
+    sh = ", ".join(f"{100 * r['real']['brk']['gain'] / g['planner']:.0f}%" for r in g["seeds"])
+    if g["G1"]:
+        raise RuntimeError("the step's name says G1 failed")
+    return (f"{sum(r['real']['b'] for r in g['seeds'])} of {len(g['seeds'])} seeds reached 80% of the planner's gain under breakdowns ({sh}); all had to")
+
+
 def r_ppo() -> str:
     S = _er().ppo_seeds()
     if len(S) < 3:
@@ -200,11 +210,11 @@ STEPS: List[Dict[str, Any]] = [
      "kind": "decision", "detail": "G1 registered (regret below keeping the rule; every seed must pass); training plan approved"},
     {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 26–27", "status": "done", "kind": "step",
      "detail": r_ppo},
-    {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "by Jan 7", "status": "next", "kind": "gate",
-     "detail": "beats F; 80% of the sampled-futures gain; regret below keeping the rule; under 50 ms; all 3 seeds"},
+    {"group": 1, "name": "Stage 7 · Evaluation: gate G1 failed", "when": "Dec 31", "status": "done", "kind": "gate",
+     "detail": r_g1},
     # ---- after G1
-    {"group": 2, "name": "Your decision: the main line of the paper", "when": "about Jan 7", "status": "todo",
-     "kind": "decision", "detail": "taken once gate G1's verdict is in"},
+    {"group": 2, "name": "Your decision: the main line of the paper", "when": "by Jan 7", "status": "next",
+     "kind": "decision", "detail": "gate G1's verdict is in, so it can be taken now"},
     {"group": 2, "name": "Part 2 · Dial A: more choices", "when": "in question", "status": "todo", "kind": "gate",
      "detail": "checking every choice is no longer slow on this fab, so the reason for this part is gone"},
     {"group": 2, "name": "Part 3 · Dial B: a bigger fab", "when": "after Jan 7", "status": "todo", "kind": "gate",

@@ -94,9 +94,9 @@ verified; after a mis-designed first check, the fair re-test passed for the diff
 optimisation test (phase RO, `release_opt.py`) found the release-plan gradient and an exact local search complementary:
 together they beat 30 minutes of CP-SAT from the rule on most patterns in a few minutes (one seed so far). That was November, with every order known and nothing breaking down.
 
-**Since December (as of 2026-12-27)** the question is how to run the fab when machines fail and orders change. Re-choosing the rule at every shift and event ("the teacher") beats the best
-fixed rule in most of the 855 test months. An agent learned from that teacher by imitation; PPO's three registered seeds run on the PC, gate G1 (bars fixed 2026-12-21) is judged by
-about 2027-01-07. The plan's "dial A" (more choices make enumeration too slow) no longer holds on this fab: the optimised simulator scores all of A2 in about half a second.
+**Since December (as of 2026-12-31)** the question is how to run the fab when machines fail and orders change. Re-choosing the rule at every shift and event ("the teacher") beats the best
+fixed rule in most of the 855 test months. An agent learned from that teacher by imitation, then PPO (three registered seeds); it **failed gate G1** on 2026-12-31 (bars fixed
+2026-12-21): one of three seeds reached the bar under breakdowns, every seed had to (register §5.35). What the paper leads with is the user's choice, by about 2027-01-07. The plan's "dial A" (more choices make enumeration too slow) no longer holds on this fab: the optimised simulator scores all of A2 in about half a second.
 Current numbers are always in the register, never here. Illustrated overview (public: anyone with the link):
 https://claude.ai/artifact/3iXmCSnX59od4KhdanDX3T
 
@@ -125,7 +125,8 @@ every decision; shards stay on the PC; gates `verify_teacher_log` TL1-TL10), `cp
 **Stage 2 and the learner (2026-12-21):** `sampled_planner.py` (stage 2, gates `verify_planner` P1-P7); `agent_net.py`
 (network, A0 masks, Adam by hand), `loop_env.py` (policy inside the compiled tick loop, exact rewards), `imitation.py`,
 `ppo.py`; gates `verify_learner` L1-L8 (also times the in-loop rollout); `evaluate.py` (stage 7: agents on the test
-months, regret per decision from the agent's own states, G1's verdict; checks `evaluate --check` V1-V4).
+months, regret per decision from the agent's own states, G1's verdict; checks `evaluate --check` V1-V5); `tie_check.py` (where an
+agent's two ways of running part; needs the PC's networks).
 `ppo.py` saves its full state every round; `--resume <run id>` continues a cut-off run (gates `verify_resume` R1-R6).
 Working rules: pre-register predictions and stop rules before a run; log every run via `tensorfab/logbook.py`; run
 CP-SAT, LP and timing runs alone; never hand-type numbers into deliverables.
@@ -135,7 +136,7 @@ CP-SAT, LP and timing runs alone; never hand-type numbers into deliverables.
 source for the Mac's GPU, CPU threads and NVIDIA (never run there yet). **It is private, this repository is public:** nothing from it but the fact that it exists, its
 equality with the other two and its scoring times goes in here or on the study page (`explainer.py` refuses to write the page if a private card gets in). It also holds copies of `minifab/`, `tensorfab/minifab/` and every
 Mini-Fab run, so it works without this repository. Its `docs/TWO_REPOS.md` says how the two differ.
-- Until the PC's registered training and its evaluation are committed, `minifab/` and `tensorfab/` are changed **here**. After such a
+- The PC's registered training and its evaluation are committed (2026-12-31); until the user decides where the code lives from now on, `minifab/` and `tensorfab/` are changed **here**. After such a
   change, run there: `python -m tools.copies pull`, then `python -m checks.in_sync` (compares all three simulators, about 5 minutes).
 - A feature is finished when the versions that should have it do, and the table `FEATURES.md` there says so.
 - SimpleFab (`simplefab_1p/`, `scripts_1p/`) exists only here.

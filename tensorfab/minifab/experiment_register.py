@@ -122,7 +122,9 @@ LEARNER_GATE_RUNS: Dict[str, str] = {"mac_quick_1": "20261221-114701_minifab_lea
                                      "pc_gpu": "20261221-122302_minifab_learner_gate",        # on the PC (8/8)
                                      "pc_gpu_retest": "20261226-193512_minifab_learner_gate"} # after the kernel panic (8/8, relayed)
 EVAL_GATE_RUNS: Dict[str, str] = {"mac_check": "20261221-123314_minifab_evaluate_gate",      # stage 7 checks V1-V4
-                                  "mac_check_amendment_2": "20261231-204633_minifab_evaluate_gate"}      # V1-V5
+                                  "mac_check_amendment_2": "20261231-204633_minifab_evaluate_gate",      # V1-V5
+                                  "pc_gpu": "20261231-211059_minifab_evaluate_gate"}                     # V1-V5 on the PC, before stage 7
+EVALUATION_RUN: Optional[str] = "20261231-211705_minifab_evaluate"        # stage 7: gate G1 on the test months (PC GPU, run once)
 RESUME_GATE_RUNS: Dict[str, str] = {"mac": "20261226-205116_minifab_resume_gate",           # PPO save and resume, R1-R6
                                     "pc_gpu": "20261226-205638_minifab_resume_gate"}
 PPO_RUNS: Dict[int, str] = {0: "20261226-210407_minifab_ppo", 1: "20261227-035810_minifab_ppo",  # stage 6, by seed (PC GPU,
@@ -138,6 +140,7 @@ BASELINES_GATE_RUN: Optional[str] = "20261219-170908_minifab_baselines_gate"    
 MAC_CMP_RUNS: Dict[str, str] = {"bench": "20261219-161122_minifab_bench", "env": "20261219-162348_minifab_step0f_smoke"}
 # runs that are not results, with the reason (listed in section 8; every other minifab run must be catalogued)
 NOT_RESULTS = {
+    "20261231-230546_minifab_tie_check": "the near-tie check's own test on the Mac, with an untrained network; not a result",
     "20261226-193903_minifab_ppo": "PPO seed 0, second attempt (its one allowed restart), cut off at round 32 of 1,000 by a "
                                    "second WSL kernel panic on the PC (fatal machine check, same status word, 2026-12-26 "
                                    "19:53 MST); only partial.json; not a result; its validation scores were seen",
@@ -2088,7 +2091,9 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_imitation()}
 
-{sec_ppo()}"""
+{sec_ppo()}
+
+{sec_evaluation()}"""
 
 
 def sec_ro() -> str:
@@ -3056,6 +3061,101 @@ observations, the imitated agent and all three seeds, not the methods they are c
 (E-C3 in `evaluate.py`). A pass of G1 counts only if (a), (b) and (c) also hold that way; a fail stays a fail. Nothing is trained again."""
 
 
+def g1_result() -> Optional[Dict[str, Any]]:
+    """Stage 7 worked out again from the run's rows per month and the files of stages 1 and 2 (not from the script's own
+    summary); raises if the two disagree. `seeds`: per seed the gains over F on T1, its 44 breakdown months and the
+    other sets, as trained ("real") and with the expected repair end ("expected")."""
+    m = (metrics(EVALUATION_RUN) if EVALUATION_RUN else None) or {}
+    if not m.get("verdict"):
+        return None
+    base: Dict[str, List[Dict[str, Any]]] = {}
+    for r in metrics(BASELINES_RUN)["rows"]:
+        base.setdefault(r["set"], []).append(r)
+    K = [r["K32"] - r["F"] for r in metrics(STAGE2_RUN)["rows"]]
+    planner, t1 = float(np.mean(K)), base["T1"]
+    brk = np.array([r["cond"] in ("D1", "D2") for r in t1])
+    F = {k: np.array([r["F_actual"] for r in v]) for k, v in base.items()}
+    out: Dict[str, Any] = {"run": EVALUATION_RUN, "planner": planner, "bar": 0.8 * planner, "n": len(t1), "n_brk": int(brk.sum()), "seeds": [],
+                           "F": float(F["T1"].mean()), "teacher": float(np.mean([r["T_profit"] for r in t1]) - F["T1"].mean()),
+                           "HF": float(np.mean([r["HF_profit"] for r in t1]) - F["T1"].mean()),
+                           "teacher_sets": {k: [r["T_profit"] - r["F_actual"] for r in base[k]] for k in ("T2", "T3", "T4")}}
+    split = lambda d: {"n": len(d), "gain": float(d.mean()), "median": float(np.median(d)), "above": int((d > 0.01).sum()), "below": int((d < -0.01).sum())}
+    for i, s in enumerate(m["seeds"]):
+        if [(r["pattern"], r["cond"], r["seed"]) for r in s["t1"]] != [(r["pattern"], r["cond"], r["seed"]) for r in t1]:
+            raise RuntimeError("stage 7's months are not stage 1's")
+        reg, keep = float(np.mean(s["decisions"]["regret"])), float(np.mean(s["decisions"]["keep"]))
+        r = {"seed": i, "run": s["run"], "regret": reg, "keep": keep, "ms": s["g1"]["d"]["median_ms"], "controls": s["controls"],
+             "expected_regret": s["expected_repair_end"]["g1"]["c"]["regret"]["mean"], "expected_keep": s["expected_repair_end"]["g1"]["c"]["keep"]["mean"]}
+        for lab, p in (("real", [x["agent"] for x in s["t1"]]), ("expected", s["expected_repair_end"]["profit"])):
+            d = np.asarray(p) - F["T1"]
+            g = d[brk]
+            r[lab] = {"all": split(d), "brk": {**split(g), "se": float(g.std(ddof=1) / np.sqrt(g.size)), "best": float(g.max())},
+                      "a": bool(d.mean() > 0), "b": bool(g.mean() >= out["bar"])}
+        r["real"]["c"], r["expected"]["c"], r["d"] = reg < keep, r["expected_regret"] < r["expected_keep"], r["ms"] < 50
+        r["pass"] = all(r["real"][k] for k in "abc") and r["d"]
+        r["sets"] = {k: split(np.asarray(s["other"][k]["profits"]) - F[k]) for k in ("T2", "T3", "T4")}
+        out["seeds"].append(r)
+    S = out["seeds"]
+    out["verdict"] = {**{k: all(r["real"][k] for r in S) for k in "abc"}, "d": all(r["d"] for r in S), "e": len(S) >= 3 and all(r["pass"] for r in S)}
+    out["expected_abc"] = all(r["expected"][k] for r in S for k in "abc")
+    out["G1"] = out["verdict"]["e"] and out["expected_abc"]
+    v = m["verdict"]
+    if any(v[k] != out["verdict"][k] for k in "abcde") or v["G1"] != out["G1"] or v["expected_repair_end_abc"] != out["expected_abc"]:
+        raise RuntimeError("stage 7's verdict does not follow from its rows")
+    return out
+
+
+def sec_evaluation() -> str:
+    """Stage 7: gate G1 (plan §3.5.21 and amendment 2)."""
+    head = """### 5.35 Stage 7: the trained agents on the test months, gate G1 (pre-registered, plan §3.5.21 and its amendment 2)
+
+**Pre-registered** 2026-12-21 (the bars, before any training); amendment 2 on 2026-12-31, before any trained agent ran on a test
+month. **Run once**, on the PC's GPU, alone, after the checks V1-V5 passed there. **Changed:** nothing. **Fixed:** each seed's kept agent,
+its most probable rule at every decision, no thinking time. **Measured:** profit against F on T1 (66 months, the verdict) and T2-T4
+(reported beside it), regret per decision from the agent's own state, decision time."""
+    g = g1_result()
+    if g is None:
+        return head + "\n\n**Result:** not run."
+    S, w = g["seeds"], lambda ok: "pass" if ok else "**FAIL**"
+    sg = lambda x, d=0: f"{'-' if x < 0 else '+'}${abs(x):,.{d}f}"
+    rows = [[str(r["seed"]), sg(r["real"]["all"]["gain"], 2), f"{sg(r['real']['brk']['gain'], 2)} (s.e. {r['real']['brk']['se']:.0f})",
+             f"{100 * r['real']['brk']['gain'] / g['planner']:.0f}%", w(r["real"]["b"]), f"{money(r['regret'], 2)} / {money(r['keep'], 2)}", f"{r['ms']:.2f} ms",
+             w(r["pass"]), f"{sg(r['expected']['brk']['gain'], 2)}, {w(all(r['expected'][k] for k in 'abc'))}"] for r in S]
+    sets = [[f"{k} ({S[0]['sets'][k]['n'] if k != 'T1' else g['n']})"] + [f"{sg(x['gain'])}; {sg(x['median'], 1)}; {x['above']} / {x['below']}"
+             for x in (r["real"]["all"] if k == "T1" else r["sets"][k] for r in S)]
+            + [sg(g["teacher"] if k == "T1" else float(np.mean(g["teacher_sets"][k])))] for k in ("T1", "T2", "T3", "T4")]
+    mean = float(np.mean([r["real"]["brk"]["gain"] for r in S]))
+    e1, e2 = max(r["controls"]["E-C1"]["worst"] for r in S), [f"{r['controls']['E-C2']['same']} of {r['controls']['E-C2']['n']}" for r in S]
+    parted = [(i, x) for i, s in enumerate(metrics(EVALUATION_RUN)["seeds"]) for x in s["t1"] if abs(x["agent"] - x["loop"]) > 0.01]
+    if not all(r["sets"][k]["below"] > r["sets"][k]["n"] / 2 and r["sets"][k]["median"] < 0 for r in S for k in ("T2", "T3")):
+        raise RuntimeError("the sentence on the typical month below is no longer true")
+    v = g["verdict"]
+    return head + f"""
+
+**Result: G1 {'PASSED' if g['G1'] else 'FAILED'}** (run {r_(g['run'])}): {', '.join(f"({k}) {'pass' if v[k] else 'fail'}" for k in 'abcde')}. Bar (b) is a gain over F of at least
+{money(g['bar'], 2)} a month on the {g['n_brk']} breakdown months, 80% of the 32-future planner's {money(g['planner'], 2)}; the three seeds average {money(mean, 2)}
+({100 * mean / g['planner']:.0f}%). The verdict here is worked out again from the run's months and agrees with the script's.
+
+{table(['Seed', 'Over F, all of T1', 'Over F, breakdown months', 'Share of the planner', '(b)', 'Regret / keeping, per decision', 'Decision', 'All bars', 'Expected repair end (E-C3)'], rows)}
+
+On T1 the teacher is {sg(g['teacher'], 2)} over F and the hindsight rule {sg(g['HF'], 2)}. The registered guess was that G1 passes (p = 0.40): **WRONG**.
+
+By test set: mean gain over F; median; months above / below F.
+
+{table(['Set (months)', 'Seed 0', 'Seed 1', 'Seed 2', 'Teacher, mean'], sets)}
+
+- **The averages hide the typical month.** On T2 and T3 every agent earns less than F in more than half the months (the median is below zero); a minority
+  of big wins carries the mean. The teacher is above F in {sum(x > 0.01 for k in ('T2', 'T3') for x in g['teacher_sets'][k])} of those {sum(len(g['teacher_sets'][k]) for k in ('T2', 'T3'))} months. T4's loads (25% and 125%) lie outside the training range, and all three agents earn less than F there.
+- **Seed 0 alone is not a result.** It clears (b) by {money(S[0]['real']['brk']['gain'] - g['bar'], 2)} with a standard error of ${S[0]['real']['brk']['se']:.0f}, and one month gives {money(S[0]['real']['brk']['best'])}. The rule that every seed
+  must pass was set before training for this case.
+- **Bar (c) passed narrowly:** regret is {min(100 * (1 - r['regret'] / r['keep']) for r in S):.0f}% to {max(100 * (1 - r['regret'] / r['keep']) for r in S):.0f}% below keeping's.
+- **The repair-time input did not decide it:** with the expected time left, the same two seeds miss (b).
+
+Controls: E-C1 (six months per agent in the reference simulator) largest difference ${e1:.1e}; E-C2 (stepped against the compiled loop) {', '.join(e2)} months
+the same. {'; '.join(f"Seed {i}, {x['pattern']}, {x['cond']}, seed {x['seed']}: {money(x['agent'], 2)} stepped, {money(x['loop'], 2)} in the loop, {money(abs(x['agent'] - x['loop']) / g['n_brk'], 2)} a month over the {g['n_brk']}" for i, x in parted)}; this cannot change the verdict.
+Whether that is a near-tie between two rules is **not checked yet** (`tie_check.py`, to be run on the PC, where the networks are). The PC's timer ran about 2% fast, which does not matter at 50 ms."""
+
+
 def sec_cpsat_sample() -> str:
     """Stage 3: CP-SAT from F on 20 clean test months, against F, the teacher and the LP bound (plan §3.5.18)."""
     head = """### 5.30 Stage 3: CP-SAT on a sample of test months (pre-registered, plan §3.5.18)
@@ -3539,7 +3639,7 @@ def sec_not_shown(D) -> str:
   (whole lots, batches, setups relaxed) and profit the solvers miss is not shown.
 - **Robustness to disturbances:** the schedules of §3–5.17 are open-loop, tailored to one known future, in a deterministic
   fab. From §5.18 on, every method decides again at each shift and event, under breakdowns and order changes.
-- **The trained agent has no verdict yet:** its three PPO seeds are in (§5.34), gate G1 needs the test months.
+- **The trained agent failed its gate** (G1, §5.35): one of three seeds reached the bar on breakdown months, and every seed had to.
 - **One small fab:** five machines, one product. Nothing here shows what survives on a fab of realistic size.
 - **PM is off.** Headline numbers for a paper should be re-run with `pm=True` (open question 8).
 - **Equal-compute comparison:** {comp}; wall times are on one Mac.
@@ -3550,7 +3650,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values()) | set(EVAL_GATE_RUNS.values()) | set(RESUME_GATE_RUNS.values()) | {r for r in (STAGE2_RUN, IMITATION_RUN) if r} | set(PPO_RUNS.values())
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values()) | set(EVAL_GATE_RUNS.values()) | set(RESUME_GATE_RUNS.values()) | {r for r in (STAGE2_RUN, IMITATION_RUN, EVALUATION_RUN) if r} | set(PPO_RUNS.values())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)
@@ -3711,6 +3811,8 @@ def stage_rows() -> List[List[str]]:
          f"{PG.r_learner()} (§5.33)"],
         ["ST6", "2026-12-26", "Stage 6: does PPO improve on the imitated agent?", "done",
          f"{PG.r_ppo()} (§5.34)"],
+        ["ST7", "2026-12-31", "Stage 7: does the agent pass gate G1 on the test months?", "done",
+         f"{PG.r_g1()} (§5.35)"],
     ]
 
 

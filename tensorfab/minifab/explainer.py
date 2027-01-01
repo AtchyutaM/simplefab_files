@@ -548,7 +548,7 @@ def diagram_agent(d) -> str:
     s.append('<text x="20" y="336" class="t-xs t-mut">Training, offline: imitate enumeration\'s scores where they are cheap '
              '(warm start), then improve by trial and error (PPO) inside the tensorised fab.</text>')
     s.append("</svg>")
-    return figure("".join(s), "The architecture (built; the agent is in training). The agent never schedules a machine directly: a rule "
+    return figure("".join(s), "The architecture (built and trained; the agent failed its gate). The agent never schedules a machine directly: a rule "
                   "does, every 5 minutes, so a wrong choice costs profit but cannot leave the line in an impossible "
                   "state. All the weighing of options happens in training; in the factory a decision is one network "
                   "evaluation.", wide=True)
@@ -700,7 +700,7 @@ def diagram_parts(d) -> str:
     W, H = 900, 300
     s = [svg_open(W, H, "The paper in three parts: validate on the Mini-Fab, then grow the choices (dial A), then grow "
                         "the fab (dial B)"), ARROW("ar10")]
-    cols = [("Part 1 · Validate", "Mini-Fab · 768 rules", "G1 · about Jan 7",
+    cols = [("Part 1 · Validate", "Mini-Fab · 768 rules", "G1 · failed Dec 31",
              [("Enumeration", "seconds: the answer key"), ("CP-SAT", f"up to {C.CPSAT['rule_budget'] / 60:.0f} min a re-solve"),
               ("Agent", "milliseconds")]),
             ("Part 2 · Dial A", f"same fab · up to {dict(dial_levels(d))['A2']:,} choices", "G2 · in question",
@@ -723,10 +723,10 @@ def diagram_parts(d) -> str:
         s.append(f'<text x="{x + 16}" y="238" class="t-xs t-mono" style="fill:var(--accent)">{E(gate)}</text>')
         if i < 2:
             s.append(f'<line x1="{x + bw + 4}" y1="136" x2="{x + bw + gx - 6}" y2="136" class="ln" marker-end="url(#ar10)"/>')
-    s.append('<text x="20" y="284" class="t-xs t-mut">Part 1 stands. Part 2 is in question: more choices alone do not '
+    s.append('<text x="20" y="284" class="t-xs t-mut">Part 1 is done: the agent failed its gate. Part 2 is in question: more choices alone do not '
              'make enumeration slow on this fab. Part 3 is not started.</text>')
     s.append("</svg>")
-    return figure("".join(s), "The paper in three parts, as planned on 2026-12-06, with the status of 2026-12-27. Each part ends "
+    return figure("".join(s), "The paper in three parts, as planned on 2026-12-06, with the status of 2026-12-31. Each part ends "
                   "at a gate with thresholds set before it runs.", wide=True)
 
 
@@ -888,13 +888,13 @@ PLAN_TASKS = [  # (lane, label, start, end inclusive); as of 2026-12-27; done it
     ("Agent", "Teacher logging, 3,120 months (GPU, done)", "2026-12-20", "2026-12-20"),
     ("Agent", "Sampled-futures planner on T1; imitation (GPU, done)", "2026-12-21", "2026-12-21"),
     ("Agent", "PPO: seed 0 cut off twice by a machine fault", "2026-12-21", "2026-12-26"),
-    ("Agent", "PPO, 3 seeds (GPU, running)", "2026-12-26", "2026-12-27"),
-    ("Agent", "Evaluation on the test months, gate G1", "2026-12-28", "2027-01-07"),
+    ("Agent", "PPO, 3 seeds (GPU, done)", "2026-12-26", "2026-12-27"),
+    ("Agent", "Evaluation on the test months: gate G1 failed", "2026-12-31", "2026-12-31"),
     ("Agent", "The runs the chosen main line needs", "2027-01-08", "2027-01-24"),
     ("Runs alone", "LP bounds, CP-SAT sample (Mac, done)", "2026-12-19", "2026-12-21"),
     ("Paper", "Deck and draft, generated from the logged runs", "2027-01-25", "2027-02-05"),
 ]
-PLAN_MILESTONES = [("G1, then the main line", "2027-01-07"), ("Dry run", "2027-02-05")]
+PLAN_MILESTONES = [("Main line chosen", "2027-01-07"), ("Dry run", "2027-02-05")]
 
 
 def fig_gantt(d) -> str:
@@ -945,7 +945,7 @@ def fig_gantt(d) -> str:
     tbl = html_table(["Lane", "Work", "From", "To"], [[a, b, P(c).strftime("%b %d"), P(e).strftime("%b %d")]
                                                        for a, b, c, e in PLAN_TASKS])
     return figure("".join(s), "The eight weeks to the presentation. Runs that time a method or solve with CP-SAT must "
-                  "run alone on the laptop. What runs after gate G1 depends on the main line chosen then; dial A and dial B had "
+                  "run alone on the laptop. What runs next depends on the main line, to be chosen by about January 7; dial A and dial B had "
                   "dates here before and get new ones after that decision. If a gate slips, the dates after it move; its "
                   "thresholds do not.", tbl, wide=True)
 
@@ -1077,9 +1077,43 @@ def where_it_stands() -> str:
 <p class="callout"><strong>Where the study stands ({PG.AS_OF}).</strong> The figures above are from November, with every order known
 in advance and no breakdowns. Since December the question is how to run the fab when machines fail and orders change. Choosing the
 dispatching rule again at every shift and after every event beats the best fixed rule in {wins} of {a['n']} test months, by
-${gain:,.0f} a month on average (section 9). An agent that should make that choice at once is in training; its verdict is due by
-about January 7. A faster simulator, written on 2026-12-26, has already overturned one assumption of the plan (section 9,
-correction).</p>"""
+${gain:,.0f} a month on average (section 9). {agent_line()} A faster simulator, written on 2026-12-26, has overturned one assumption
+of the plan (section 9, correction).</p>"""
+
+
+def agent_line() -> str:
+    g = ER.g1_result()
+    if g["G1"]:
+        raise RuntimeError("this page says that gate G1 failed")
+    return (f"An agent trained to make that choice at once <strong>failed its test on 2026-12-31</strong>: {sum(r['real']['b'] for r in g['seeds'])} of its "
+            f"{len(g['seeds'])} training seeds reached the bar set before training, and all had to (section 9).")
+
+
+def g1_html() -> str:
+    """Gate G1's verdict, worked out from the evaluation run's months (register section 5.35)."""
+    g = ER.g1_result()
+    sg = lambda x: f"{'−' if x < 0 else '+'}${abs(x):,.0f}"
+    S = g["seeds"]
+    t = html_table(["Agent", "Over F, all 66 months of T1", f"Over F, the {g['n_brk']} breakdown months", "Share of the planner's gain", f"Bar: {sg(g['bar'])}"],
+                   [[f"Seed {r['seed']}", sg(r["real"]["all"]["gain"]), sg(r["real"]["brk"]["gain"]), f"{100 * r['real']['brk']['gain'] / g['planner']:.0f}%",
+                     "reached" if r["real"]["b"] else "missed"] for r in S], num_cols=(1, 2, 3))
+    t2 = html_table(["Test set (months)", "Seed 0", "Seed 1", "Seed 2", "Teacher"],
+                    [[f"{k} ({S[0]['sets'][k]['n']})"] + [f"{sg(r['sets'][k]['gain'])}, above F in {r['sets'][k]['above']}" for r in S]
+                     + [f"{sg(float(np.mean(g['teacher_sets'][k])))}, above F in {sum(x > 0.01 for x in g['teacher_sets'][k])}"] for k in ("T2", "T3", "T4")])
+    ms = max(r["ms"] for r in S)
+    return f"""
+<h3>The verdict: gate G1 failed</h3>
+<p>The three trained agents ran once on the test months, on 2026-12-31 (run <code>{g['run']}</code>). Under machine breakdowns each had to keep at least
+80% of the gain of the planner with 32 sampled futures. One did, and the rule, set before training, was that every one must.</p>
+<div class="scroll">{t}</div>
+<p><strong>What held.</strong> On T1 all three agents earn more than F on average, and each decides in about {ms:.1f} ms. Their regret per decision is below that of
+keeping the rule in force, but only by {min(100 * (1 - r['regret'] / r['keep']) for r in S):.0f}–{max(100 * (1 - r['regret'] / r['keep']) for r in S):.0f}%.</p>
+<p><strong>What did not.</strong> The result depends on the training seed: the three had the same start and settings and differ only in the random numbers of their training, yet their gains under breakdowns run from
+{sg(min(r['real']['brk']['gain'] for r in S))} to {sg(max(r['real']['brk']['gain'] for r in S))}. On the two larger sets each agent earns less than F in more than half the months, and a minority of large wins carries the average. At loads
+outside its training range (T4) every agent is below F. The teacher it learned from is above F nearly everywhere.</p>
+<div class="scroll">{t2}</div>
+<p><strong>An error in the agent's inputs</strong>, found before the evaluation: when a machine is down the agent was told when the repair really ends, which the protocol does not
+allow. Run again with only the expected repair time, the same two agents miss the bar, so the error did not decide the verdict.</p>"""
 
 
 def correction_html() -> str:
@@ -1094,7 +1128,7 @@ def correction_html() -> str:
 A faster version of the simulator, checked to give the same results, was written on 2026-12-26. {m} So with more choices on
 the Mini-Fab, checking every one of them does <em>not</em> become too slow, and the part of the paper built on that (dial A,
 below) is in question. Whether it holds on a much bigger fab, where every simulation costs more, is open. What the paper will
-lead with is decided after the first gate, about January 7. The sections below keep the plan as it was written, with a note
+lead with is to be decided by about January 7. The sections below keep the plan as it was written, with a note
 wherever this changes it.</p>"""
 
 
@@ -1196,8 +1230,12 @@ def training_html(d) -> str:
                 f"prediction that it would beat keeping was wrong; at most decisions both lose nothing.")
     else:
         imit = ""
+    P = ER.ppo_seeds()
+    never = [str(r["seed"]) for r in P if r["best_round"] == 0]
+    ppo = (f"On the validation months the agent starts with {100 * P[0]['share']['start']:.0f}% of the teacher's gain over F; the best versions of the three seeds have "
+           f"{', '.join(f'{100 * r_s:.0f}%' for r_s in (r['share']['best'] for r in P))}." + (f" Seed {' and '.join(never)} never beat its start, so its agent is the imitated one." if never else ""))
     return f"""
-<h3>How the training runs</h3>
+<h3>How the training went</h3>
 <ol>
  <li><strong>Teacher logging</strong> (done, above). The teacher ran on 3,120 months and recorded, at every
  decision, what the agent sees and its score for every choice.</li>
@@ -1206,16 +1244,16 @@ def training_html(d) -> str:
  <li><strong>Imitation (warm start, done 2026-12-21).</strong> A network learns to rank the choices as the teacher
  scores them. It picks level A2's eleven settings one after another, each pick seeing the earlier ones, with A0's
  five settings tied for gate G1, so later parts continue the same network. {imit}</li>
- <li><strong>Reinforcement learning (PPO, in progress).</strong> Thousands of training months at once on the GPU,
+ <li><strong>Reinforcement learning (PPO, done 2026-12-27).</strong> Thousands of training months at once on the GPU,
  with the policy inside the compiled simulation loop, a decision at every shift and after every event, paid the exact
  profit each decision earns; checked on the validation months as it goes; three training seeds. The first run of
  seed 0 was cut off by a fault on the GPU machine (its Linux kernel stopped), and so was its restart on
- 2026-12-26; neither is a result. Training now saves its state every round and can resume. It started again on
- 2026-12-26: two seeds have ended, the third is running (2026-12-27, afternoon). Their results appear here once their run files
- are in; nothing about them is claimed before that.</li>
- <li><strong>Evaluation.</strong> Once, on the test months: T1 decides gate G1; T2 to T4 show other loads, a new shape
- and loads outside training. The evaluation code is built and checked.</li>
+ 2026-12-26; neither is a result. Training then saved its state every round, and all three seeds ran to the end without a cut-off. {ppo}</li>
+ <li><strong>Evaluation (done 2026-12-31).</strong> Once, on the test months: T1 decides gate G1; T2 to T4 show other loads, a new shape
+ and loads outside training.</li>
 </ol>
+{g1_html()}
+<h3>How fast the training runs</h3>
 <p>The simulator, the observations, the network and the rewards run inside one compiled GPU loop: the speed test below
 showed that stopping in Python at every breakdown makes the environment many times slower (46 times in one run;
 the environment's speed varies between runs, while the bare simulator's is steady).</p>"""
@@ -1388,7 +1426,7 @@ fab no longer get enumeration there (correction above); a bigger fab may.</p>"""
         ["B1", "2 / 2 / 1 (the Mini-Fab)", "as now"], ["B2", "4 / 4 / 2", "×2"], ["B4", "8 / 8 / 4", "×4"],
         ["B8 (stretch)", "16 / 16 / 8", "×8"]])
     gates = html_table(["Gate", "When", "Passes if", "If it fails"], [
-        ["G1, proof of concept", "about Jan 7 (planned Jan 3)", "on held-out patterns with fresh disruptions the agent beats the fixed "
+        ["G1, proof of concept", "failed, 2026-12-31", "on held-out patterns with fresh disruptions the agent beats the fixed "
          "rule; reaches at least 80% of the sampled-future gain under machine failures; its regret per decision is below "
          "that of keeping the rule in force; decides in under 50 ms; every one of 3 training seeds passes (bars set "
          "2026-12-21, before training)",
@@ -1396,7 +1434,7 @@ fab no longer get enumeration there (correction above); a bigger fab may.</p>"""
         ["G2, dial A", "in question (2026-12-27)", "at A2 the agent keeps a set share of enumeration's gain while enumeration's "
          f"reaction time passes CP-SAT's {cp_min:.0f} minutes", "with the faster simulator there is no such crossover on this "
          "fab, so this gate cannot be met as written"],
-        ["G3, dial B build", "not started; to be re-dated after G1", "the 2× fab is exact against the reference simulator and the generalised "
+        ["G3, dial B build", "not started; to be re-dated", "the 2× fab is exact against the reference simulator and the generalised "
          "CP-SAT model passes its checks", "the paper is parts 1 and 2; dial B is future work"]])
     them = html_table(["", "Jang et al. 2024", "This study"], [
         ["Factory", "Intel packaging and test, 115–159 machines, confidential data",
@@ -1416,7 +1454,7 @@ fab no longer get enumeration there (correction above); a bigger fab may.</p>"""
 <section id="agent"><h2><span class="num">9</span>The reactive agent: plan for the journal paper</h2>
 <p class="eyebrow">Direction set 2026-11-30 · framing set 2026-12-06 · environment built 2026-12-09 · demand per fab,
 training and test months and the GPU machine 2026-12-19 · baselines, teacher scores and a CP-SAT sample measured
-2026-12-19 to 21 · planner and imitation 2026-12-21 · a faster simulator 2026-12-26 · agent in training</p>
+2026-12-19 to 21 · planner and imitation 2026-12-21 · a faster simulator 2026-12-26 · agent trained 2026-12-27, failed its gate 2026-12-31</p>
 <p>The claim as planned on 2026-12-06: <strong>an agent trained offline in the exact tensorised fab reacts to every change in the factory at
 once</strong>, because the work of weighing the options was done in training. Enumeration (scoring every rule in the
 simulator) and CP-SAT have to recompute after every change. On the Mini-Fab, where both can be run, they are the
@@ -1460,8 +1498,9 @@ multi-agent reinforcement learning: one agent per operation decides set-up switc
 once per shift, and a hand-written rule overrides risky switches. It beats two RL rule-selection methods on 10 of 12
 measures, and its own ablation shows the override rule does most of the work. It is the nearest thing to this plan:</p>
 <div class="scroll">{them}</div>
-<p class="callout">If the agent misses gate G1, the fallback is a measurement paper without it: the ladder of methods
-above (fixed rule, enumeration, sampled futures, hindsight, LP bound) and the release-plan result of section 7.</p>
+<p class="callout">The agent missed gate G1. The fallback set in the plan for this case is a measurement paper without it: the ladder of
+methods above (fixed rule, enumeration, sampled futures, hindsight, LP bound) and the release-plan result of section 7. What the paper leads
+with is still to be decided.</p>
 </section>"""
 
 
@@ -1916,8 +1955,8 @@ def readiness(d) -> str:
         ("A fair exact-solver comparison on the new formulation", "missing", "CP-SAT has not been given the release-plan "
                                                                              "model or the new methods' plans as a start"),
         ("The stochastic study (Phase 3)", "partial", "breakdowns and order changes on 855 test months: fixed rule, hindsight "
-                                                      "rule, teacher and sampled-futures planner measured; the agent's three "
-                                                      "seeds are in training, not yet judged (section 9)"),
+                                                      "rule, teacher and sampled-futures planner measured; the trained agent "
+                                                      "failed its gate (section 9)"),
     ]
     chip = {"have": "have", "partial": "partial", "missing": "missing"}
     body = "".join(f'<tr><td>{E(a)}</td><td><span class="status st-{b}">{chip[b]}</span></td><td>{E(c)}</td></tr>'
@@ -2353,9 +2392,9 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
         ["4", "Robustness", "preventive maintenance on; other opening states for the main campaign", "about a day",
          "journal"],
         ["5", "Write the workshop or conference paper", "claim, method, certified-bound results, failure diagnosis, "
-         "corrections", "1–2 weeks", "workshop / conference; the fallback if the agent misses gate G1"],
-        ["6", "Phase 3: the reactive agent (section 9)", "measurements, environment, baselines and the learner are done; "
-         "the agent is in training; gate G1 by about Jan 7, then the main line is chosen", "to early February", "journal"]]
+         "corrections", "1–2 weeks", "workshop / conference; the fallback now that the agent missed gate G1"],
+        ["6", "Phase 3: the reactive agent (section 9)", "measurements, environment, baselines and training are done; "
+         "the agent failed gate G1 on Dec 31; the main line is chosen by about Jan 7", "to early February", "journal"]]
     next_tbl = html_table(["#", "Step", "What", "Compute or effort (estimate)", "Needed for"], nxt)
 
     gloss = [("Lot", "A batch of wafers that moves through the line together; the unit everything is counted in."),
@@ -2384,7 +2423,7 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
                            "moved. The bar to beat is always guessing the more common direction."),
              ("Pre-registration", "Predictions, probabilities and stop rules written down before a run."),
              ("Agent", "A small neural network that, at every shift and after every disruption, maps the fab's state "
-                       "and the demand signal to a decision: here, the rule to run (in training, section 9)."),
+                       "and the demand signal to a decision: here, the rule to run (section 9)."),
              ("Enumeration", "Scoring every option in the simulator from the current state and taking the best; here "
                              "all 768 rules, redone every shift (also called rolling re-selection)."),
              ("Hindsight switching", "The best rule for each shift, searched after the fact with the realised future "
@@ -2425,7 +2464,7 @@ well as the local search on {v['O2_count']} of {len(R)} patterns; the better of 
   <h1>Can a differentiable simulator schedule a wafer fab?</h1>
   <p class="lede">The whole study in one place: the Mini-Fab problem, how the line is set up, what we planned to show,
   the methods, every experiment and test, the results, what we learned, and the plan for the journal paper: a reactive
-  scheduling agent, what it has to beat, how its training is going, and what has changed since the plan was written.</p>
+  scheduling agent, what it had to beat, how it failed its test, and what has changed since the plan was written.</p>
   <nav class="rail" aria-label="Sections">
     <a href="#glance">At a glance</a><a href="#problem">1 · The problem</a><a href="#methods">2 · Methods</a>
     <a href="#plan">3 · Plan &amp; paper</a><a href="#experiments">4 · Experiments</a><a href="#results">5 · Results</a>
@@ -2610,13 +2649,13 @@ not. It also showed the rule's own release timing leaves room.</p>
 <section id="open"><h2><span class="num">10</span>Open decisions</h2>
 <ul>
  <li><strong>The paper's headline claim</strong> is open again. The claim set on 2026-12-06 (section 9) rests partly on checking
- every rule being too slow, which is not true of this fab with the faster simulator. It is decided after gate G1, about January 7.
+ every rule being too slow, which is not true of this fab with the faster simulator, and partly on the agent, which failed gate G1
+ on 2026-12-31 (section 9). It is to be decided by about January 7.
  For the fallback paper (section 3): option 3 if the release-plan result holds up across seeds and opening states, otherwise
  option 1 with option 2 as its second half.</li>
  <li><strong>Venue and deadline</strong>: a journal-worthy presentation by early February 2027 and the 2027 INFORMS
  talk; the journal itself is still to choose.</li>
- <li><strong>Gate G1's bars are set</strong> (2026-12-21, before training; section 9), against the planner with 32 sampled futures.
- Open: whether dial A stays in the paper at all, and when a bigger fab (dial B) is built.</li>
+ <li><strong>The parts of the plan after gate G1</strong>: whether dial A stays in the paper at all, and when a bigger fab (dial B) is built.</li>
 </ul>
 </section>
 
