@@ -314,3 +314,4 @@ far is `1413848+dirty`, since `tensorfab/` is not yet committed.
 | `20261226-210407_minifab_ppo` | minifab_ppo | PPO seed 0: complete; validation $12,506 -> best $12,559 (round 860) | 25527 | gpu | fe7c61f+dirty |
 | `20261227-035810_minifab_ppo` | minifab_ppo | PPO seed 1: complete; validation $12,506 -> best $12,523 (round 20) | 25298 | gpu | fe7c61f+dirty |
 | `20261227-104630_minifab_ppo` | minifab_ppo | PPO seed 2: complete; validation $12,506 -> best $12,506 (round 0) | 25561 | gpu | fe7c61f+dirty |
+| `20261231-204633_minifab_evaluate_gate` | minifab_evaluate_gate | evaluation checks: 5/5 | 875 | cpu | 7b79dbb+dirty |

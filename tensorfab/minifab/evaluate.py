@@ -18,13 +18,19 @@ here; nothing is judged by hand.
 Controls: E-C1 a sample of T1 months replays in the reference simulator; E-C2 T1 profit stepped == the compiled loop's
 (same agent), reported month by month (a difference can only come from a near-tie between two rules' probabilities).
 
+Amendment 2 (2026-12-31, before any trained agent ran on a test month): the agent's inputs `X_down_left` give the REAL time
+until a repair ends, which the protocol (plan §3.5.5) does not allow. E-C3: each agent also runs on T1 with the EXPECTED
+time left in those inputs (`expected_view`), everything else the same. G1 is computed as registered; a pass counts only
+if (a), (b) and (c) also hold for every seed with the expected time. A registered fail stays a fail.
+
     python -m tensorfab.minifab.evaluate --agents <ppo run> <ppo run> <ppo run> --planner-run <stage 2 run>
-    python -m tensorfab.minifab.evaluate --check      # checks V1-V4 on 2 T1 months (the Mac): logged, not a result
+    python -m tensorfab.minifab.evaluate --check      # checks V1-V5 on 2 T1 months (the Mac): logged, not a result
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 import sys
 import time
@@ -47,6 +53,7 @@ from tensorfab.minifab import loop_env as LE  # noqa: E402
 from tensorfab.minifab import months as M  # noqa: E402
 from tensorfab.minifab.agent_env import AgentEnv  # noqa: E402
 from tensorfab.minifab.baselines import EPS, SHIFT_EVENTS, TOL  # noqa: E402
+from tensorfab.minifab.flexrule import nominal  # noqa: E402
 
 BAR_B = 0.8
 BAR_D_MS = 50.0
@@ -98,10 +105,19 @@ def teacher_chooser(eps: float = EPS) -> Callable:
 # ---------------------------------------------------------------------------------------------------------------------
 # step by step, with every decision scored
 # ---------------------------------------------------------------------------------------------------------------------
+def expected_view(env: AgentEnv, es):
+    """The same state as the protocol lets the agent see it: a machine that is down comes back after its EXPECTED repair
+    length (at the earliest next tick), the no-foresight methods' assumption. Only for `env.observe`; the fab runs on `es`."""
+    return dataclasses.replace(es, p=nominal(es.p, env.exp_rep))
+
+
 def stepped(env: AgentEnv, lay: N.Layout, scens: Sequence, F_idx: Sequence[int], chooser: Callable,
-            ref_rows: Optional[set] = None) -> Dict[str, Any]:
+            ref_rows: Optional[set] = None, repair_end: str = "real") -> Dict[str, Any]:
     """Months in lockstep, decided by `chooser(x [n, 95], scores [n, 768], cur A0 [n]) -> A0 indices`. Returns per
-    month profit and the per-decision regret, keeping's regret and choices."""
+    month profit and the per-decision regret, keeping's regret and choices. `repair_end`: what the inputs say about a
+    machine that is down, its "real" end (as trained) or the "expected" one (amendment 2)."""
+    if repair_end not in ("real", "expected"):
+        raise ValueError(repair_end)
     k = len(scens)
     es = env.reset(k, lay.a2, SHIFT_EVENTS, record=True, scenarios=list(scens))
     cur0 = np.asarray(F_idx, dtype=np.int64).copy()          # keeping's reference (F at a month's first decision)
@@ -112,7 +128,7 @@ def stepped(env: AgentEnv, lay: N.Layout, scens: Sequence, F_idx: Sequence[int],
     while not es.done:
         due = np.flatnonzero(es.due)
         if len(due):
-            obs = env.observe(es)[due]
+            obs = env.observe(es if repair_end == "real" else expected_view(env, es))[due]
             shift = np.full(len(due), (es.t - env.t_s) % env.S == 0)
             event = np.asarray(es.p.event)[due]
             x = np.asarray(lay.features(obs, cur2[due], shift, event))
@@ -201,7 +217,7 @@ def key_of(m: M.Month):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# checks (V1-V4) and the registered evaluation
+# checks (V1-V5) and the registered evaluation
 # ---------------------------------------------------------------------------------------------------------------------
 def check(run) -> bool:
     from tensorfab.minifab.verify_env import Gates
@@ -236,6 +252,37 @@ def check(run) -> bool:
     d4 = float(np.abs(r4["regret"] - r4["keep"]).max())
     g.check("V4 a chooser that always keeps the rule in force has regret equal to keeping's", d4 == 0.0,
             f"largest difference ${d4:.1e}; mean keep ${r4['keep'].mean():.2f}")
+    # V5 (amendment 2): with the expected repair end only the X_down_left inputs change, and to what the protocol allows,
+    # worked out here from the real inputs and the months' scripts, not with `nominal`
+    seen: Dict[str, List] = {"real": [], "expected": []}
+
+    def watch(kind):
+        t = teacher_chooser()
+
+        def ch(x, scores, cur):
+            seen[kind].append(np.asarray(x))
+            return t(x, scores, cur)
+        return ch
+    runs = {k: stepped(env, lay, scens, F, watch(k), repair_end=k) for k in seen}
+    X = {k: np.concatenate(v) for k, v in seen.items()}
+    names = list(env.obs_names)
+    col = [names.index(f"{m}_down_left") for m in env.machines]
+    rest = [j for j in range(X["real"].shape[1]) if j not in col]
+    mon, tt = runs["real"]["month"], runs["real"]["t"]
+    want, n_down, first, ok5 = X["real"][:, col] * env.S, 0, {}, True
+    left = np.rint(want).astype(int)
+    for i, j in zip(*np.nonzero(left)):
+        end = int(tt[i] + left[i, j])
+        start = first.setdefault((int(mon[i]), int(j), end), int(tt[i]) - 1)      # a decision follows every failure at once
+        ok5 &= (end - start) in np.asarray(scens[mon[i]].rep)[j]                  # the script's own repair length
+        want[i, j] = max(start + int(env.exp_rep[j]), tt[i] + 1) - tt[i]
+        n_down += 1
+    d5 = float(np.abs(X["expected"][:, col] * env.S - want).max())
+    moved = int((np.abs(X["expected"] - X["real"]).max(axis=1) > 1e-6).sum())
+    g.check("V5 with the expected repair end, only the X_down_left inputs change, to the expected time left",
+            bool(ok5) and d5 < 1e-3 and n_down > 0 and moved > 0 and np.array_equal(X["real"][:, rest], X["expected"][:, rest])
+            and np.array_equal(runs["real"]["profit"], runs["expected"]["profit"]),
+            f"{n_down} machine-down inputs in {len(tt)} decisions, {moved} decisions changed; largest error {d5:.1e} ticks")
     ms = decision_ms(lay, params, norm, np.zeros((4, lay.n_in), np.float32), reps=50)
     run.log(f"  decision time (this machine, {ms['backend']}): median {ms['median_ms']:.2f} ms")
     run.set_metrics(gates=g.rows, passed=g.ok, total=g.n, all_ok=g.ok == g.n, timing=ms)
@@ -249,11 +296,11 @@ def main() -> int:
     ap.add_argument("--planner-run", help="stage 2's run (G1 (b)'s comparator)")
     ap.add_argument("--sets", nargs="+", default=["T1", "T2", "T3", "T4"])
     ap.add_argument("--ref-sample", type=int, default=6, help="T1 months per agent replayed in the reference simulator")
-    ap.add_argument("--check", action="store_true", help="checks V1-V4 on 2 T1 months: not a result")
+    ap.add_argument("--check", action="store_true", help="checks V1-V5 on 2 T1 months: not a result")
     ap.add_argument("--prereg", default="publication_plan.md §3.5.21")
     args = ap.parse_args()
     if args.check:
-        with Run("minifab_evaluate_gate", params=vars(args).copy(), note="checks V1-V4 for the stage 7 evaluation") as run:
+        with Run("minifab_evaluate_gate", params=vars(args).copy(), note="checks V1-V5 for the stage 7 evaluation") as run:
             return 0 if check(run) else 1
     if not args.agents or not args.planner_run:
         ap.error("--agents and --planner-run are required (or --check)")
@@ -291,6 +338,14 @@ def main() -> int:
                 ms = decision_ms(lay, params, norm, np.repeat(xs, 4, axis=0))
                 dec = {x: st[x] for x in ("regret", "keep")}
                 g1 = g1_seed(rows, dec, ms, comp_gain)
+                # E-C3 (amendment 2): the same agent on T1, told only the expected repair end
+                se = stepped(env, lay, t1_scens, [b["F_idx"] for b in t1_base], agent_chooser(lay, params, norm),
+                             repair_end="expected")
+                ge = g1_seed([{**r, "agent": float(p)} for r, p in zip(rows, se["profit"])],
+                             {x: se[x] for x in ("regret", "keep")}, ms, comp_gain)
+                ec3 = {"profit": [float(p) for p in se["profit"]], "g1": ge, "abc": bool(ge["a"]["pass"] and ge["b"]["pass"] and ge["c"]["pass"]),
+                       "months_changed": int((np.abs(se["profit"] - st["profit"]) > TOL).sum()),
+                       "profit_change": float((se["profit"] - st["profit"]).mean())}
                 other = {}
                 for s in [x for x in args.sets if x != "T1"]:
                     ms_ = sets[s]
@@ -300,7 +355,7 @@ def main() -> int:
                                 "teacher": float(np.mean([b["T_profit"] for b in bs])),
                                 "beats_F": int(sum(p > b["F_actual"] for p, b in zip(pr, bs))),
                                 "profits": [float(p) for p in pr]}
-                seeds.append({"run": run_id, "agent_file": path, "meta": meta, "t1": rows, "controls": ctl, "g1": g1,
+                seeds.append({"run": run_id, "agent_file": path, "meta": meta, "t1": rows, "controls": ctl, "g1": g1, "expected_repair_end": ec3,
                               "decisions": {x: [float(v) for v in st[x]] for x in ("regret", "keep")},
                               "other": other, "wall_s": round(time.perf_counter() - t0, 1)})
                 run.log(f"    T1 mean ${g1['a']['agent']:,.2f} vs F ${g1['a']['F']:,.2f}; breakdown gain "
@@ -308,16 +363,22 @@ def main() -> int:
                         f"vs keep ${g1['c']['keep']['mean']:.2f}; {ms['median_ms']:.2f} ms; G1 for this seed: "
                         f"{'PASS' if g1['pass'] else 'FAIL'}; E-C1 {ctl['E-C1']['worst']:.1e}, E-C2 "
                         f"{ctl['E-C2']['same']}/{len(t1)}")
+                run.log(f"    E-C3, told only the expected repair end: T1 mean ${ge['a']['agent']:,.2f} ({ec3['profit_change']:+,.2f}, {ec3['months_changed']} months "
+                        f"changed); breakdown gain ${ge['b']['agent_gain']:,.2f}; regret ${ge['c']['regret']['mean']:.2f} vs keep ${ge['c']['keep']['mean']:.2f}; "
+                        f"(a)-(c) {'hold' if ec3['abc'] else 'do not all hold'}")
                 (run.dir / "partial.json").write_text(json.dumps({"seeds": seeds}))
             load = lm.summary()
         verdict = {"a": all(s["g1"]["a"]["pass"] for s in seeds), "b": all(s["g1"]["b"]["pass"] for s in seeds),
                    "c": all(s["g1"]["c"]["pass"] for s in seeds), "d": all(s["g1"]["d"]["pass"] for s in seeds)}
         verdict["e"] = len(seeds) >= 3 and all(s["g1"]["pass"] for s in seeds)
-        verdict["G1"] = bool(verdict["e"])
+        verdict["G1_as_registered"] = bool(verdict["e"])
+        verdict["expected_repair_end_abc"] = all(s["expected_repair_end"]["abc"] for s in seeds)        # amendment 2
+        verdict["G1"] = bool(verdict["G1_as_registered"] and verdict["expected_repair_end_abc"])
         run.set_metrics(seeds=seeds, verdict=verdict, comparator=comp, planner_run=args.planner_run, load=load,
                         prereg=args.prereg)
         run.headline(f"G1: {'PASS' if verdict['G1'] else 'FAIL'} — " +
-                     ", ".join(f"({k}) {'pass' if v else 'fail'}" for k, v in verdict.items() if k != "G1"))
+                     ", ".join(f"({k}) {'pass' if verdict[k] else 'fail'}" for k in "abcde")
+                     + f"; (a)-(c) with the expected repair end: {'pass' if verdict['expected_repair_end_abc'] else 'fail'}")
     return 0
 
 

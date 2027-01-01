@@ -121,8 +121,12 @@ LEARNER_GATE_RUNS: Dict[str, str] = {"mac_quick_1": "20261221-114701_minifab_lea
                                      "mac_quick": "20261221-120406_minifab_learner_gate",     # after the fix: 8/8
                                      "pc_gpu": "20261221-122302_minifab_learner_gate",        # on the PC (8/8)
                                      "pc_gpu_retest": "20261226-193512_minifab_learner_gate"} # after the kernel panic (8/8, relayed)
-EVAL_GATE_RUNS: Dict[str, str] = {"mac_check": "20261221-123314_minifab_evaluate_gate"}      # stage 7 checks V1-V4
-RESUME_GATE_RUNS: Dict[str, str] = {"mac": "20261226-205116_minifab_resume_gate"}           # PPO save and resume, R1-R6
+EVAL_GATE_RUNS: Dict[str, str] = {"mac_check": "20261221-123314_minifab_evaluate_gate",      # stage 7 checks V1-V4
+                                  "mac_check_amendment_2": "20261231-204633_minifab_evaluate_gate"}      # V1-V5
+RESUME_GATE_RUNS: Dict[str, str] = {"mac": "20261226-205116_minifab_resume_gate",           # PPO save and resume, R1-R6
+                                    "pc_gpu": "20261226-205638_minifab_resume_gate"}
+PPO_RUNS: Dict[int, str] = {0: "20261226-210407_minifab_ppo", 1: "20261227-035810_minifab_ppo",  # stage 6, by seed (PC GPU,
+                            2: "20261227-104630_minifab_ppo"}                                     # plan §3.5.21, amendment 1)
 STAGE2_RUN: Optional[str] = "20261221-123316_minifab_sampled_planner"     # stage 2 on T1's 44 breakdown months (PC GPU)
 IMITATION_RUN: Optional[str] = "20261221-163338_minifab_imitation"        # stage 5 (PC GPU, plan §3.5.21)
 # the PC's runs pulled with the baselines (14a14ca)
@@ -2082,7 +2086,9 @@ Commands (`@step` arguments resolve to that step's run id at execution):
 
 {sec_stage2()}
 
-{sec_imitation()}"""
+{sec_imitation()}
+
+{sec_ppo()}"""
 
 
 def sec_ro() -> str:
@@ -2993,6 +2999,63 @@ bit-reproducible between attempts (the first round's months and decisions are id
 eighth digit on: float32 rounding), so a re-run seed gives close but not identical numbers."""
 
 
+def ppo_seeds() -> List[Dict[str, Any]]:
+    """Each finished PPO seed on the 120 validation months, from its run files: start, best, end, and how often it was
+    above its start; shares are of the teacher's gain over F on the same months (teacher log)."""
+    val = (metrics(TEACHER_LOG_RUN) or {}).get("validation") or {}
+    out = []
+    for seed, run in PPO_RUNS.items():
+        m = metrics(run) or {}
+        v = [(h["round"], h["val_mean"]) for h in m.get("history", []) if h.get("val_mean") is not None and h["round"] > 0]
+        if m.get("status") != "complete" or not v or not val:
+            continue
+        x = [q for _, q in v]
+        r = {"seed": seed, "run": run, "rounds": m["history"][-1]["round"], "segments": m.get("segments"), "start": m["val_round0"],
+             "best": m["best_val_mean"], "best_round": m["best_round"], "end": x[-1], "last20": sum(x[-20:]) / len(x[-20:]),
+             "above": sum(q > m["val_round0"] for q in x), "n_val": len(x), "low": min(x)}
+        r["share"] = {k: (r[k] - val["F"]) / (val["teacher"] - val["F"]) for k in ("start", "best", "end", "last20")}
+        out.append(r)
+    return out
+
+
+def sec_ppo() -> str:
+    """Stage 6: PPO from the imitated agent, three seeds (plan §3.5.21)."""
+    head = """### 5.34 Stage 6: PPO from the imitated agent, three seeds (pre-registered, plan §3.5.21 and its amendment 1)
+
+**Pre-registered** 2026-12-21; amendment 1 (a run cut off by the machine is resumed; seed 0 starts once more) 2026-12-26.
+**Run** on the PC's GPU, one after another, alone. **Changed:** the training seed (months and sampling). **Fixed:** the starting
+agent (§5.33), 4,096 fresh months a round, 1,000 rounds, all settings. **Measured:** the greedy agent's mean profit on
+the 120 validation months, every 10 rounds; the best version is kept."""
+    S = ppo_seeds()
+    if len(S) < len(PPO_RUNS):
+        return head + "\n\n**Result:** not all seeds are in."
+    val = metrics(TEACHER_LOG_RUN)["validation"]
+    pc = lambda x: f"{100 * x:.0f}%"
+    rows = [[str(r["seed"]), r_(r["run"]), f"{money(r['best'], 2)} (round {r['best_round']})", pc(r["share"]["best"]), money(r["last20"], 2),
+             pc(r["share"]["last20"]), f"{r['above']} of {r['n_val']}", money(r["low"], 2)] for r in S]
+    w = lambda ok: "held" if ok else "WRONG"
+    start = S[0]["start"]
+    return head + f"""
+
+**Result.** Every seed starts at {money(start, 2)}, which is {pc(S[0]['share']['start'])} of the teacher's gain over F on the same months (F {money(val['F'], 2)}, teacher
+{money(val['teacher'], 2)}). All ran {S[0]['rounds']:,} rounds without a cut-off.
+
+{table(['Seed', 'Run', 'Best validation mean', 'Share of the teacher gain', 'Last 20 validations, mean', 'Share', 'Above the start', 'Lowest'], rows)}
+
+The best of {S[0]['n_val']} validations is picked on the same months, so it is optimistic. A seed that never beats its start keeps the imitated agent.
+
+- **IM2 {w(start > val['F'])}** (the imitated agent's greedy validation mean above F's, p = 0.75).
+- **IM3 {w(start >= val['teacher'])}** (at or above the teacher's, p = 0.25).
+- **PP1 {w(all(r['best_round'] > 0 for r in S))}** (in every seed the kept version comes from a round after 0, p = 0.60).
+- **PP2 {w(any(r['best'] > val['teacher'] for r in S))}** (at least one kept agent above the teacher on validation, p = 0.35).
+
+**Found afterwards (2026-12-27): the agent is told when a repair really ends.** The protocol (plan §3.5.5) says it is told only how long a
+machine has been down. Its inputs `X_down_left` are `down_until - t`, from the real repair length. This touches the teacher log's
+observations, the imitated agent and all three seeds, not the methods they are compared with. **Amendment 2** (plan §3.5.21, approved by the user
+2026-12-31, before any trained agent ran on a test month): stage 7 also runs each kept agent on T1 with the expected time left
+(E-C3 in `evaluate.py`). A pass of G1 counts only if (a), (b) and (c) also hold that way; a fail stays a fail. Nothing is trained again."""
+
+
 def sec_cpsat_sample() -> str:
     """Stage 3: CP-SAT from F on 20 clean test months, against F, the teacher and the LP bound (plan §3.5.18)."""
     head = """### 5.30 Stage 3: CP-SAT on a sample of test months (pre-registered, plan §3.5.18)
@@ -3476,8 +3539,7 @@ def sec_not_shown(D) -> str:
   (whole lots, batches, setups relaxed) and profit the solvers miss is not shown.
 - **Robustness to disturbances:** the schedules of §3–5.17 are open-loop, tailored to one known future, in a deterministic
   fab. From §5.18 on, every method decides again at each shift and event, under breakdowns and order changes.
-- **The trained agent has no verdict yet:** gate G1 needs all three PPO seeds and the test months (§5.33 has the imitation it
-  starts from).
+- **The trained agent has no verdict yet:** its three PPO seeds are in (§5.34), gate G1 needs the test months.
 - **One small fab:** five machines, one product. Nothing here shows what survives on a fab of realistic size.
 - **PM is off.** Headline numbers for a paper should be re-run with `pm=True` (open question 8).
 - **Equal-compute comparison:** {comp}; wall times are on one Mac.
@@ -3488,7 +3550,7 @@ def catalogued(D) -> set:
     s = set(NOT_RESULTS) | {CHECK_RUN, RESCORE_RUN, COSTS_RUN, TIMING_RUN, EA_FLAT_RUN, SG_GATES_RUN, SG_CHECK_RUN,
                             SG_TIMING_RUN, SG_VALUE_RUN, SP_GATES_RUN, SP_POSTHOC_RUN, RQ_GATES_RUN,
                             RQ_FULL_GATES_RUN} | ({RQ_CHECK_RUN} if RQ_CHECK_RUN else set()) \
-        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values()) | set(EVAL_GATE_RUNS.values()) | set(RESUME_GATE_RUNS.values()) | {r for r in (STAGE2_RUN, IMITATION_RUN) if r}
+        | ({RQ_RETEST_RUN} if RQ_RETEST_RUN else set()) | {r for r in (RO_CAL_RUN, RO_TEST_RUN, STEP0_RUN, STEP0B_GATE_RUN, STEP0B_RUN, STEP0C_RUN, STEP0D_RUN, STEP0E_GATE_RUN, STEP0E_RUN, ENV_GATE_RUN, STEP0F_RUN, ROWDEM_ENV_GATE_RUN, ROWDEM_GATES_RUN, MONTHS_GATE_RUN, BASELINES_GATE_RUN) if r} | set(PC1_RUNS.values()) | set(PC2_RUNS.values()) | set(MAC_CMP_RUNS.values()) | set(MONTHS_FULL_RUNS.values()) | set(PC3_RUNS.values()) | {BASELINES_RUN} | ({LP_BOUNDS_RUN} if LP_BOUNDS_RUN else set()) | ({A2_PROBE_RUN} if A2_PROBE_RUN else set()) | {r for r in (TEACHER_LOG_GATE_RUN, TEACHER_LOG_RUN, A2_ENV_GATE_RUN, CPSAT_SAMPLE_RUN) if r} | set(PC4_RUNS.values()) | set(PLANNER_GATE_RUNS.values()) | set(LEARNER_GATE_RUNS.values()) | set(EVAL_GATE_RUNS.values()) | set(RESUME_GATE_RUNS.values()) | {r for r in (STAGE2_RUN, IMITATION_RUN) if r} | set(PPO_RUNS.values())
     s |= {v['run'] for k, v in C.load_ledger()['steps'].items() if k.startswith('SP') and v.get('run')}
     for v in XRUNS.values():
         s |= set(v)
@@ -3647,8 +3709,8 @@ def stage_rows() -> List[List[str]]:
         ["ST2", "2026-12-21", "Stage 2: what does planning for breakdowns gain?", "done", f"{PG.r_planner()} (§5.32)"],
         ["ST5", "2026-12-21", "Stage 5: does an agent that imitates the teacher beat keeping the rule?", "done",
          f"{PG.r_learner()} (§5.33)"],
-        ["ST6", "2026-12-26", "Stage 6: does PPO improve on the imitated agent?", "running",
-         "three seeds on the PC; run files not in yet"],
+        ["ST6", "2026-12-26", "Stage 6: does PPO improve on the imitated agent?", "done",
+         f"{PG.r_ppo()} (§5.34)"],
     ]
 
 

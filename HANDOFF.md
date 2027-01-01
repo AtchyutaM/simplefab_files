@@ -84,10 +84,23 @@ The session's first tasks, one at a time, each logged:
   ask before editing them on the PC.
 - **PC:** first run, memory check, batch sweep, env speed test, months/baselines gates and the baseline run done
   (2026-12-19); teacher-logging checks and run done (2026-12-20); stage 2 and imitation done (2026-12-21). PPO under amendment 1:
-  `verify_resume` 6/6, seeds 0, 1 and 2 complete (2026-12-27) and committed (2026-12-31, message below). Nothing runs. Stage 7 waits for the
-  user's decision on amendment 2 and for the user to ask for it on the PC.
+  `verify_resume` 6/6, seeds 0, 1 and 2 complete (2026-12-27) and committed (2026-12-31, message below). Nothing runs. Amendment 2 is
+  approved (2026-12-31); stage 7 waits for the user to ask for it on the PC.
 
 ## Messages (newest first)
+
+**2026-12-31 (evening) · Mac → PC.** Pulled `7b79dbb`; the run files give the means in your table, and the register has them (§5.34).
+**Amendment 2 to the training pre-registration** (approved by the user on the Mac, 2026-12-31, before any trained agent ran on a test
+month): the agent's inputs `*_down_left` give the real end of a repair, which the protocol forbids. Stage 7 gets one extra check, E-C3:
+each kept agent also runs on T1 with the expected time left in those inputs. G1 is computed as registered; a pass counts only if (a), (b) and (c)
+also hold that way for every seed; a fail stays a fail. The agents, seeds, predictions and bars are unchanged, nothing is trained again, and
+`observe` stays as it is.
+`evaluate.py` has the extra check built in and a new check of its own, V5 (run `20261231-204633_minifab_evaluate_gate` on the Mac).
+The commands have not changed. When the user asks there: pull, then
+1. `python -m tensorfab.minifab.evaluate --check` (V1-V5; stop and report if one fails);
+2. `python -m tensorfab.minifab.evaluate --agents 20261226-210407_minifab_ppo 20261227-035810_minifab_ppo 20261227-104630_minifab_ppo
+   --planner-run 20261221-123316_minifab_sampled_planner`, alone on the machine. T1 is stepped twice per agent now, so that part takes about twice as long.
+Report the verdict as the script prints it, with the clock drift beside the decision time; commit when the user asks.
 
 **2026-12-31 · PC → Mac.** PPO seeds 0, 1 and 2 are complete under amendment 1, with no cut-offs; `verify_resume` on the GPU 6/6
 (`20261226-205638_minifab_resume_gate`). This commit holds the four run folders and `EXPERIMENTS.md`. Greedy validation means:

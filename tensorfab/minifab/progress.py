@@ -165,6 +165,14 @@ def r_learner() -> str:
     return "network, in-loop rollout, imitation, PPO built" + (f"; {chk}" if chk else "") + "; design approved"
 
 
+def r_ppo() -> str:
+    S = _er().ppo_seeds()
+    if len(S) < 3:
+        return "three seeds on the PC; not all run files are in"
+    sh = ", ".join(f"{100 * r['share']['best']:.0f}%" for r in S)
+    return f"share of the teacher's gain: {100 * S[0]['share']['start']:.0f}% at the start, best version per seed {sh} (validation)"
+
+
 STEPS: List[Dict[str, Any]] = [
     # ---- foundations
     {"group": 0, "name": "Agent environment", "when": "Dec 9", "status": "done", "kind": "step", "detail": r_env},
@@ -190,8 +198,8 @@ STEPS: List[Dict[str, Any]] = [
      "detail": r_learner},
     {"group": 1, "name": "Your decisions: G1 bars, training plan", "when": "Dec 21", "status": "done",
      "kind": "decision", "detail": "G1 registered (regret below keeping the rule; every seed must pass); training plan approved"},
-    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 26–27", "status": "active", "kind": "step",
-     "detail": "two seeds have ended on the PC, the third is running; results follow once their run files are in"},
+    {"group": 1, "name": "Stage 6 · PPO training, 3 seeds", "when": "Dec 26–27", "status": "done", "kind": "step",
+     "detail": r_ppo},
     {"group": 1, "name": "Stage 7 · Evaluation: gate G1", "when": "by Jan 7", "status": "next", "kind": "gate",
      "detail": "beats F; 80% of the sampled-futures gain; regret below keeping the rule; under 50 ms; all 3 seeds"},
     # ---- after G1
